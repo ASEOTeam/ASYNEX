@@ -235,3 +235,6 @@ LOGGING = {
         },
     },
 }
+
+# Firebase Admin SDK Configuration (path to service account JSON; kept outside repo)
+FIREBASE_CREDENTIALS_PATH = env('FIREBASE_CREDENTIALS_PATH', default='')

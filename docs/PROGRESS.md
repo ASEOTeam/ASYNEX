@@ -31,7 +31,10 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 | **TASK 17B.1** | Neon PostgreSQL Integration | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 104/104 tests passed on Neon PostgreSQL 18.7 |
 | **GitHub Setup** | GitHub Team Setup & CI Workflow | DevOps / Backend Lead | **Yakunlangan** | `D:/ASYNEX/.git` initialized, `.gitignore` verified, CI workflow added |
 | **CI Flake8 Fix** | Fix Flake8 E501 & Align CI Config | DevOps / Backend Lead | **Yakunlangan** | `flake8 --config .flake8 apps config` (0 errors), `manage.py check` (0 issues), 104/104 tests passed |
-| **TASK 18** | Audit Logging / Firebase FCM | Backend Lead | *Kutilmoqda* | - |
+| **TASK 17C Step 1** | Firebase Admin SDK Setup | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), `apps.notifications` 9/9 tests passed |
+| **TASK 17C Step 2** | FCM Push Sender Service | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), `apps.notifications` 13/13 tests passed |
+| **TASK 17C Verify** | Final Firebase FCM Backend Verification | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), 112/112 tests passed |
+| **TASK 18** | Audit Logging / Auto FCM Integration | Backend Lead | *Kutilmoqda* | - |
 
 ---
 
@@ -763,5 +766,68 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 
 ---
 
+### [TASK 17C Step 1] — Firebase Admin SDK Setup (`feat/backend-firebase-fcm`)
+- **Sana:** 2026-11-16
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/requirements/base.txt` (`firebase-admin>=6.5.0` qo'shildi va `.venv` ga `firebase-admin==7.8.0` o'rnatildi)
+- `backend/.env.example` (`FIREBASE_CREDENTIALS_PATH` namunasi qo'shildi)
+- `backend/config/settings/base.py` (`FIREBASE_CREDENTIALS_PATH` o'zgaruvchisi `.env` dan o'qiladigan qilindi)
+- `backend/apps/notifications/firebase.py` (`resolve_firebase_credentials_path`, `is_firebase_initialized`, `initialize_firebase_app`)
+- `backend/apps/notifications/apps.py` (`NotificationsConfig.ready()` da xavfsiz Firebase initsializatsiyasi ulandi)
+- `backend/apps/notifications/tests.py` (`FirebaseSDKSetupTests` — 3 ta yangi test, jami `apps.notifications` da 9 ta test)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`
+
+#### 2. Test va tekshiruv natijalari
+- `flake8 --config .flake8 apps config`: 0 xatolik
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.notifications` (izolyatsiya qilingan SQLite da): `Ran 9 tests in 5.624s — OK`
+- Push-bildirishnomalar yuborilmadi, maxfiy kalitlar loglanmadi.
+
+---
+
+### [TASK 17C Step 2] — FCM Push Sender Service (`feat/backend-firebase-fcm`)
+- **Sana:** 2026-11-16
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/notifications/fcm.py` (`send_notification_push`, `_chunk_tokens`, `_is_invalid_token_error`, `FCM_MULTICAST_BATCH_SIZE = 500`)
+- `backend/apps/notifications/services.py` (`send_notification_push` qayta eksport qilindi)
+- `backend/apps/notifications/tests.py` (`FCMPushSenderTests` — 4 ta mock qilingan FCM testi, jami `apps.notifications` da 13 ta test)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. Faqat `published` holatidagi e'lonlar uchun `NotificationReceipt` lar orqali qabul qiluvchilarning faol `Device` lariga 500 talik paketlarda (`send_each_for_multicast`) push yuboruvchi `send_notification_push` xizmati yaratildi.
+2. Yaroqsiz/ro'yxatdan o'chgan tokenlar (`UnregisteredError`, `InvalidArgumentError`, `SenderIdMismatchError`) aniqlanganda tegishli `Device` avtomatik nofaol (`is_active=False`) qilinadi; `Notification` va `NotificationReceipt.read_at` holatlari xatolarda ham saqlanib qoladi.
+3. Tarmoqqa murojaat qilmaydigan `dry_run=True` rejimi qo'shildi; `publish_announcement` ga avtomatik ulash hali yoqilmadi.
+
+#### 3. Test va tekshiruv natijalari
+- `flake8 --config .flake8 apps config`: 0 xatolik
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.notifications` (mock qilingan FCM va izolyatsiya qilingan SQLite da): `Ran 13 tests in 8.734s — OK`
+
+---
+
+### [TASK 17C Final Verification] — Yakuniy Backend Tekshiruvi (`feat/backend-firebase-fcm`)
+- **Sana:** 2026-11-16
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (PR uchun tayyor, commit/push tasdiqini kutmoqda)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/notifications/fcm.py` (`_is_invalid_token_error` kuchaytirildi: umumiy `InvalidArgumentError` xatoliklari faol qurilma tokenini nofaol qilmasligi ta'minlandi; faqat aniq token bilan bog'liq xatolarda token o'chiriladi)
+- `backend/apps/notifications/tests.py` (`test_general_invalid_argument_error_does_not_deactivate_valid_token` qo'shildi, jami `apps.notifications` da 14 ta test)
+- `docs/PROGRESS.md`
+
+#### 2. Test va tekshiruv natijalari
+- `flake8 --config .flake8 apps config`: 0 xatolik
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.core apps.accounts apps.organization apps.access_control apps.academics apps.timetable apps.attendance apps.grading apps.announcements apps.notifications` (izolyatsiya qilingan test bazasida): **`Ran 112 tests in 247.724s — OK`**
+- Xavfsizlik tekshiruvi: `.env`, Firebase service account JSON va FCM tokenlari hech qayerda loglanmagan va Git ga qo'shilmagan.
+
+---
+
 ## Keyingi Qadamlar (Next Steps)
-1. **TASK 18:** Tizim auditi (`apps.audit`) va Firebase FCM push-xizmatini integratsiya qilish.
+1. **TASK 18:** Tizim auditi (`apps.audit`) va e'lon chop etilganda avtomatik FCM push yuborishni ulash.
