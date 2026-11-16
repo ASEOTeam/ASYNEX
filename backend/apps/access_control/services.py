@@ -50,7 +50,11 @@ def user_has_permission(
        ONLY for `target_dept` AND requires the user to hold an active
        `DepartmentMembership` (`is_active=True`) in `target_dept`.
     """
-    if not user or not getattr(user, "is_authenticated", False) or not getattr(user, "is_active", False):
+    if (
+        not user
+        or not getattr(user, "is_authenticated", False)
+        or not getattr(user, "is_active", False)
+    ):
         return False
 
     clean_code = str(permission_code).strip().lower()
@@ -108,7 +112,11 @@ def get_user_permissions(
     Return the set of all active permission codes granted to `user`
     globally (and within `department` if provided).
     """
-    if not user or not getattr(user, "is_authenticated", False) or not getattr(user, "is_active", False):
+    if (
+        not user
+        or not getattr(user, "is_authenticated", False)
+        or not getattr(user, "is_active", False)
+    ):
         return set()
 
     target_dept = None

@@ -33,7 +33,12 @@ def normalize_attendance_status(raw_status: str) -> str:
     """
     if not isinstance(raw_status, str) or not raw_status.strip():
         raise ValidationError(
-            {"status": "Attendance status is required (use P, A, E, L or present, absent, excused, late)."}
+            {
+                "status": (
+                    "Attendance status is required (use P, A, E, L or "
+                    "present, absent, excused, late)."
+                )
+            }
         )
     key = raw_status.strip().upper()
     if key not in STATUS_CODE_TO_VALUE:
@@ -74,7 +79,11 @@ def can_teacher_mark_lesson_attendance(
        to `lesson_rule` (`WeeklyLessonTeacher`) or its `course_offering`
        (`TeachingAssignment(is_active=True)`).
     """
-    if not user or not getattr(user, "is_authenticated", False) or not getattr(user, "is_active", False):
+    if (
+        not user
+        or not getattr(user, "is_authenticated", False)
+        or not getattr(user, "is_active", False)
+    ):
         return False
 
     if getattr(user, "is_superuser", False):

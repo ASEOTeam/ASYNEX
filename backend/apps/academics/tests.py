@@ -86,7 +86,10 @@ class AcademicsFoundationTests(TestCase):
             )
 
     def test_academic_group_creation_and_unique_code(self):
-        """AcademicGroup normalizes code to uppercase, links to AcademicTerm, and enforces unique code per term."""
+        """
+        AcademicGroup normalizes code to uppercase, links to AcademicTerm,
+        and enforces unique code per term.
+        """
         self.assertIsInstance(self.group_23e.id, uuid.UUID)
         self.assertEqual(self.group_23e.code, "23E")
         self.assertEqual(self.group_n3c.code, "N3C")
@@ -138,7 +141,10 @@ class AcademicsFoundationTests(TestCase):
             )
 
     def test_student_can_belong_to_multiple_groups_simultaneously(self):
-        """A student can hold active memberships in multiple different groups (e.g., 23E and N3C)."""
+        """
+        A student can hold active memberships in multiple different groups
+        (e.g., 23E and N3C).
+        """
         m_23e = StudentGroupMembership.objects.create(
             student=self.student_user,
             academic_group=self.group_23e,
@@ -171,7 +177,10 @@ class AcademicsFoundationTests(TestCase):
             )
 
     def test_historical_student_group_memberships_preserved(self):
-        """Deactivating an old group membership preserves history and allows new active enrollment."""
+        """
+        Deactivating an old group membership preserves history and allows
+        new active enrollment.
+        """
         historical = StudentGroupMembership.objects.create(
             student=self.student_user,
             academic_group=self.group_n3c,

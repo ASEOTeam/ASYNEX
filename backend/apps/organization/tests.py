@@ -57,7 +57,10 @@ class OrganizationModelsAndPermissionsTests(TestCase):
         )
 
     def test_department_unique_code_constraint(self):
-        """Duplicate department codes (case-insensitive after normalization) raise IntegrityError."""
+        """
+        Duplicate department codes (case-insensitive after normalization)
+        raise IntegrityError.
+        """
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 Department.objects.create(

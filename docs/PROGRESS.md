@@ -30,6 +30,7 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 | **TASK 17B** | Notifications REST API | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 100/100 tests passed |
 | **TASK 17B.1** | Neon PostgreSQL Integration | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 104/104 tests passed on Neon PostgreSQL 18.7 |
 | **GitHub Setup** | GitHub Team Setup & CI Workflow | DevOps / Backend Lead | **Yakunlangan** | `D:/ASYNEX/.git` initialized, `.gitignore` verified, CI workflow added |
+| **CI Flake8 Fix** | Fix Flake8 E501 & Align CI Config | DevOps / Backend Lead | **Yakunlangan** | `flake8 --config .flake8 apps config` (0 errors), `manage.py check` (0 issues), 104/104 tests passed |
 | **TASK 18** | Audit Logging / Firebase FCM | Backend Lead | *Kutilmoqda* | - |
 
 ---
@@ -741,6 +742,24 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 - `git status --ignored -s`: `backend/.env`, `backend/db.sqlite3`, `backend/.venv/`, `__pycache__/` to'liq ignore qilingan.
 - `git add --dry-run .`: hech qanday maxfiy fayl stage bo'lmasligi tasdiqlandi.
 - Avtomatik `commit` va `push` qoidaga ko'ra bajarilmadi (foydalanuvchi tasdig'ini kutmoqda).
+
+---
+
+### [CI Flake8 Fix] — GitHub Actions CI Flake8 (`E501`) Tuzatish (`fix/backend-ci-flake8`)
+- **Sana:** 2026-11-16
+- **Mas'ul:** Git & DevOps / Backend Lead
+- **Holat:** PR uchun tayyor (`fix/backend-ci-flake8` tarmog'ida, commit/push tasdiqini kutmoqda)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/.flake8` (`max-line-length = 100`, `extend-ignore = E203`, `*/migrations/*` istisno qilindi)
+- `.github/workflows/backend-ci.yml` (`flake8 --config .flake8 apps config` ga moslashtirildi)
+- `backend/apps/academics/{models.py,tests.py}`, `backend/apps/access_control/{models.py,services.py,tests.py}`, `backend/apps/accounts/{models.py,tests.py}`, `backend/apps/attendance/{models.py,services.py,views.py,tests.py}`, `backend/apps/organization/tests.py`, `backend/apps/timetable/{models.py,tests.py}` (100 belgidan oshgan 27 ta qator mantiqni o'zgartirmasdan qisqartirildi)
+- `docs/PROGRESS.md`
+
+#### 2. Test va tekshiruv natijalari
+- `flake8 --config .flake8 apps config`: 0 xatolik
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.core apps.accounts apps.organization apps.access_control apps.academics apps.timetable apps.attendance apps.grading apps.announcements apps.notifications` (izolyatsiya qilingan SQLite da): **`Ran 104 tests in 249.423s — OK`**
 
 ---
 

@@ -582,7 +582,8 @@ class TeachingAssignment(models.Model):
             ).exclude(pk=self.pk)
             if duplicate_qs.exists():
                 raise ValidationError(
-                    "An active teaching assignment for this teacher on this course offering already exists."
+                    "An active teaching assignment for this teacher on this course "
+                    "offering already exists."
                 )
 
     def save(self, *args, **kwargs):

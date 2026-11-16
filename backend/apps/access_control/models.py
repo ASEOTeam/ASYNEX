@@ -281,7 +281,10 @@ class RoleAssignment(models.Model):
         blank=True,
         related_name="role_assignments",
         verbose_name="Department Scope",
-        help_text="Leave empty for a global university-wide role; select a department for a department-scoped role.",
+        help_text=(
+            "Leave empty for a global university-wide role; select a department "
+            "for a department-scoped role."
+        ),
     )
     assigned_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -339,7 +342,12 @@ class RoleAssignment(models.Model):
         if self.role_id:
             if self.role.scope == Role.Scope.GLOBAL and self.department_id is not None:
                 raise ValidationError(
-                    {"department": f"Role '{self.role.code}' is global-only and cannot be scoped to a department."}
+                    {
+                        "department": (
+                            f"Role '{self.role.code}' is global-only and cannot be "
+                            "scoped to a department."
+                        )
+                    }
                 )
             if self.role.scope == Role.Scope.DEPARTMENT and self.department_id is None:
                 raise ValidationError(

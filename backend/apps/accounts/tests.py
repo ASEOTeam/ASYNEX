@@ -96,7 +96,10 @@ class CustomUserModelTests(TestCase):
             User.objects.create_user(login_id=None, password="Password123!")
 
     def test_password_hashing(self):
-        """Test that passwords are hashed with Django's password hasher and never stored in plain text."""
+        """
+        Test that passwords are hashed with Django's password hasher and never
+        stored in plain text.
+        """
         raw_password = "MySecretUniversityPassword!2026"
         user = User.objects.create_user(
             login_id="STU2026777",
@@ -126,7 +129,10 @@ class CustomUserModelTests(TestCase):
         self.assertTrue(admin_user.check_password("SuperAdminPassword123!"))
 
     def test_create_superuser_invalid_flags_raises_value_error(self):
-        """Test superuser creation fails if is_staff=False, is_superuser=False, or password is missing."""
+        """
+        Test superuser creation fails if is_staff=False, is_superuser=False,
+        or password is missing.
+        """
         with self.assertRaises(ValueError):
             User.objects.create_superuser(
                 login_id="ADMIN002",
@@ -174,7 +180,10 @@ class StudentActivationWorkflowTests(APITestCase):
         self.it_staff_user.groups.add(self.it_group)
 
     def test_it_staff_provisions_student_and_hashes_activation_code(self):
-        """Authorized IT staff creates an inactive student account and DB stores only a hashed code."""
+        """
+        Authorized IT staff creates an inactive student account and DB stores
+        only a hashed code.
+        """
         self.client.force_authenticate(user=self.it_staff_user)
         response = self.client.post(
             self.provision_url,
@@ -204,7 +213,10 @@ class StudentActivationWorkflowTests(APITestCase):
         self.assertEqual(code_record.issued_by, self.it_staff_user)
 
     def test_student_activates_account_successfully(self):
-        """Student submits valid login_id, activation_code, and strong password to activate account."""
+        """
+        Student submits valid login_id, activation_code, and strong password
+        to activate account.
+        """
         self.client.force_authenticate(user=self.it_staff_user)
         prov_res = self.client.post(
             self.provision_url,
@@ -326,7 +338,10 @@ class StudentActivationWorkflowTests(APITestCase):
         self.assertTrue(student.check_password("FirstStrongPassword!2026"))
 
     def test_invalid_code_increments_failed_attempts_and_locks_code(self):
-        """Submitting wrong codes increments failed_attempts and permanently locks the code after max_attempts."""
+        """
+        Submitting wrong codes increments failed_attempts and permanently locks
+        the code after max_attempts.
+        """
         self.client.force_authenticate(user=self.it_staff_user)
         prov_res = self.client.post(
             self.provision_url,
@@ -598,7 +613,10 @@ class JWTAuthenticationWorkflowTests(APITestCase):
         self.assertEqual(reuse_res.status_code, status.HTTP_401_UNAUTHORIZED)
 
     def test_logout_blacklists_refresh_token(self):
-        """POST /api/v1/auth/logout/ blacklists the refresh token so it can no longer be refreshed."""
+        """
+        POST /api/v1/auth/logout/ blacklists the refresh token so it can no
+        longer be refreshed.
+        """
         login_res = self.client.post(
             self.login_url,
             {

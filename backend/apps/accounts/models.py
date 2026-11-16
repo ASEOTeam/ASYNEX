@@ -124,10 +124,13 @@ class ActivationCode(models.Model):
     Single-use, time-limited, hashed activation code for student account onboarding.
 
     Security characteristics:
-    - Activation code is hashed using Django's password hasher (`make_password`), never stored in plaintext.
+    - Activation code is hashed using Django's password hasher (`make_password`),
+      never stored in plaintext.
     - Enforces an expiration timestamp (`expires_at`).
-    - Tracks failed verification attempts (`failed_attempts` / `max_attempts`) to prevent brute-force guessing.
-    - Permanently invalidated upon successful activation (`is_used=True`, `is_invalidated=True`) or lockout.
+    - Tracks failed verification attempts (`failed_attempts` / `max_attempts`) to
+      prevent brute-force guessing.
+    - Permanently invalidated upon successful activation
+      (`is_used=True`, `is_invalidated=True`) or lockout.
     """
 
     DEFAULT_MAX_ATTEMPTS = 5
