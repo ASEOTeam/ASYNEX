@@ -445,7 +445,7 @@ class WeeklyLessonRule(models.Model):
                 {"end_time": "Lesson end time must be strictly after start time."}
             )
 
-        # Validate academic term consistency between BellSchedule (if term-scoped) and CourseOffering
+        # Validate academic term consistency between BellSchedule and CourseOffering
         if self.course_offering_id and self.period_id:
             bell_term_id = self.period.bell_schedule.academic_term_id
             if (
@@ -509,7 +509,8 @@ class WeeklyLessonRule(models.Model):
                     }
                 )
 
-            # 2. If updating an existing lesson rule, check conflicts for already attached groups & teachers
+            # 2. If updating an existing lesson rule, check conflicts for attached
+            #    groups & teachers
             if self.pk and WeeklyLessonRule.objects.filter(pk=self.pk).exists():
                 attached_group_ids = list(
                     self.lesson_groups.values_list("academic_group_id", flat=True)

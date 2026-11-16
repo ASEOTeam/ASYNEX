@@ -859,7 +859,8 @@ class AttendanceRESTAPITests(APITestCase):
         )
         self.assertEqual(snoop_resp.status_code, status.HTTP_403_FORBIDDEN)
 
-        # Deactivating Student 1's group memberships preserves historical attendance in /me/attendance/
+        # Deactivating Student 1's group memberships preserves historical attendance
+        # in /me/attendance/
         self.mem_s1_23e.is_active = False
         self.mem_s1_23e.save()
         self.mem_s1_23f.is_active = False

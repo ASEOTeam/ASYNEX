@@ -259,7 +259,8 @@ class TimetableFoundationTests(TestCase):
                 weekday=WeeklyLessonRule.Weekday.MONDAY,
             )
 
-        # Partial time overlap (08:30 - 10:00 vs 08:00 - 09:20) in same room, day, and term must fail
+        # Partial time overlap (08:30 - 10:00 vs 08:00 - 09:20) in same room,
+        # day, and term must fail
         with self.assertRaises(ValidationError):
             WeeklyLessonRule.objects.create(
                 course_offering=self.offering_math_fall,

@@ -161,7 +161,9 @@ class AttendanceSession(models.Model):
                 is_active=True,
                 group_memberships__is_active=True,
                 group_memberships__academic_group__is_active=True,
-                group_memberships__academic_group__weekly_lesson_links__lesson_rule_id=self.lesson_rule_id,
+                group_memberships__academic_group__weekly_lesson_links__lesson_rule_id=(
+                    self.lesson_rule_id
+                ),
             )
             .distinct()
             .order_by("last_name", "first_name", "login_id")

@@ -333,7 +333,10 @@ class RBACAccessControlTests(TestCase):
         )
 
     def test_inactive_user_department_and_membership_checks(self):
-        """Access is denied if user, department, department membership, role, or permission is inactive."""
+        """
+        Access is denied if user, department, department membership, role,
+        or permission is inactive.
+        """
         membership = DepartmentMembership.objects.create(
             user=self.teacher_user,
             department=self.dept_cs,

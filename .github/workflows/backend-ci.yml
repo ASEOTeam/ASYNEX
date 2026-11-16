@@ -31,7 +31,7 @@ jobs:
 
       - name: Run Flake8 linter
         run: |
-          flake8 --max-line-length 100 --extend-ignore E203 apps config
+          flake8 --config .flake8 apps config
 
       - name: Run Django system checks
         env:
