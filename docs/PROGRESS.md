@@ -1,0 +1,748 @@
+# ASYNEX Project Progress Log
+
+Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test natijalari, to'siqlar (blockers) va keyingi qadamlarni qayd etib borish uchun xizmat qiladi.
+
+---
+
+## Task Summary Table
+
+| Task ID | Vazifa Nomi | Mas'ul | Holat | Tekshiruv Natijasi |
+| :--- | :--- | :--- | :--- | :--- |
+| **TASK 01** | Backend Foundation & First API | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 2/2 tests passed |
+| **TASK 01A** | Project Tracking & Governance | Backend Lead | **Yakunlangan** | Hujjatlar va GitHub andozalari yaratildi |
+| **TASK 02** | Custom User Model & Auth Base | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 10/10 tests passed |
+| **TASK 03** | Student Account Activation | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 17/17 tests passed |
+| **TASK 04** | JWT Authentication | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 24/24 tests passed |
+| **TASK 05** | Organization Foundation | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 31/31 tests passed |
+| **TASK 06** | Role-Based Access Control (RBAC) | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 38/38 tests passed |
+| **TASK 07** | Academics Foundation | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 46/46 tests passed |
+| **TASK 08** | Course Offerings & Teaching Assignments | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 53/53 tests passed |
+| **TASK 08A** | Fix Academic Group Uniqueness | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 56/56 tests passed |
+| **TASK 09** | Timetable Foundation | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 63/63 tests passed |
+| **TASK 10** | Student Timetable REST API | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 68/68 tests passed |
+| **TASK 11** | Attendance Foundation | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 74/74 tests passed |
+| **TASK 12** | Attendance REST API | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 77/77 tests passed |
+| **TASK 13** | Grades & Credits Foundation | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 83/83 tests passed |
+| **TASK 14** | Grades & Credits REST API | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 87/87 tests passed |
+| **TASK 15** | Announcements Foundation | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 91/91 tests passed |
+| **TASK 16** | Announcements REST API | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 94/94 tests passed |
+| **TASK 17A** | Notifications Database Foundation | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 97/97 tests passed |
+| **TASK 17B** | Notifications REST API | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 100/100 tests passed |
+| **TASK 17B.1** | Neon PostgreSQL Integration | Backend Lead | **Yakunlangan** | `manage.py check` (0 issues), 104/104 tests passed on Neon PostgreSQL 18.7 |
+| **GitHub Setup** | GitHub Team Setup & CI Workflow | DevOps / Backend Lead | **Yakunlangan** | `D:/ASYNEX/.git` initialized, `.gitignore` verified, CI workflow added |
+| **TASK 18** | Audit Logging / Firebase FCM | Backend Lead | *Kutilmoqda* | - |
+
+---
+
+## Detailed Task Logs
+
+### [TASK 01] — Initialize ASYNEX Project Foundation
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `.editorconfig`, `.gitignore`, `README.md`
+- `.github/workflows/.gitkeep`, `docs/.gitkeep`, `mobile/.gitkeep`, `web/.gitkeep`
+- `.vscode/settings.json`, `.vscode/extensions.json`
+- `backend/.env.example`, `backend/manage.py`, `backend/pytest.ini`
+- `backend/requirements/base.txt`, `backend/requirements/development.txt`, `backend/requirements/production.txt`, `backend/requirements.txt`
+- `backend/config/__init__.py`, `backend/config/asgi.py`, `backend/config/wsgi.py`, `backend/config/urls.py`
+- `backend/config/settings/__init__.py`, `backend/config/settings/base.py`, `backend/config/settings/development.py`, `backend/config/settings/production.py`
+- `backend/apps/__init__.py`
+- `backend/apps/core/__init__.py`, `backend/apps/core/apps.py`, `backend/apps/core/views.py`, `backend/apps/core/urls.py`, `backend/apps/core/tests.py`
+- `backend/apps/{accounts, organization, access_control, academics, timetable, attendance, grading, announcements, notifications, audit}/.gitkeep`
+
+#### 2. Amalga oshirilgan ishlar
+1. Modular Monolith loyiha strukturasi yaratildi.
+2. Django 5.2 LTS, Django REST Framework va psycopg 3 asosida backend sozlandi.
+3. Sozlamalar muhit bo'yicha ajratildi (`base`, `development`, `production`).
+4. SQLite (lokal dev uchun zaxira) va Neon PostgreSQL (`DATABASE_URL` orqali) konfiguratsiyasi ulandi.
+5. Birinchi ochiq endpoint `GET /api/v1/health/` yaratildi.
+6. Avtomatlashtirilgan `APISimpleTestCase` testlari yozildi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.core`: `Ran 2 tests in 0.014s — OK`
+- `pytest -c backend/pytest.ini backend/apps/core/tests.py`: `2 passed in 0.46s`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik (PEP8 toza)
+- `Invoke-RestMethod http://127.0.0.1:8000/api/v1/health/`: `200 OK`, JSON to'g'ri qaytdi.
+
+#### 4. To'siqlar va muhim eslatmalar (Blockers & Notes)
+- Boshlang'ich migratsiyalar (`python manage.py migrate`) ataylab ishga tushirilmadi, chunki keyingi bosqichda Custom User modeli (`AUTH_USER_MODEL`) yaratilishi zarur.
+
+---
+
+### [TASK 01A] — Project Tracking & Governance
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan
+
+#### 1. Yaratilgan fayllar
+- `docs/PROGRESS.md`: Loyiha qadamlari va test natijalari logi.
+- `docs/ARCHITECTURE.md`: Backend arxitekturasi va modullar xaritasi.
+- `docs/API_CONTRACTS.md`: Hozirgi va rejalashtirilgan API spetsifikatsiyalari.
+- `AGENTS.md`: AI dasturchilar uchun doimiy qoidalar to'plami.
+- `CONTRIBUTING.md`: Jamoaviy Git tarmog'i, PR va ko'rib chiqish qoidalari.
+- `.github/ISSUE_TEMPLATE/bug_report.md`: Xatoliklar haqida xabar berish andozasi.
+- `.github/ISSUE_TEMPLATE/feature_request.md`: Yangi funksiyalar taklifi andozasi.
+- `.github/pull_request_template.md`: Pull Request andozasi.
+
+---
+
+### [TASK 02] — Custom User Model
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/accounts/__init__.py`
+- `backend/apps/accounts/apps.py`
+- `backend/apps/accounts/managers.py`
+- `backend/apps/accounts/models.py`
+- `backend/apps/accounts/admin.py`
+- `backend/apps/accounts/tests.py`
+- `backend/apps/accounts/migrations/__init__.py`
+- `backend/apps/accounts/migrations/0001_initial.py`
+- `backend/config/settings/base.py` (`INSTALLED_APPS` va `AUTH_USER_MODEL = 'accounts.User'`)
+- `backend/pytest.ini`
+- `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`, `docs/PROGRESS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `apps.accounts` Django ilovasi yaratildi va `LOCAL_APPS` ga qo'shildi.
+2. `User` modeli `UUID` birlamchi kaliti (`id`), unikal `login_id` (`USERNAME_FIELD`), ixtiyoriy `email`, `user_type` (`student`, `teacher`, `staff`), `is_active`, `is_staff`, `created_at` va `updated_at` maydonlari bilan yaratildi.
+3. `UserManager` (`create_user` va `create_superuser`) yozildi va parollarni xeshlash (`PBKDF2-SHA256`) ulandi.
+4. Django Admin integratsiyasi (`UserAdmin`, `CustomUserCreationForm`, `CustomUserChangeForm`) sozlandi.
+5. `AUTH_USER_MODEL = 'accounts.User'` birinchi migratsiyadan oldin o'rnatildi va lokal SQLite bazasida `makemigrations` hamda `migrate` muvaffaqiyatli bajarildi.
+6. Foydalanuvchi yaratish, unikal `login_id`, parol xeshlash, superuser yaratish va Admin ro'yxatdan o'tishini tekshiruvchi 8 ta yangi unit test yozildi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations accounts`: `0001_initial.py` muvaffaqiyatli yaratildi
+- `python manage.py migrate`: Barcha boshlang'ich migratsiyalar lokal SQLite da xatosiz qo'llandi
+- `python manage.py test apps.accounts apps.core`: `Ran 10 tests in 8.255s — OK`
+- `pytest -c backend/pytest.ini backend/apps/`: `10 passed in 8.81s`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 03] — Student Account Activation
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/accounts/models.py` (`ActivationCode` modeli qo'shildi)
+- `backend/apps/accounts/permissions.py` (`IT_STAFF_GROUP_NAME` va `IsITStaffGroupMember` ruxsat klassi)
+- `backend/apps/accounts/services.py` (`provision_student_account` va `activate_student_account` biznes mantiqi)
+- `backend/apps/accounts/serializers.py` (`StudentProvisionSerializer` va `StudentActivationSerializer`)
+- `backend/apps/accounts/views.py` (`StudentProvisionView` va `StudentActivationView`)
+- `backend/apps/accounts/urls.py` (`/api/v1/accounts/students/provision/` va `/api/v1/accounts/students/activate/`)
+- `backend/apps/accounts/admin.py` (`ActivationCodeAdmin` qo'shildi)
+- `backend/apps/accounts/migrations/0002_activationcode.py`
+- `backend/apps/accounts/tests.py` (`StudentActivationWorkflowTests` — 7 ta yangi kompleks API test)
+- `backend/config/urls.py` (`api/v1/accounts/` ulandi)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `ActivationCode` modeli yaratildi: kodlar bazada faqat xesh (`PBKDF2-SHA256`) ko'rinishida saqlanadi, amal qilish muddati (`expires_at`) va xato urinishlar chegarasi (`failed_attempts` / `max_attempts`) nazorat qilinadi.
+2. `IsITStaffGroupMember` ruxsat klassi orqali faqat `IT_Staff` Django guruhi a'zolari talaba akkounti ocha olishi ta'minlandi (`user_type='staff'` ruxsat bilan aralashtirilmadi).
+3. `select_for_update()` va `transaction.atomic()` orqali kodni qayta ishlatish va bir vaqtda ikki marta aktivatsiya qilishning oldi olindi.
+4. Django parol validatorlari (`validate_password`) ulandi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations accounts` & `migrate`: `0002_activationcode.py` lokal SQLite da qo'llandi
+- `python manage.py test apps.accounts apps.core`: `Ran 17 tests in 39.422s — OK`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 04] — JWT Authentication
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/requirements/base.txt` (`djangorestframework-simplejwt>=5.3.0` qo'shildi)
+- `backend/.env.example` (`JWT_ACCESS_TOKEN_LIFETIME_MINUTES`, `JWT_REFRESH_TOKEN_LIFETIME_DAYS`, `LOGIN_THROTTLE_RATE`)
+- `backend/config/settings/base.py` (`rest_framework_simplejwt`, `token_blacklist`, `JWTAuthentication`, `SIMPLE_JWT` va `DEFAULT_THROTTLE_RATES`)
+- `backend/apps/accounts/throttles.py` (`LoginRateThrottle`)
+- `backend/apps/accounts/serializers.py` (`AuthenticatedUserSerializer`, `LoginSerializer`, `LogoutSerializer`)
+- `backend/apps/accounts/views.py` (`LoginView`, `RefreshTokenView`, `LogoutView`, `CurrentUserView`)
+- `backend/apps/accounts/auth_urls.py` (`/api/v1/auth/login/`, `/refresh/`, `/logout/`, `/me/`)
+- `backend/config/urls.py` (`api/v1/auth/` marshruti ulandi)
+- `backend/apps/accounts/tests.py` (`JWTAuthenticationWorkflowTests` — 7 ta yangi API test)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `djangorestframework-simplejwt` va `token_blacklist` o'rnatildi hamda lokal SQLite da migratsiya qilindi.
+2. `login_id` va `password` orqali kirish (`POST /api/v1/auth/login/`), token yangilash (`POST /api/v1/auth/refresh/`), refresh tokenni qora ro'yxatga kiritib chiqish (`POST /api/v1/auth/logout/`) va joriy foydalanuvchini olish (`GET /api/v1/auth/me/`) endpointlari ishlab chiqildi.
+3. Nofaol (`is_active=False`) akkountlar va noto'g'ri parollarni rad etish (`HTTP 401`) hamda login rate limiting (`LoginRateThrottle`, `5/min` -> `HTTP 429`) ulandi.
+4. Token muddatlari `.env` orqali boshqariladigan qilib sozlandi (`15` daqiqa access, `7` kun refresh).
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py migrate`: `token_blacklist` migratsiyalari lokal SQLite da qo'llandi
+- `python manage.py test apps.accounts apps.core`: `Ran 24 tests in 56.317s — OK`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 05] — Organization Foundation
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/organization/__init__.py`
+- `backend/apps/organization/apps.py`
+- `backend/apps/organization/models.py` (`Department` va `DepartmentMembership` modellari)
+- `backend/apps/organization/permissions.py` (`user_has_active_department_membership` va `IsActiveDepartmentMember`)
+- `backend/apps/organization/admin.py` (`DepartmentAdmin`, `DepartmentMembershipInline`, `DepartmentMembershipAdmin`)
+- `backend/apps/organization/tests.py` (`OrganizationModelsAndPermissionsTests` — 7 ta unit va permission test)
+- `backend/apps/organization/migrations/__init__.py`
+- `backend/apps/organization/migrations/0001_initial.py`
+- `backend/config/settings/base.py` (`LOCAL_APPS` ga `apps.organization.apps.OrganizationConfig` qo'shildi)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `apps.organization` ilovasi yaratildi va loyiha sozlamalariga ulandi.
+2. `Department` modeli (`UUID` PK, unikal me'yorlashtirilgan `code`, `name`, `is_active`, `created_at`, `updated_at`) yaratildi.
+3. `DepartmentMembership` modeli (`user`, `department`, `is_active`, `created_at`, `updated_at`) yaratildi; bitta xodim bir nechta bo'limga a'zo bo'lishi qo'llab-quvvatlandi va `UniqueConstraint(fields=['user', 'department'], condition=Q(is_active=True))` orqali takroriy faol a'zolik taqiqlandi.
+4. Django Admin paneliga `Department` va `DepartmentMembership` ro'yxatdan o'tkazildi.
+5. Cheklovsiz (unrestricted) bo'lim boshqaruv API lari ochilmadi; `IsActiveDepartmentMember` ruxsat tekshiruvi yozildi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations organization` & `migrate`: `0001_initial.py` lokal SQLite da qo'llandi
+- `python manage.py test apps.organization apps.accounts apps.core`: `Ran 31 tests in 61.492s — OK`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 06] — Role-Based Access Control (RBAC)
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/access_control/__init__.py`
+- `backend/apps/access_control/apps.py`
+- `backend/apps/access_control/models.py` (`SystemPermissions`, `Permission`, `Role`, `RolePermission`, `RoleAssignment`)
+- `backend/apps/access_control/services.py` (`user_has_permission`, `get_user_permissions`, `assign_role`, `revoke_role`, `assign_permission_to_role`, `remove_permission_from_role`, `ensure_default_permissions`)
+- `backend/apps/access_control/permissions.py` (`HasRBACPermission`)
+- `backend/apps/access_control/admin.py` (`PermissionAdmin`, `RoleAdmin`, `RolePermissionInline`, `RolePermissionAdmin`, `RoleAssignmentAdmin`)
+- `backend/apps/access_control/tests.py` (`RBACAccessControlTests` — 7 ta kompleks RBAC test)
+- `backend/apps/access_control/migrations/__init__.py`
+- `backend/apps/access_control/migrations/0001_initial.py`
+- `backend/config/settings/base.py` (`LOCAL_APPS` ga `apps.access_control.apps.AccessControlConfig` qo'shildi)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `apps.access_control` ilovasi va 4 ta asosiy model (`Permission`, `Role`, `RolePermission`, `RoleAssignment`) yaratildi.
+2. Markazlashgan `user_has_permission` xizmati va `HasRBACPermission` DRF permission klassi ishlab chiqildi: bir foydalanuvchida bir nechta rol bo'lishi, global va bo'lim darajasidagi rollar, dinamik ruxsat qo'shish/olib tashlash, rolni bekor qilish (`revoke`) hamda foydalanuvchi, bo'lim va bo'limga a'zolikning faol (`is_active=True`) ekanligini tekshirish ulandi.
+3. Standart ruxsatlar (`accounts.provision_student`, `timetable.manage`, `attendance.mark`, `grades.manage`, `announcements.publish`) kiritildi.
+4. Mavjud `IT_Staff` guruh ruxsati buzilmadi va RBAC ga kelgusi o'tish rejasi hujjatlashtirildi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations access_control` & `migrate`: `0001_initial.py` lokal SQLite da qo'llandi
+- `python manage.py test apps.access_control apps.organization apps.accounts apps.core`: `Ran 38 tests in 74.077s — OK`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 07] — Academics Foundation
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/academics/__init__.py`
+- `backend/apps/academics/apps.py`
+- `backend/apps/academics/models.py` (`AcademicTerm`, `AcademicGroup`, `StudentGroupMembership`, `Subject`)
+- `backend/apps/academics/admin.py` (`AcademicTermAdmin`, `AcademicGroupAdmin`, `StudentGroupMembershipInline`, `StudentGroupMembershipAdmin`, `SubjectAdmin`)
+- `backend/apps/academics/tests.py` (`AcademicsFoundationTests` — 8 ta unit test)
+- `backend/apps/academics/migrations/__init__.py`
+- `backend/apps/academics/migrations/0001_initial.py`
+- `backend/config/settings/base.py` (`LOCAL_APPS` ga `apps.academics.apps.AcademicsConfig` qo'shildi)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `apps.academics` ilovasi va 4 ta asosiy model (`AcademicTerm`, `AcademicGroup`, `StudentGroupMembership`, `Subject`) yaratildi.
+2. `AcademicTerm` da sanalar oralig'i (`end_date > start_date`) model va baza (`CheckConstraint`) darajasida tekshirildi.
+3. `AcademicGroup` (`23E`, `N3C`) unikal kodi va `AcademicTerm` bog'lanishi yaratildi.
+4. `StudentGroupMembership` da foydalanuvchi talaba (`user_type='student'`) ekanligi tekshirildi, bir talaba bir nechta guruhga a'zo bo'la olishi qo'llab-quvvatlandi, takroriy faol a'zolik (`UniqueConstraint`) bloklandi va tarixiy a'zoliklar saqlanishi ta'minlandi.
+5. `Subject` modeli (`UUID`, unikal `code`, `name`, ixtiyoriy `credits`, `is_active`) yaratildi va barcha modellar Django Admin ga ulandi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations academics` & `migrate`: `0001_initial.py` lokal SQLite da qo'llandi
+- `python manage.py test apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 46 tests in 98.116s — OK`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 08] — Course Offerings & Teaching Assignments
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/academics/models.py` (`CourseOffering`, `CourseOfferingGroup`, `TeachingAssignment`, `CourseEnrollment` qo'shildi)
+- `backend/apps/academics/admin.py` (`CourseOfferingAdmin`, `CourseOfferingGroupAdmin`, `TeachingAssignmentAdmin`, `CourseEnrollmentAdmin` va inline klasslar qo'shildi)
+- `backend/apps/academics/tests.py` (`CourseOfferingAndAssignmentsTests` — 7 ta yangi kompleks test, jami `apps.academics` da 15 ta test)
+- `backend/apps/academics/migrations/0002_courseoffering_courseenrollment_courseofferinggroup_and_more.py`
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `CourseOffering` modeli yaratildi (`subject`, `academic_term`, `code`, `is_active`) — bitta fan bir semestrda bir nechta kurs oqimiga ega bo'lishi va `code` semestr doirasida unikal bo'lishi (`unique_course_offering_code_per_term`) ta'minlandi.
+2. `CourseOfferingGroup` modeli yaratildi (`course_offering`, `academic_group`) — bitta kursga bir nechta guruh qatnashishi, dublikat guruh biriktiruvini bloklash va guruh hamda kurs semestri mosligini (`academic_term`) tekshirish ulandi.
+3. `TeachingAssignment` modeli yaratildi (`course_offering`, `teacher`, `is_active`) — bir nechta o'qituvchini biriktirish, faqat faol `teacher` akkountlarini qabul qilish va faol dublikatlarni bloklash ta'minlandi.
+4. `CourseEnrollment` modeli yaratildi (`course_offering`, `student`, `status`, `enrollment_date`, `is_active`) — guruh a'zolarini avtomatik yozmaslik, faqat talabalarni yozish, dublikat faol yozilishni bloklash va `dropped`/`completed` tarixini saqlash ta'minlandi.
+5. `AcademicGroup.code` global noyobligining semestrlararo ta'siri tahlil qilindi va hisobotda hamda `docs/ARCHITECTURE.md` da hujjatlashtirildi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations academics` & `migrate`: `0002_courseoffering_courseenrollment_courseofferinggroup_and_more.py` lokal SQLite da qo'llandi
+- `python manage.py test apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 53 tests in 134.910s — OK`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar va Arxitekturaviy Qaydlar (Blockers & Findings)
+- `AcademicGroup.code` hozirda `unique=True` (global unikal). Agar bir xil guruh kodi (`23E` yoki `N3C`) yangi `AcademicTerm` uchun qayta yaratilsa, global `unique=True` to'sqinlik qiladi. Keyingi qadamlarda tasdiq asosida `UniqueConstraint(fields=["academic_term", "code"])` ga o'tkazish tavsiya etildi.
+
+---
+
+### [TASK 08A] — Fix Academic Group Uniqueness
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/academics/models.py` (`AcademicGroup.code` dan global `unique=True` olib tashlandi, `UniqueConstraint(fields=["academic_term", "code"], name="unique_academic_group_code_per_term")` va `clean()` tekshiruvi qo'shildi)
+- `backend/apps/academics/migrations/0003_alter_academicgroup_code_and_more.py` (`AlterField`, `RunPython(normalize_existing_group_codes)` va `AddConstraint`)
+- `backend/apps/academics/tests.py` (turli semestrlarda bir xil guruh kodi ruxsat etilishi, bir semestrda dublikat rad etilishi va `CourseOfferingGroup` bog'lanishlarining saqlanishi uchun 3 ta yangi test qo'shildi; jami `apps.academics` da 18 ta test)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `AcademicGroup.code` dan global `unique=True` olib tashlanib, `(academic_term, code)` juftligi bo'yicha `unique_academic_group_code_per_term` cheklovi qo'shildi.
+2. Mavjud ma'lumotlar va aloqalarni yo'qotmasdan, `0003` migratsiyasida `RunPython` orqali barcha mavjud guruh kodlarini `strip().upper()` ko'rinishida normallashtiruvchi xavfsiz migratsiya yaratildi.
+3. Turli semestrlarda bir xil kod (`23E`, `N3C`), ayni semestrda takroriy kodni rad etish va `CourseOfferingGroup` munosabatlari bo'yicha testlar yozildi va tekshirildi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations academics` & `migrate`: `0003_alter_academicgroup_code_and_more.py` lokal SQLite da qo'llandi
+- `python manage.py test apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 56 tests in 151.897s — OK`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 09] — Timetable Foundation
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/timetable/__init__.py`
+- `backend/apps/timetable/apps.py`
+- `backend/apps/timetable/models.py` (`Room`, `BellSchedule`, `BellSchedulePeriod`, `WeeklyLessonRule`, `WeeklyLessonGroup`, `WeeklyLessonTeacher`)
+- `backend/apps/timetable/admin.py` (`RoomAdmin`, `BellScheduleAdmin`, `BellSchedulePeriodAdmin`, `WeeklyLessonRuleAdmin`, `WeeklyLessonGroupAdmin`, `WeeklyLessonTeacherAdmin`)
+- `backend/apps/timetable/tests.py` (`TimetableFoundationTests` — 7 ta kompleks dars jadvali va konflikt testi)
+- `backend/apps/timetable/migrations/__init__.py`
+- `backend/apps/timetable/migrations/0001_initial.py`
+- `backend/config/settings/base.py` (`LOCAL_APPS` ga `apps.timetable.apps.TimetableConfig` qo'shildi)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `apps.timetable` ilovasi hamda `Room`, `BellSchedule`, `BellSchedulePeriod`, `WeeklyLessonRule`, `WeeklyLessonGroup` va `WeeklyLessonTeacher` modellari yaratildi.
+2. Dars vaqtlari (`BellSchedule` va `BellSchedulePeriod`) kod ichida qotib qolmagan holda sozlanadigan qilindi; `BellSchedule.create_default_schedule(...)` birinchi darsni `08:00` da boshlab standart `6` ta juftlik yaratib beradi va kelgusida `6` tadan ko'p juftliklarni ham cheklovsiz qo'llab-quvvatlaydi.
+3. `WeeklyLessonRule` orqali bir darsga bir nechta guruh va bir nechta o'qituvchi biriktirilishi ta'minlandi.
+4. Ayni semestr (`AcademicTerm`) va hafta kunida (`weekday`) vaqt oralig'i kesishuvchi darslar uchun xona (`Room`), o'qituvchi (`WeeklyLessonTeacher`) va guruh (`WeeklyLessonGroup`) to'qnashuvlarini avtomatik aniqlash va rad etish mexanizmi (shu jumladan M2M `.add()` signallari bilan) joriy etildi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations timetable` & `migrate`: `0001_initial.py` lokal SQLite da qo'llandi
+- `python manage.py test apps.timetable apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 63 tests in 159.406s — OK`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 10] — Student Timetable REST API
+- **Sana:** 2026-11-14
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/timetable/permissions.py` (`IsAuthenticatedStudent`)
+- `backend/apps/timetable/serializers.py` (`TimetableDateQuerySerializer`, `TimetableSubjectSerializer`, `TimetableRoomSerializer`, `StudentTimetableLessonSerializer`)
+- `backend/apps/timetable/views.py` (`StudentTimetableView`)
+- `backend/apps/timetable/urls.py` (`timetable:student-timetable`)
+- `backend/config/urls.py` (`path('api/v1/me/', include('apps.timetable.urls'))` qo'shildi)
+- `backend/apps/timetable/tests.py` (`StudentTimetableAPITests` — 5 ta kompleks API testi, jami `apps.timetable` da 12 ta test)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `GET /api/v1/me/timetable/?date=YYYY-MM-DD` read-only endpointi ishlab chiqildi.
+2. Talaba faqat JWT tokenidan (`request.user`) aniqlanadi; boshqa talabaning ID sini query parametrda (`student_id`, `user_id` va h.k.) berish `403 Forbidden` bilan rad etiladi.
+3. Darslar `AcademicTerm`, `StudentGroupMembership`, `WeeklyLessonRule`, `WeeklyLessonGroup`, `BellSchedulePeriod`, `Room`, `Subject` va `WeeklyLessonTeacher` modellari orqali (`CourseEnrollment` talab qilmasdan) olindi.
+4. Talaba bir nechta guruhga (`23E`, `N3C`, `23F`) a'zo bo'lganda umumiy darslar takrorlanmasligi (`.distinct()`) va `select_related` / `prefetch_related` orqali N+1 so'rovlari bo'lmasligi (`assertNumQueries(4)`) ta'minlandi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.timetable apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 68 tests in 173.547s — OK`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 11] — Attendance Foundation
+- **Sana:** 2026-11-15
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/attendance/__init__.py`
+- `backend/apps/attendance/apps.py`
+- `backend/apps/attendance/models.py` (`AttendanceSession`, `AttendanceRecord`)
+- `backend/apps/attendance/services.py` (`can_teacher_mark_lesson_attendance`, `open_attendance_session`, `record_student_attendance`)
+- `backend/apps/attendance/permissions.py` (`CanMarkAttendancePermission`)
+- `backend/apps/attendance/admin.py` (`AttendanceSessionAdmin`, `AttendanceRecordInline`, `AttendanceRecordAdmin`)
+- `backend/apps/attendance/tests.py` (`AttendanceFoundationTests` — 6 ta kompleks davomat testi)
+- `backend/apps/attendance/migrations/__init__.py`
+- `backend/apps/attendance/migrations/0001_initial.py`
+- `backend/config/settings/base.py` (`LOCAL_APPS` ga `apps.attendance.apps.AttendanceConfig` qo'shildi)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `apps.attendance` ilovasi hamda `AttendanceSession` va `AttendanceRecord` modellari yaratildi.
+2. `AttendanceSession` da dars sanasi (`lesson_date`) semestr (`AcademicTerm`) va hafta kuniga (`weekday`) mosligi tekshirildi, `(lesson_rule, lesson_date)` bo'yicha dublikat sessiyalar bloklandi va ko'p guruhli umumiy darslarda talabalar ro'yxati `get_eligible_roster()` orqali takrorlanishlarsiz (`distinct()`) olindi.
+3. `AttendanceRecord` da `present`, `absent`, `late`, `excused` holatlari va ixtiyoriy `note` qo'llab-quvvatlandi, bir sessiyada takroriy talaba yozuvi bloklandi, talabaning guruhga a'zoligi tekshirildi va tarixiy davomat yozuvlari saqlanishi ta'minlandi.
+4. Belgilanmagan talabalar avtomatik `"absent"` qilinmasligi hamda faqat `attendance.mark` RBAC ruxsatiga ega va shu darsga biriktirilgan o'qituvchilargina davomat qo'ya olishi xizmat qatlamida (`services.py` va `permissions.py`) ulandi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations attendance` & `migrate`: `0001_initial.py` lokal SQLite da qo'llandi
+- `python manage.py test apps.attendance apps.timetable apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 74 tests in 207.138s — OK`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 12] — Attendance REST API
+- **Sana:** 2026-11-15
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/attendance/services.py` (`normalize_attendance_status`, `get_status_short_code`, `batch_record_attendance`, `get_session_roster_with_attendance` qo'shildi)
+- `backend/apps/attendance/serializers.py` (`OpenAttendanceSessionSerializer`, `AttendanceSessionResponseSerializer`, `BatchAttendanceItemSerializer`, `BatchAttendanceRecordSerializer`, `AttendanceRecordResponseSerializer`, `StudentAttendanceDateFilterSerializer`, `StudentOwnAttendanceHistorySerializer`)
+- `backend/apps/attendance/views.py` (`AttendanceSessionCreateView`, `AttendanceSessionRosterView`, `AttendanceSessionRecordsView`, `StudentAttendanceHistoryView`)
+- `backend/apps/attendance/urls.py` (`/api/v1/attendance/sessions/`, `/api/v1/attendance/sessions/<id>/roster/`, `/api/v1/attendance/sessions/<id>/records/`)
+- `backend/apps/attendance/me_urls.py` (`/api/v1/me/attendance/`)
+- `backend/config/urls.py` (`apps.attendance.urls` va `apps.attendance.me_urls` ulandi)
+- `backend/apps/attendance/tests.py` (`AttendanceRESTAPITests` — 3 ta kompleks integratsion API testi, jami `apps.attendance` da 9 ta test)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `POST /api/v1/attendance/sessions/` — RBAC (`attendance.mark`) va darsga biriktirilganlikni tekshirgan holda vakolatli o'qituvchiga davomat sessiyasini ochish imkoni yaratildi.
+2. `GET /api/v1/attendance/sessions/{id}/roster/` — darsga tegishli barcha guruhlardagi talabalarni takrorlanishlarsiz (`distinct`) va joriy davomat holati bilan qaytarish (belgilanmaganlarni `status: null` sifatida saqlash) joriy etildi.
+3. `PUT /api/v1/attendance/sessions/{id}/records/` — `transaction.atomic()` ichida `P` (`present`), `A` (`absent`), `E` (`excused`), `L` (`late`) kodlari bilan davomatni kiritish/yangilash hamda yopilgan (`closed`/`cancelled`) sessiyalarni tahrirlashni bloklash ta'minlandi.
+4. `GET /api/v1/me/attendance/` — talaba faqat o'z davomat tarixini sana filtrlari (`date`, `date_from`, `date_to`) bilan ko'rishi va guruhdan chiqqandan keyin ham tarixiy davomat saqlanishi ta'minlandi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.attendance apps.timetable apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 77 tests in 218.993s — OK`
+- `flake8 backend/config backend/apps --max-line-length=120`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 13] — Grades & Credits Foundation
+- **Sana:** 2026-11-15
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/grading/__init__.py`
+- `backend/apps/grading/apps.py` (`GradingConfig`)
+- `backend/apps/grading/models.py` (`Assessment`, `GradeRecord`, `FinalGrade`)
+- `backend/apps/grading/services.py` (`can_teacher_manage_course_grades`, `create_assessment`, `record_or_update_assessment_grade`, `record_or_update_final_grade`)
+- `backend/apps/grading/permissions.py` (`CanManageCourseGradesPermission`)
+- `backend/apps/grading/admin.py` (`AssessmentAdmin`, `GradeRecordInline`, `GradeRecordAdmin`, `FinalGradeAdmin`)
+- `backend/apps/grading/tests.py` (`GradingFoundationTests` — 6 ta kompleks test, jami loyiha bo'yicha 83 ta test)
+- `backend/apps/grading/migrations/__init__.py`
+- `backend/apps/grading/migrations/0001_initial.py`
+- `backend/config/settings/base.py` (`LOCAL_APPS` ga `apps.grading.apps.GradingConfig` qo'shildi)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `apps.grading` ilovasi hamda `Assessment`, `GradeRecord` va `FinalGrade` modellari `CourseOffering` hamda `CourseEnrollment` bilan bog'langan holda yaratildi.
+2. `Assessment` modelida bir kursda bir nechta nazorat turi (`assignment`, `quiz`, `midterm`, `final`, `project`, `lab`, `other`) va sozlanuvchi maksimal ball (`max_score > 0`) qo'llab-quvvatlandi.
+3. `GradeRecord` va `FinalGrade` modellarida dublikat yozuvlarning oldi olindi (`UniqueConstraint`), xizmat qatlami (`record_or_update_assessment_grade`, `record_or_update_final_grade`) orqali baholarni dublikatsiz joyida yangilash (`in-place correction`), ixtiyoriy kreditlar (`credits_awarded <= subject.credits`) va talaba kursni tugatganda/tark etganda ham tarixiy baholar saqlanishi ta'minlandi.
+4. Universitetning aniq GPA formulalari, o'tish chegaralari (passing thresholds) va nazorat og'irliklari (grading weights) kutilayotgan universitet talablari sifatida hujjatlashtirildi va kodda qotib qoldirilmadi.
+5. RBAC (`grades.manage`) va o'qituvchining kursga biriktirilganligi (`can_teacher_manage_course_grades`, `CanManageCourseGradesPermission`) tayyorlandi; talabalarning baholarni o'zgartirishi qat'iy taqiqlandi.
+6. TASK 12 dagi `GET /api/v1/me/attendance/` javobida `count=2` misoli tekshirildi: backend kodda (`StudentAttendanceHistoryView`) `count == len(records)` har doim 100% mos ekanligi tasdiqlandi (faqat `docs/API_CONTRACTS.md` dagi JSON namunada 2-yozuv qisqartirib ketilgan edi — hujjatda to'liq 2 ta yozuv ko'rsatildi va avtomatlashtirilgan test bilan mustahkamlandi).
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations grading` & `migrate`: `0001_initial.py` lokal SQLite da qo'llandi
+- `python manage.py test apps.grading`: `Ran 6 tests in 5.204s — OK`
+- `python manage.py test apps.grading apps.attendance apps.timetable apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 83 tests in 232.092s — OK`
+- `flake8 --max-line-length 100 --extend-ignore E203 backend/apps/grading backend/config/settings/base.py`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- Universitetning rasmiy GPA hisoblash formulasi, o'tish ballari va nazorat turlari og'irliklari universitet ma'muriyati tomonidan tasdiqlanishi kutilmoqda.
+
+---
+
+### [TASK 14] — Grades & Credits REST API
+- **Sana:** 2026-11-16
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/grading/models.py` (`FinalGrade.clean()` da `dropped` holatidagi enrollment uchun yangi yakuniy baho kiritishni bloklash qo'shildi)
+- `backend/apps/grading/services.py` (`batch_record_assessment_grades`, `batch_record_final_grades`, `get_course_gradebook`, `get_student_grades_overview`)
+- `backend/apps/grading/serializers.py` (`CreateAssessmentSerializer`, `AssessmentResponseSerializer`, `BatchAssessmentGradeItemSerializer`, `BatchAssessmentGradeSerializer`, `GradeRecordResponseSerializer`, `BatchFinalGradeItemSerializer`, `BatchFinalGradeSerializer`, `FinalGradeResponseSerializer`, `CourseStudentGradebookSerializer`, `StudentGradesFilterSerializer`, `StudentCourseGradesSerializer`)
+- `backend/apps/grading/views.py` (`AssessmentCreateView`, `CourseGradesView`, `AssessmentGradesRecordView`, `CourseFinalGradesRecordView`, `StudentOwnGradesView`)
+- `backend/apps/grading/urls.py` (`/api/v1/grading/assessments/`, `/api/v1/grading/assessments/<id>/grades/`, `/api/v1/grading/courses/<id>/grades/`, `/api/v1/grading/courses/<id>/final-grades/`)
+- `backend/apps/grading/me_urls.py` (`/api/v1/me/grades/`)
+- `backend/config/urls.py` (`apps.grading.urls` va `apps.grading.me_urls` ulandi)
+- `backend/apps/grading/tests.py` (`GradingRESTAPITests` — 4 ta keng qamrovli integratsion API va xavfsizlik testi, `apps.grading` da jami 10 ta test, butun loyiha bo'yicha 87 ta test)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `POST /api/v1/grading/assessments/` — JWT autentifikatsiya, `grades.manage` RBAC ruxsati va kursga biriktirilganlikni tekshirgan holda o'qituvchiga nazorat ishi yaratish imkoni berildi.
+2. `GET /api/v1/grading/courses/{course_id}/grades/` — o'qituvchi o'z kursidagi barcha nazorat ishlari, talabalar baholari va yakuniy natijalarini N+1 so'rovlarsiz (`select_related` + `Prefetch`) ko'rishi ta'minlandi.
+3. `PUT /api/v1/grading/assessments/{assessment_id}/grades/` — `transaction.atomic()` ichida talabalar baholarini bitta yoki batch ko'rinishda kiritish/yangilash, kursga yozilmagan talabani yoki `max_score` dan yuqori ballni bloklash hamda xatolikda butun paketni bekor qilish (rollback) joriy etildi.
+4. `PUT /api/v1/grading/courses/{course_id}/final-grades/` — `transaction.atomic()` ichida yakuniy baholar (`numeric_score`, `letter_grade`) va kreditlarni (`credits_awarded <= subject.credits`) kiritish/yangilash amalga oshirildi.
+5. `GET /api/v1/me/grades/` — talaba faqat o'z baholari va kreditlarini (semestr filtri `?academic_term=<uuid>` bilan, N+1 so'rovlarsiz, tarixiy `completed`/`dropped` yozuvlarni saqlagan holda va `"gpa": null` bilan) ko'rishi ta'minlandi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.grading`: `Ran 10 tests in 10.641s — OK`
+- `python manage.py test apps.grading apps.attendance apps.timetable apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 87 tests in 234.021s — OK`
+- `flake8 --max-line-length 100 --extend-ignore E203 backend/apps/grading backend/config/urls.py`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 15] — Announcements Foundation
+- **Sana:** 2026-11-16
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/announcements/__init__.py`
+- `backend/apps/announcements/apps.py` (`AnnouncementsConfig`)
+- `backend/apps/announcements/models.py` (`Announcement`, `AnnouncementGroupTarget`, `AnnouncementStudentTarget`)
+- `backend/apps/announcements/services.py` (`can_user_publish_for_department`, `create_draft_announcement`, `publish_announcement`, `archive_announcement`, `get_unified_student_feed`)
+- `backend/apps/announcements/permissions.py` (`CanPublishAnnouncementPermission`)
+- `backend/apps/announcements/admin.py` (`AnnouncementAdmin`, `AnnouncementGroupTargetInline`, `AnnouncementStudentTargetInline`, `AnnouncementGroupTargetAdmin`, `AnnouncementStudentTargetAdmin`)
+- `backend/apps/announcements/tests.py` (`AnnouncementsFoundationTests` — 4 ta kompleks test, jami loyiha bo'yicha 91 ta test)
+- `backend/apps/announcements/migrations/__init__.py`
+- `backend/apps/announcements/migrations/0001_initial.py`
+- `backend/config/settings/base.py` (`LOCAL_APPS` ga `apps.announcements.apps.AnnouncementsConfig` qo'shildi)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `apps.announcements` ilovasi hamda `Announcement`, `AnnouncementGroupTarget` va `AnnouncementStudentTarget` modellari yaratildi.
+2. `Announcement` modelida har bir e'lon faol bo'limga (`Department`) va no-talaba muallifga (`author`) bog'landi, `draft | published | archived` holatlari hamda `published_at` va vaqt belgilari qo'llab-quvvatlandi.
+3. E'lonlarni barcha talabalarga (`target_all_students`), bir nechta akademik guruhlarga va/yoki bir nechta alohida talabalarga manzillash amalga oshirildi; dublikat manzillar `UniqueConstraint` hamda model validatsiyasi orqali bloklandi.
+4. Talabalar uchun alohida bo'lim lentalari o'rniga bitta yagona lenta (`get_unified_student_feed`) xizmati yaratildi; istalgan yangi bo'limlar bilan qotib qoldirilgan nomlarsiz ishlaydi va takroriy yozuvlarsiz (`.distinct()`) qaytariladi.
+5. `can_user_publish_for_department` va `CanPublishAnnouncementPermission` orqali `announcements.publish` RBAC ruxsati, faol `DepartmentMembership`, bo'lim doirasi (scope) hamda talabalarning e'lon chop eta olmasligi qat'iy tekshirildi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations announcements` & `migrate`: `0001_initial.py` lokal SQLite da qo'llandi
+- `python manage.py test apps.announcements`: `Ran 4 tests in 5.583s — OK`
+- `python manage.py test apps.announcements apps.grading apps.attendance apps.timetable apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 91 tests in 236.416s — OK`
+- `flake8 --max-line-length 100 --extend-ignore E203 backend/apps/announcements backend/config/settings/base.py`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 16] — Announcements REST API
+- **Sana:** 2026-11-16
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/announcements/services.py` (`publish_announcement` da takroriy chop etishni bloklash qo'shildi)
+- `backend/apps/announcements/permissions.py` (`CanPublishAnnouncementPermission` da bo'lim doirasidagi `announcements.publish` va faol `DepartmentMembership` tekshiruvi)
+- `backend/apps/announcements/serializers.py` (`CreateAnnouncementSerializer`, `AnnouncementManagementResponseSerializer`, `StudentAnnouncementFeedSerializer`)
+- `backend/apps/announcements/views.py` (`StandardAnnouncementPagination`, `AnnouncementCreateView`, `AnnouncementPublishView`, `AnnouncementArchiveView`, `StudentAnnouncementFeedView`, `StudentAnnouncementDetailView`)
+- `backend/apps/announcements/urls.py` (`/api/v1/announcements/`, `/api/v1/announcements/<id>/publish/`, `/api/v1/announcements/<id>/archive/`)
+- `backend/apps/announcements/me_urls.py` (`/api/v1/me/announcements/`, `/api/v1/me/announcements/<id>/`)
+- `backend/config/urls.py` (`apps.announcements.urls` va `apps.announcements.me_urls` ulandi)
+- `backend/apps/announcements/tests.py` (`AnnouncementsRESTAPITests` — 3 ta kompleks API va xavfsizlik testi, `apps.announcements` da jami 7 ta test, butun loyiha bo'yicha 94 ta test)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `POST /api/v1/announcements/` — vakolatli bo'lim xodimi JWT orqali qoralama e'lon yaratadi; `author` har doim `request.user` dan olinadi (mijozdan kelgan `author` e'tiborsiz qoldiriladi); barcha tanlangan guruh/talaba manzillari tekshiriladi va dublikatlar oldi olinadi.
+2. `POST /api/v1/announcements/{id}/publish/` — qoralamani chop etadi; takroriy chop etish va manzilsiz chop etish `400 Bad Request` bilan bloklanadi.
+3. `POST /api/v1/announcements/{id}/archive/` — e'lonni arxivlaydi.
+4. `GET /api/v1/me/announcements/` — talaba uchun barcha bo'limlardan kelgan e'lonlarning yagona, sahifalangan (`page`, `page_size`) va eng yangilaridan boshlab tartiblangan lentasini N+1 so'rovlarsiz (doimiy 3 ta SQL so'rovi) qaytaradi.
+5. `GET /api/v1/me/announcements/{id}/` — faqat ruxsat etilgan qabul qiluvchi talabaga e'lon tafsilotini qaytaradi; qoralama, arxivlangan yoki boshqalarga mo'ljallangan e'lonlar `403 Forbidden` bilan rad etiladi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.announcements`: `Ran 7 tests in 9.068s — OK`
+- `python manage.py test apps.announcements apps.grading apps.attendance apps.timetable apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 94 tests in 230.318s — OK`
+- `flake8 --max-line-length 100 --extend-ignore E203 backend/apps/announcements backend/config/urls.py`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 17A] — Notifications Database Foundation
+- **Sana:** 2026-11-16
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/notifications/__init__.py`
+- `backend/apps/notifications/apps.py` (`NotificationsConfig`)
+- `backend/apps/notifications/models.py` (`Device`, `Notification`, `NotificationReceipt`)
+- `backend/apps/notifications/admin.py` (`DeviceAdmin`, `NotificationAdmin`, `NotificationReceiptAdmin`, `NotificationReceiptInline`)
+- `backend/apps/notifications/tests.py` (`NotificationsFoundationTests` — 3 ta kompleks test, jami loyiha bo'yicha 97 ta test)
+- `backend/apps/notifications/migrations/__init__.py`
+- `backend/apps/notifications/migrations/0001_initial.py`
+- `backend/config/settings/base.py` (`LOCAL_APPS` ga `apps.notifications.apps.NotificationsConfig` qo'shildi)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. `apps.notifications` ilovasi hamda `Device`, `Notification` va `NotificationReceipt` modellari yaratildi.
+2. `Device` modelida foydalanuvchiga bir nechta Android/iOS qurilmalarni ulash, unikal `fcm_token` ni saqlash va tokenni `__str__` hamda `DeviceAdmin` ko'rinishlarida (`exclude = ["fcm_token"]`) yashirish ta'minlandi.
+3. `Notification` modeli `announcements.Announcement` bilan `OneToOneField(on_delete=models.PROTECT)` orqali bog'lanib, bitta e'lon uchun dublikat bildirishnoma yaratilishining oldi olindi va tarix himoyalandi.
+4. `NotificationReceipt` modelida `(notification, student)` unikal juftligi, e'lon chop etilgan vaqtdagi qabul qiluvchilar surati hamda har bir talaba uchun mustaqil `read_at` (Read/Unread) holati joriy etildi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py makemigrations notifications` & `migrate`: `0001_initial.py` lokal SQLite da qo'llandi
+- `python manage.py test apps.notifications apps.announcements apps.grading apps.attendance apps.timetable apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 97 tests in 245.489s — OK`
+- `flake8 --max-line-length 100 --extend-ignore E203 backend/apps/notifications backend/config/settings/base.py`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 17B] — Notifications REST API
+- **Sana:** 2026-11-16
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/notifications/services.py` (`resolve_announcement_recipient_student_ids`, `create_notification_for_announcement`, `get_student_notification_receipts`, `get_student_unread_count`, `mark_receipt_as_read`, `register_or_update_device`, `deactivate_user_device`)
+- `backend/apps/announcements/services.py` (`publish_announcement` ichida `transaction.atomic()` orqali `create_notification_for_announcement` chaqirildi)
+- `backend/apps/notifications/serializers.py` (`StudentNotificationReceiptSerializer`, `RegisterDeviceSerializer`, `DeviceResponseSerializer`)
+- `backend/apps/notifications/views.py` (`StandardNotificationPagination`, `StudentNotificationListView`, `StudentNotificationMarkReadView`, `StudentNotificationUnreadCountView`, `UserDeviceRegisterView`, `UserDeviceDeactivateView`)
+- `backend/apps/notifications/me_urls.py` (`/api/v1/me/notifications/`, `/api/v1/me/notifications/unread-count/`, `/api/v1/me/notifications/<id>/read/`, `/api/v1/me/devices/`, `/api/v1/me/devices/<id>/`)
+- `backend/config/urls.py` (`apps.notifications.me_urls` ulandi)
+- `backend/apps/notifications/tests.py` (`NotificationsIntegrationAndAPITests` — 3 ta kompleks integratsion test, `apps.notifications` da jami 6 ta test, butun loyiha bo'yicha 100 ta test)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`, `docs/API_CONTRACTS.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. E'lon chop etilganda (`publish_announcement`) `transaction.atomic()` ichida 1 ta `Notification` va barcha mos faol talabalar (barcha talabalar, bir nechta guruhlar va/yoki alohida talabalar kesishmasida takrorlanishlarsiz) uchun `NotificationReceipt` yozuvlari yaratilishi ta'minlandi; xatolikda to'liq rollback ishlaydi.
+2. `GET /api/v1/me/notifications/` — talabaning bildirishnomalar qutisi sahifalangan va eng yangilaridan boshlab N+1 so'rovlarsiz (doimiy 3 ta SQL so'rovi) qaytarildi; arxivlangan e'lonlar mazmuni yashirildi.
+3. `PATCH /api/v1/me/notifications/{id}/read/` va `GET /api/v1/me/notifications/unread-count/` — faqat talabaning o'z bildirishnomalari uchun Read/Unread boshqaruvi yaratildi.
+4. `POST /api/v1/me/devices/` va `DELETE /api/v1/me/devices/{id}/` — FCM tokenni ro'yxatdan o'tkazish/yangilash va o'z qurilmasini nofaol qilish (`fcm_token` javobda hech qachon qaytarilmasdan) joriy etildi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.notifications apps.announcements`: `Ran 13 tests in 14.650s — OK`
+- `python manage.py test apps.notifications apps.announcements apps.grading apps.attendance apps.timetable apps.academics apps.access_control apps.organization apps.accounts apps.core`: `Ran 100 tests in 248.305s — OK`
+- `flake8 --max-line-length 100 --extend-ignore E203 backend/apps/notifications backend/apps/announcements backend/config/urls.py`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q.
+
+---
+
+### [TASK 17B.1] — Neon PostgreSQL Integration
+- **Sana:** 2026-11-16
+- **Mas'ul:** PM / Django Backend & Database Lead
+- **Holat:** Yakunlangan (Muvaffaqiyatli tekshirildi)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `backend/config/settings/base.py` (`CONN_HEALTH_CHECKS = True` va `OPTIONS['sslmode'] = env('DB_SSLMODE', default='require')` qo'shildi)
+- `backend/.env.example` (`DATABASE_URL`, `CONN_MAX_AGE`, `DB_SSLMODE=require` hujjatlashtirildi)
+- `backend/.env` (faqat lokal muhitda yaratildi, Git ga qo'shilmaydi — Neon `development` branch `DATABASE_URL` bilan sozlandi)
+- `backend/apps/core/tests.py` (`PostgreSQLBehaviorTests`: tranzaksiya rollback, DB darajasidagi qisman unikal cheklovlar `IntegrityError`, `select_for_update()` qator qulflash va SSL konfiguratsiya testlari qo'shildi)
+- `docs/PROGRESS.md`, `docs/ARCHITECTURE.md`
+
+#### 2. Amalga oshirilgan ishlar
+1. Django backend Neon `development` branch (`PostgreSQL 18.7`) ga `DATABASE_URL` va majburiy SSL (`sslmode=require`) orqali ulandi; mavjud lokal `db.sqlite3` fayliga tegilmadi.
+2. Neon `neondb` bazasiga barcha 41 ta migratsiya muvaffaqiyatli qo'llandi va 44 ta PostgreSQL jadvali yaratildi.
+3. Izolyatsiya qilingan `test_neondb` bazasida PostgreSQL tranzaksiyalar, qisman unikal indekslar, `select_for_update()` qator qulflash hamda barcha 10 ta ilovaning 104 ta testi muvaffaqiyatli tekshirildi.
+
+#### 3. Test va tekshiruv natijalari
+- `python manage.py check --database default`: `System check identified no issues (0 silenced)`
+- `python manage.py migrate` (Neon `neondb`): barcha migratsiyalar `OK` (44 ta jadval, 0 ta qo'llanmagan migratsiya)
+- `python manage.py test apps.core` (Neon `test_neondb`): `Ran 6 tests in 10.963s — OK`
+- `python manage.py test apps.notifications apps.announcements apps.grading apps.attendance apps.timetable apps.academics apps.access_control apps.organization apps.accounts apps.core` (Neon `test_neondb`): **`Ran 104 tests in 1415.651s — OK`**
+- `flake8 --max-line-length 100 --extend-ignore E203 backend/apps/core backend/config/settings/base.py`: 0 xatolik
+
+#### 4. To'siqlar (Blockers)
+- To'siqlar yo'q. PostgreSQL moslik muammolari aniqlanmadi.
+
+---
+
+### [GitHub Team Setup] — Git, `.gitignore`, Branching va CI Tayyorgarligi
+- **Sana:** 2026-11-16
+- **Mas'ul:** Git & DevOps Lead
+- **Holat:** Tayyorlandi (Foydalanuvchi tasdig'i bilan commit/push kutilmoqda)
+
+#### 1. Yaratilgan va o'zgartirilgan fayllar
+- `D:/ASYNEX/.git/` (`git init -b main` orqali alohida lokal Git repozitoriyasi ishga tushirildi)
+- `.gitignore` (Firebase service account JSON, kalit/sertifikatlar `*.pem`, `*.key`, `*.p12`, `*.jks`, `secrets/`, `credentials*.json` qoidalari qo'shildi)
+- `.github/workflows/backend-ci.yml` (PR va push uchun avtomatik `flake8`, `manage.py check` va `manage.py test` CI jarayoni qo'shildi)
+- `CONTRIBUTING.md` (Flutter va React dasturchilar uchun klonlash, papka chegaralari, Issue/PR ish jarayoni qo'shildi)
+- `docs/PROGRESS.md`
+
+#### 2. Tekshiruv natijalari
+- `git status --ignored -s`: `backend/.env`, `backend/db.sqlite3`, `backend/.venv/`, `__pycache__/` to'liq ignore qilingan.
+- `git add --dry-run .`: hech qanday maxfiy fayl stage bo'lmasligi tasdiqlandi.
+- Avtomatik `commit` va `push` qoidaga ko'ra bajarilmadi (foydalanuvchi tasdig'ini kutmoqda).
+
+---
+
+## Keyingi Qadamlar (Next Steps)
+1. **TASK 18:** Tizim auditi (`apps.audit`) va Firebase FCM push-xizmatini integratsiya qilish.

@@ -1,0 +1,1 @@
+# apps.attendance.migrations package
