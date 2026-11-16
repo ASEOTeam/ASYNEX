@@ -11,3 +11,6 @@ psycopg[binary]>=3.2.0
 
 # Cross-Origin Resource Sharing
 django-cors-headers>=4.4.0
+
+# Firebase Cloud Messaging (FCM)
+firebase-admin>=6.5.0

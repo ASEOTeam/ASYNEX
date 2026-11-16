@@ -3,6 +3,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from apps.academics.models import StudentGroupMembership
 from apps.announcements.models import Announcement, AnnouncementStudentTarget
+from apps.notifications.fcm import send_notification_push  # noqa: F401
 from apps.notifications.models import Device, Notification, NotificationReceipt
 
 User = get_user_model()

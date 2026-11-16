@@ -1,9 +1,12 @@
 from datetime import date
-from unittest.mock import patch
+import os
+from pathlib import Path
+import tempfile
+from unittest.mock import MagicMock, patch
 from django.contrib.admin.sites import AdminSite
 from django.core.exceptions import ValidationError
 from django.db.models import ProtectedError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import RefreshToken
 from apps.academics.models import AcademicGroup, AcademicTerm, StudentGroupMembership
@@ -22,8 +25,14 @@ from apps.announcements.services import (
     publish_announcement,
 )
 from apps.notifications.admin import DeviceAdmin
+from apps.notifications.fcm import send_notification_push
+from apps.notifications.firebase import (
+    initialize_firebase_app,
+    resolve_firebase_credentials_path,
+)
 from apps.notifications.models import Device, Notification, NotificationReceipt
 from apps.organization.models import Department, DepartmentMembership
+from firebase_admin import exceptions as firebase_exceptions, messaging
 
 
 class NotificationsFoundationTests(TestCase):
@@ -577,3 +586,380 @@ class NotificationsIntegrationAndAPITests(TestCase):
         self.assertEqual(res_del.status_code, 204)
         device_obj = Device.objects.get(pk=device_id)
         self.assertFalse(device_obj.is_active)
+
+
+class FirebaseSDKSetupTests(SimpleTestCase):
+    """
+    Tests for TASK 17C Step 1: Firebase Admin SDK Setup (`apps.notifications.firebase`).
+    Verifies Windows `%USERPROFILE%` expansion, safe initialization without sending
+    notifications, and graceful handling of missing/blank credentials.
+    """
+
+    def test_resolve_firebase_credentials_path_expands_windows_userprofile(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            raw_path = r"%USERPROFILE%\.secrets\firebase-service-account.json"
+            with patch.dict(os.environ, {"USERPROFILE": tmpdir}):
+                with override_settings(FIREBASE_CREDENTIALS_PATH=raw_path):
+                    resolved = resolve_firebase_credentials_path()
+                    self.assertEqual(
+                        resolved,
+                        Path(tmpdir) / ".secrets" / "firebase-service-account.json",
+                    )
+
+            posix_path = "$FIREBASE_TEST_DIR/.secrets/firebase-service-account.json"
+            with patch.dict(os.environ, {"FIREBASE_TEST_DIR": tmpdir}):
+                with override_settings(FIREBASE_CREDENTIALS_PATH=posix_path):
+                    resolved = resolve_firebase_credentials_path()
+                    self.assertEqual(
+                        resolved,
+                        Path(tmpdir) / ".secrets" / "firebase-service-account.json",
+                    )
+
+        # Simulate POSIX/Linux environment behavior explicitly as well
+        with patch("apps.notifications.firebase.os.name", "posix"):
+            with patch.dict(os.environ, {"USERPROFILE": "/tmp/asynex-ci-test"}):
+                resolved = resolve_firebase_credentials_path(
+                    r"%USERPROFILE%\.secrets\firebase-service-account.json"
+                )
+                self.assertEqual(
+                    resolved.as_posix(),
+                    "/tmp/asynex-ci-test/.secrets/firebase-service-account.json",
+                )
+
+        with override_settings(FIREBASE_CREDENTIALS_PATH="   "):
+            self.assertIsNone(resolve_firebase_credentials_path())
+
+    def test_initialize_firebase_app_with_valid_credentials_mocked(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cred_file = Path(tmpdir) / "firebase-service-account.json"
+            cred_file.write_text('{"type": "service_account"}', encoding="utf-8")
+
+            mock_app = MagicMock(name="FirebaseApp")
+            mock_cert = MagicMock(name="Certificate")
+
+            with patch.dict(os.environ, {"USERPROFILE": tmpdir}):
+                with override_settings(
+                    FIREBASE_CREDENTIALS_PATH=r"%USERPROFILE%\firebase-service-account.json"
+                ):
+                    with patch("apps.notifications.firebase.firebase_admin._apps", {}):
+                        with patch(
+                            "apps.notifications.firebase.credentials.Certificate",
+                            return_value=mock_cert,
+                        ) as cert_cls:
+                            with patch(
+                                "apps.notifications.firebase.firebase_admin.initialize_app",
+                                return_value=mock_app,
+                            ) as init_app:
+                                app = initialize_firebase_app()
+                                self.assertIs(app, mock_app)
+                                cert_cls.assert_called_once_with(str(cred_file))
+                                init_app.assert_called_once_with(mock_cert)
+
+    def test_initialize_firebase_app_missing_or_empty_path(self):
+        with override_settings(FIREBASE_CREDENTIALS_PATH=""):
+            with patch("apps.notifications.firebase.firebase_admin._apps", {}):
+                self.assertIsNone(initialize_firebase_app())
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            missing_path = str(Path(tmpdir) / "nonexistent.json")
+            with override_settings(FIREBASE_CREDENTIALS_PATH=missing_path):
+                with patch("apps.notifications.firebase.firebase_admin._apps", {}):
+                    self.assertIsNone(initialize_firebase_app(raise_on_missing=False))
+                    with self.assertRaises(FileNotFoundError):
+                        initialize_firebase_app(raise_on_missing=True)
+
+
+class FCMPushSenderTests(TestCase):
+    """
+    Tests for TASK 17C Step 2: Reusable FCM Push Sender (`apps.notifications.fcm`).
+    All Firebase calls are mocked — no real push notifications are sent.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.department = Department.objects.create(
+            code="FCM_DEPT",
+            name="Academic Affairs",
+            is_active=True,
+        )
+        cls.staff_user = User.objects.create_user(
+            login_id="STF9701",
+            password="StaffPassword123!",
+            user_type=User.UserType.STAFF,
+            is_active=True,
+        )
+        cls.student_1 = User.objects.create_user(
+            login_id="S9701",
+            password="StudentPassword123!",
+            user_type=User.UserType.STUDENT,
+            is_active=True,
+        )
+        cls.student_2 = User.objects.create_user(
+            login_id="S9702",
+            password="StudentPassword123!",
+            user_type=User.UserType.STUDENT,
+            is_active=True,
+        )
+        DepartmentMembership.objects.create(
+            user=cls.staff_user,
+            department=cls.department,
+            is_active=True,
+        )
+        perm, _ = Permission.objects.get_or_create(
+            code=SystemPermissions.ANNOUNCEMENTS_PUBLISH,
+            defaults={"name": "Publish Announcements"},
+        )
+        role = Role.objects.create(
+            code="fcm_announcer",
+            name="FCM Announcer",
+            scope=Role.Scope.DEPARTMENT,
+            is_active=True,
+        )
+        RolePermission.objects.create(role=role, permission=perm)
+        RoleAssignment.objects.create(
+            user=cls.staff_user,
+            role=role,
+            department=cls.department,
+            is_active=True,
+        )
+
+        # Devices: student_1 has 2 active + 1 inactive; student_2 has 1 active
+        cls.d1_android = Device.objects.create(
+            user=cls.student_1,
+            fcm_token="tok_s1_android_valid_001",
+            platform=Device.Platform.ANDROID,
+            is_active=True,
+        )
+        cls.d1_ios = Device.objects.create(
+            user=cls.student_1,
+            fcm_token="tok_s1_ios_invalid_002",
+            platform=Device.Platform.IOS,
+            is_active=True,
+        )
+        cls.d1_inactive = Device.objects.create(
+            user=cls.student_1,
+            fcm_token="tok_s1_inactive_003",
+            platform=Device.Platform.ANDROID,
+            is_active=False,
+        )
+        cls.d2_android = Device.objects.create(
+            user=cls.student_2,
+            fcm_token="tok_s2_android_valid_004",
+            platform=Device.Platform.ANDROID,
+            is_active=True,
+        )
+
+        cls.announcement = create_draft_announcement(
+            department=cls.department,
+            author=cls.staff_user,
+            title="Scholarship Deadline",
+            content="Submit applications by Friday.",
+            students=[cls.student_1, cls.student_2],
+        )
+        publish_announcement(
+            announcement=cls.announcement,
+            published_by=cls.staff_user,
+        )
+        cls.notification = Notification.objects.get(announcement=cls.announcement)
+
+    def test_only_published_announcements_can_send_push(self):
+        archived_ann = create_draft_announcement(
+            department=self.department,
+            author=self.staff_user,
+            title="Old Notice",
+            content="Archived content.",
+            students=[self.student_1],
+        )
+        publish_announcement(announcement=archived_ann, published_by=self.staff_user)
+        archived_notif = Notification.objects.get(announcement=archived_ann)
+        archive_announcement(announcement=archived_ann, archived_by=self.staff_user)
+
+        with patch(
+            "apps.notifications.fcm.messaging.send_each_for_multicast"
+        ) as mock_send:
+            with self.assertRaises(ValidationError):
+                send_notification_push(archived_notif)
+            mock_send.assert_not_called()
+
+    def test_dry_run_mode_sends_nothing_and_returns_counts(self):
+        with patch("apps.notifications.fcm.initialize_firebase_app") as mock_init:
+            with patch(
+                "apps.notifications.fcm.messaging.send_each_for_multicast"
+            ) as mock_send:
+                result = send_notification_push(
+                    self.notification,
+                    dry_run=True,
+                    batch_size=2,
+                )
+
+        mock_init.assert_not_called()
+        mock_send.assert_not_called()
+        self.assertTrue(result["dry_run"])
+        self.assertEqual(result["target_students_count"], 2)
+        self.assertEqual(result["target_devices_count"], 3)
+        self.assertEqual(result["batches_count"], 2)
+        self.assertEqual(result["sent_count"], 0)
+        self.assertEqual(result["failed_count"], 0)
+        self.assertEqual(result["deactivated_devices_count"], 0)
+
+    def test_batch_sending_multiple_devices_with_mocked_firebase(self):
+        mock_app = MagicMock(name="FirebaseApp")
+
+        def _fake_multicast(multicast_msg, app=None):
+            resps = []
+            for _ in multicast_msg.tokens:
+                r = MagicMock()
+                r.success = True
+                r.exception = None
+                resps.append(r)
+            batch_resp = MagicMock()
+            batch_resp.responses = resps
+            return batch_resp
+
+        with patch(
+            "apps.notifications.fcm.initialize_firebase_app",
+            return_value=mock_app,
+        ):
+            with patch(
+                "apps.notifications.fcm.messaging.send_each_for_multicast",
+                side_effect=_fake_multicast,
+            ) as mock_send:
+                result = send_notification_push(
+                    self.notification,
+                    dry_run=False,
+                    batch_size=2,
+                )
+
+        self.assertEqual(mock_send.call_count, 2)
+        sent_tokens = [
+            tok
+            for call in mock_send.call_args_list
+            for tok in call.args[0].tokens
+        ]
+        self.assertEqual(len(sent_tokens), 3)
+        self.assertNotIn("tok_s1_inactive_003", sent_tokens)
+        self.assertEqual(result["sent_count"], 3)
+        self.assertEqual(result["failed_count"], 0)
+        self.assertEqual(result["deactivated_devices_count"], 0)
+
+    def test_invalid_token_deactivation_and_history_preservation_on_errors(self):
+        # Student 1 marks receipt as read before push attempt
+        receipt_s1 = NotificationReceipt.objects.get(
+            notification=self.notification,
+            student=self.student_1,
+        )
+        receipt_s1.mark_as_read()
+        original_read_at = receipt_s1.read_at
+
+        mock_app = MagicMock(name="FirebaseApp")
+
+        def _fake_send(multicast_msg, app=None):
+            if "tok_s1_ios_invalid_002" not in multicast_msg.tokens:
+                raise RuntimeError("Transient Firebase network error")
+            resps = []
+            for tok in multicast_msg.tokens:
+                r = MagicMock()
+                if tok == "tok_s1_ios_invalid_002":
+                    r.success = False
+                    r.exception = messaging.UnregisteredError("Token unregistered")
+                else:
+                    r.success = True
+                    r.exception = None
+                resps.append(r)
+            batch_resp = MagicMock()
+            batch_resp.responses = resps
+            return batch_resp
+
+        with patch(
+            "apps.notifications.fcm.initialize_firebase_app",
+            return_value=mock_app,
+        ):
+            with patch(
+                "apps.notifications.fcm.messaging.send_each_for_multicast",
+                side_effect=_fake_send,
+            ):
+                with self.assertLogs("apps.notifications.fcm", level="WARNING") as logs:
+                    result = send_notification_push(
+                        self.notification,
+                        dry_run=False,
+                        batch_size=2,
+                    )
+
+        # Invalid token must be deactivated; valid tokens remain active
+        self.d1_ios.refresh_from_db()
+        self.d1_android.refresh_from_db()
+        self.d2_android.refresh_from_db()
+        self.assertFalse(self.d1_ios.is_active)
+        self.assertTrue(self.d1_android.is_active)
+        self.assertTrue(self.d2_android.is_active)
+        self.assertEqual(result["deactivated_devices_count"], 1)
+        self.assertEqual(result["sent_count"] + result["failed_count"], 3)
+        self.assertGreaterEqual(result["failed_count"], 2)
+
+        # Notification and Read/Unread states must NEVER be deleted or altered
+        self.assertTrue(Notification.objects.filter(pk=self.notification.pk).exists())
+        receipt_s1.refresh_from_db()
+        self.assertEqual(receipt_s1.read_at, original_read_at)
+        receipt_s2 = NotificationReceipt.objects.get(
+            notification=self.notification,
+            student=self.student_2,
+        )
+        self.assertIsNone(receipt_s2.read_at)
+
+        # Logs must NEVER contain device tokens
+        joined_logs = "\n".join(logs.output)
+        self.assertNotIn("tok_s1_android_valid_001", joined_logs)
+        self.assertNotIn("tok_s1_ios_invalid_002", joined_logs)
+        self.assertNotIn("tok_s2_android_valid_004", joined_logs)
+
+    def test_general_invalid_argument_error_does_not_deactivate_valid_token(self):
+        """
+        Verify a general InvalidArgumentError (e.g., payload error) does NOT
+        deactivate a valid device token, whereas an explicit token-related
+        InvalidArgumentError DOES deactivate the invalid token.
+        """
+        mock_app = MagicMock(name="FirebaseApp")
+
+        def _fake_send(multicast_msg, app=None):
+            resps = []
+            for tok in multicast_msg.tokens:
+                r = MagicMock()
+                r.success = False
+                if tok == "tok_s1_ios_invalid_002":
+                    r.exception = firebase_exceptions.InvalidArgumentError(
+                        "The registration token is not a valid FCM registration token"
+                    )
+                else:
+                    r.exception = firebase_exceptions.InvalidArgumentError(
+                        "Message payload exceeds size limit"
+                    )
+                resps.append(r)
+            batch_resp = MagicMock()
+            batch_resp.responses = resps
+            return batch_resp
+
+        with patch(
+            "apps.notifications.fcm.initialize_firebase_app",
+            return_value=mock_app,
+        ):
+            with patch(
+                "apps.notifications.fcm.messaging.send_each_for_multicast",
+                side_effect=_fake_send,
+            ):
+                result = send_notification_push(
+                    self.notification,
+                    dry_run=False,
+                    batch_size=10,
+                )
+
+        self.d1_android.refresh_from_db()
+        self.d1_ios.refresh_from_db()
+        self.d2_android.refresh_from_db()
+
+        # Valid tokens with general payload InvalidArgumentError remain active
+        self.assertTrue(self.d1_android.is_active)
+        self.assertTrue(self.d2_android.is_active)
+        # Explicit invalid-registration-token error deactivates only that token
+        self.assertFalse(self.d1_ios.is_active)
+        self.assertEqual(result["deactivated_devices_count"], 1)
+        self.assertEqual(result["failed_count"], 3)
