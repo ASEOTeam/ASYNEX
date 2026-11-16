@@ -34,6 +34,7 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 | **TASK 17C Step 1** | Firebase Admin SDK Setup | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), `apps.notifications` 9/9 tests passed |
 | **TASK 17C Step 2** | FCM Push Sender Service | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), `apps.notifications` 13/13 tests passed |
 | **TASK 17C Verify** | Final Firebase FCM Backend Verification | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), 112/112 tests passed |
+| **TASK 17C CI Fix** | Cross-Platform Firebase Path & CI Tests | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), 112/112 tests passed |
 | **TASK 18** | Audit Logging / Auto FCM Integration | Backend Lead | *Kutilmoqda* | - |
 
 ---
@@ -826,6 +827,29 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 - `python manage.py check`: `System check identified no issues (0 silenced)`
 - `python manage.py test apps.core apps.accounts apps.organization apps.access_control apps.academics apps.timetable apps.attendance apps.grading apps.announcements apps.notifications` (izolyatsiya qilingan test bazasida): **`Ran 112 tests in 247.724s — OK`**
 - Xavfsizlik tekshiruvi: `.env`, Firebase service account JSON va FCM tokenlari hech qayerda loglanmagan va Git ga qo'shilmagan.
+
+---
+
+### [TASK 17C CI Fix] — Cross-Platform Firebase Path va CI Testlari (`feat/backend-firebase-fcm`)
+- **Sana:** 2026-11-16
+- **Mas'ul:** PM / Django Backend Lead
+- **Holat:** Yakunlangan (commit/push tasdiqini kutmoqda)
+
+#### 1. Sabab va yechim
+- Linux muhitida (`ubuntu-latest` CI) Python'ning `os.path.expandvars` funksiyasi Windows uslubidagi `%USERPROFILE%` o'zgaruvchisini ochmaydi va `\` belgisini papka ajratuvchisi emas, oddiy belgi sifatida ko'radi.
+- `backend/apps/notifications/firebase.py` da `%VAR%` va `$VAR`/`${VAR}` o'zgaruvchilarini har ikkala OS da ochuvchi `_expand_cross_platform_env_vars` yordamchisi qo'shildi hamda `os.name != "nt"` bo'lganda `\` -> `/` normallashtirildi.
+- `backend/apps/notifications/tests.py` da haqiqiy credential fayliga bog'liqlik olib tashlandi (`tempfile.TemporaryDirectory` va mock orqali), POSIX/`os.name == "posix"` testlari qo'shildi va `FCMPushSenderTests` dagi batch tartibi deterministik bo'lmagan holat tuzatildi.
+
+#### 2. Yaratilgan va o'zgartirilgan fayllar
+- `backend/apps/notifications/firebase.py`
+- `backend/apps/notifications/tests.py`
+- `docs/ARCHITECTURE.md`
+- `docs/PROGRESS.md`
+
+#### 3. Test va tekshiruv natijalari
+- `flake8 --config .flake8 apps config`: 0 xatolik
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.core apps.accounts apps.organization apps.access_control apps.academics apps.timetable apps.attendance apps.grading apps.announcements apps.notifications` (izolyatsiya qilingan test bazasida): **`Ran 112 tests in 275.502s — OK`**
 
 ---
 

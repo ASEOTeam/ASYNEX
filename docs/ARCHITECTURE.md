@@ -352,6 +352,6 @@ Firebase FCM push-bildirishnomalaridan oldingi ma'lumotlar bazasi poydevori, e'l
    - `POST /api/v1/me/devices/`: Foydalanuvchi qurilmasini ro'yxatdan o'tkazadi yoki mavjud tokenni yangilaydi (`fcm_token` javobda qaytarilmaydi).
    - `DELETE /api/v1/me/devices/{id}/`: Faqat qurilma egasining o'z qurilmasini nofaol (`is_active=False`) qiladi.
 6. **Firebase Admin SDK Sozlanmasi va FCM Push Yuboruvchi (`apps.notifications.firebase` & `fcm` — TASK 17C Steps 1–2):**
-   - `FIREBASE_CREDENTIALS_PATH` qiymati `backend/.env` dan o'qiladi, Windows `%USERPROFILE%` va `~` o'zgaruvchilari `os.path.expandvars` / `os.path.expanduser` bilan kengaytiriladi.
+   - `FIREBASE_CREDENTIALS_PATH` qiymati `backend/.env` dan o'qiladi, Windows (`%USERPROFILE%`, `\`) va Linux/POSIX (`$HOME`, `~`, `/`) yo'l va muhit o'zgaruvchilari kross-platforma tarzda to'g'ri kengaytiriladi.
    - `NotificationsConfig.ready()` ishga tushganda `initialize_firebase_app(raise_on_missing=False)` chaqiriladi; maxfiy kalitlar hech qachon loglanmaydi va Git ga qo'shilmaydi.
    - `send_notification_push(notification, dry_run=False, batch_size=500)` xizmati faqat `published` holatidagi e'lonlar uchun `NotificationReceipt` qabul qiluvchilarining faol `Device` lariga 500 talik paketlarda (`send_each_for_multicast`) push yuborishga tayyorlangan; yaroqsiz tokenlar avtomatik nofaol qilinadi, xatolarda `Notification` yoki `read_at` holati o'zgartirilmaydi, `dry_run=True` rejimi esa tarmoqqa murojaat qilmaydi (hali `publish_announcement` ga avtomatik ulanmagan).
