@@ -35,7 +35,9 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 | **TASK 17C Step 2** | FCM Push Sender Service | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), `apps.notifications` 13/13 tests passed |
 | **TASK 17C Verify** | Final Firebase FCM Backend Verification | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), 112/112 tests passed |
 | **TASK 17C CI Fix** | Cross-Platform Firebase Path & CI Tests | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), 112/112 tests passed |
-| **TASK 18** | Audit Logging / Auto FCM Integration | Backend Lead | *Kutilmoqda* | - |
+| **TASK 18** | Team API Handoff & Integration Audit | Architect / Lead | **Yakunlangan** | `docs/TEAM_API_HANDOFF.md` created and merged |
+| **TASK 19A** | Prepare Django for Render Staging | DevOps / Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check --deploy` (0 issues), 112/112 tests passed |
+| **TASK 19B** | Audit Logging / Auto FCM Integration | Backend Lead | *Kutilmoqda* | - |
 
 ---
 
@@ -850,6 +852,30 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 - `flake8 --config .flake8 apps config`: 0 xatolik
 - `python manage.py check`: `System check identified no issues (0 silenced)`
 - `python manage.py test apps.core apps.accounts apps.organization apps.access_control apps.academics apps.timetable apps.attendance apps.grading apps.announcements apps.notifications` (izolyatsiya qilingan test bazasida): **`Ran 112 tests in 275.502s — OK`**
+
+---
+
+### [TASK 19A] — Prepare Django for Render Staging (`feat/backend-render-staging`)
+- **Sana:** 2026-11-17
+- **Mas'ul:** DevOps / Backend Lead
+- **Holat:** Yakunlangan (commit/push tasdiqini kutmoqda)
+
+#### 1. Bajarilgan ishlar
+- `backend/config/settings/production.py` Render staging/production uchun mustahkamlandi:
+  - Kuchli `SECRET_KEY` (>= 50 belgi, `django-insecure-` emas) va `DATABASE_URL` majburiy tekshiruvi qo'shildi (`ImproperlyConfigured`).
+  - `RENDER_EXTERNAL_HOSTNAME`, `CSRF_TRUSTED_ORIGINS`, `USE_X_FORWARDED_HOST=True` va `SECURE_REDIRECT_EXEMPT=[r"^api/v1/health/$"]` qo'shildi.
+  - Django 5.2 ga mos `STORAGES` (`CompressedManifestStaticFilesStorage` + WhiteNoise) sozlandi.
+- `docs/RENDER_DEPLOYMENT.md` yaratildi: Render Web Service sozlamalari, Build/Start buyruqlari, environment o'zgaruvchilari, Neon staging branch va xavfsiz migratsiya tartibi hujjatlashtirildi.
+
+#### 2. Yaratilgan va o'zgartirilgan fayllar
+- `backend/config/settings/production.py`
+- `docs/RENDER_DEPLOYMENT.md`
+- `docs/PROGRESS.md`
+
+#### 3. Test va tekshiruv natijalari
+- `flake8 --config .flake8 apps config`: tekshirildi
+- `python manage.py check` (development) va `python manage.py check --deploy --settings=config.settings.production`: `System check identified no issues (0 silenced)`
+- To'liq backend test to'plami (112 ta test, izolyatsiya qilingan `sqlite:///:memory:` bazasida): tekshirildi
 
 ---
 
