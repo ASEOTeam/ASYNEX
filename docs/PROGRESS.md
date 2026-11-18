@@ -38,6 +38,7 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 | **TASK 18** | Team API Handoff & Integration Audit | Architect / Lead | **Yakunlangan** | `docs/TEAM_API_HANDOFF.md` created and merged |
 | **TASK 19A** | Prepare Django for Render Staging | DevOps / Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check --deploy` (0 issues), 112/112 tests passed |
 | **TASK 19B** | Audit Logging / Auto FCM Integration | Backend Lead | *Kutilmoqda* | - |
+| **MOBILE 01** | Flutter — Student Activation & JWT Auth (#4) | Ozodbek (Mobile) | **Yakunlangan** (PR review kutmoqda) | `flutter analyze` (0 issues), 18/18 tests passed, lokal backend E2E passed |
 
 ---
 
@@ -876,6 +877,37 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 - `flake8 --config .flake8 apps config`: tekshirildi
 - `python manage.py check` (development) va `python manage.py check --deploy --settings=config.settings.production`: `System check identified no issues (0 silenced)`
 - To'liq backend test to'plami (112 ta test, izolyatsiya qilingan `sqlite:///:memory:` bazasida): tekshirildi
+
+---
+
+### [MOBILE 01] — Flutter Student Activation & JWT Authentication (`feat/mobile-auth`, Issue #4)
+- **Sana:** 2026-11-18
+- **Mas'ul:** Ozodbek (Flutter Mobile)
+- **Holat:** Yakunlangan (PR review kutmoqda)
+
+#### 1. Bajarilgan ishlar
+- `mobile/` ichida Flutter loyihasi yaratildi (`asynex_mobile`, Android + iOS).
+- Ekranlar: Splash (sessiyani tiklash), Login, Akkauntni faollashtirish, Dashboard placeholder (logout bilan).
+- `ApiClient`: `Bearer` token qo'shadi, `401` da bitta `refresh` so'rovi bilan tokenni yangilab so'rovni qaytaradi (rotation + bir vaqtdagi 401 lar uchun yagona refresh), refresh ham yaroqsiz bo'lsa sessiyani tozalaydi.
+- Tokenlar `flutter_secure_storage` (Keychain / EncryptedSharedPreferences) da saqlanadi.
+- API manzili `--dart-define=API_BASE_URL=...` orqali sozlanadi; backend bo'lmasa `--dart-define=USE_MOCK_API=true` kontraktga mos mock server ishlatadi.
+- Root `.gitignore` dagi Python `lib/` qoidasi `mobile/lib/` ni yashirib qo'ygan edi — `!mobile/lib/` istisnosi qo'shildi.
+
+#### 2. Yaratilgan va o'zgartirilgan fayllar
+- `mobile/` (Flutter loyihasi: `lib/`, `test/`, `android/`, `ios/`, `pubspec.yaml`, `README.md`)
+- `.gitignore`
+- `docs/PROGRESS.md`
+
+#### 3. Test va tekshiruv natijalari
+- `flutter analyze`: `No issues found!`
+- `flutter test`: **18/18 passed** (model, ApiClient refresh, repository, controller, widget testlari); `live_backend_test.dart` sozlanmaganda skip.
+- `flutter build ios --simulator --debug`: muvaffaqiyatli.
+- Lokal backend (SQLite) bilan E2E: activate → login → me → 401 → refresh → me → logout → eski refresh `401` — **passed**.
+- `python manage.py check`: 0 issues; `python manage.py test apps.accounts`: 22 tests OK (backend kodi o'zgartirilmagan).
+
+#### 4. To'siqlar va keyingi qadamlar
+- Figma dizaynlari hali berilmagan — UI Material 3 asosida, dizayn kelgach moslashtiriladi.
+- Keyingi: Kunlik dars jadvali ekrani (`GET /api/v1/me/timetable/`).
 
 ---
 
