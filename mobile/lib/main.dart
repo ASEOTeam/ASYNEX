@@ -1,0 +1,31 @@
+import 'package:flutter/material.dart';
+
+import 'app.dart';
+import 'core/config/app_config.dart';
+import 'core/network/api_client.dart';
+import 'core/network/mock_backend.dart';
+import 'features/auth/application/auth_controller.dart';
+import 'features/auth/data/auth_repository.dart';
+import 'features/auth/data/token_storage.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final config = AppConfig.fromEnvironment();
+  final TokenStorage tokenStorage = config.useMockApi
+      ? InMemoryTokenStorage()
+      : SecureTokenStorage();
+
+  final api = ApiClient(
+    baseUrl: config.apiBaseUrl,
+    tokenStorage: tokenStorage,
+    httpClient: config.useMockApi ? MockBackend().client : null,
+  );
+  final controller = AuthController(
+    AuthRepository(api: api, tokenStorage: tokenStorage),
+  );
+  api.onSessionExpired = controller.handleSessionExpired;
+
+  runApp(AsynexApp(controller: controller));
+  controller.bootstrap();
+}

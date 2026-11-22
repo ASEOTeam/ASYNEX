@@ -1,0 +1,217 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+/// Backend hali ishga tushmaganda ishlatiladigan, docs/API_CONTRACTS.md ga
+/// mos javob qaytaruvchi soxta server (`--dart-define=USE_MOCK_API=true`).
+///
+/// Demo ma'lumotlar (faqat mock rejim uchun, haqiqiy akkaunt emas):
+/// - Aktivatsiya: `STU2026101` / kod `K9M4P7X2W8`
+/// - Login: `STU2026500` / `ValidStudentPassword!2026`
+///   (yoki aktivatsiyadan keyin `STU2026101` va yangi parol)
+class MockBackend {
+  MockBackend({this.latency = const Duration(milliseconds: 600)});
+
+  final Duration latency;
+
+  final Map<String, _MockAccount> _accounts = {
+    'STU2026500': _MockAccount(
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      loginId: 'STU2026500',
+      email: 'javohir@asynex.uz',
+      firstName: 'Javohir',
+      lastName: 'Tursunov',
+      password: 'ValidStudentPassword!2026',
+      isActive: true,
+    ),
+    'STU2026101': _MockAccount(
+      id: '550e8400-e29b-41d4-a716-446655440101',
+      loginId: 'STU2026101',
+      email: 'dilshod@asynex.uz',
+      firstName: 'Dilshod',
+      lastName: 'Rahimov',
+      activationCode: 'K9M4P7X2W8',
+      isActive: false,
+    ),
+  };
+
+  final Map<String, String> _accessTokens = {}; // token -> login_id
+  final Map<String, String> _refreshTokens = {}; // token -> login_id
+  int _counter = 0;
+
+  /// Access tokenni muddati o'tgandek qiladi (refresh oqimini sinash uchun).
+  void expireAccessTokens() => _accessTokens.clear();
+
+  http.Client get client => MockClient(_handle);
+
+  Future<http.Response> _handle(http.Request request) async {
+    if (latency > Duration.zero) await Future<void>.delayed(latency);
+
+    final path = request.url.path.replaceFirst(RegExp(r'^.*/api/v1'), '');
+    final body = request.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(request.body) as Map<String, dynamic>;
+
+    switch ('${request.method} $path') {
+      case 'POST /accounts/students/activate/':
+        return _activate(body);
+      case 'POST /auth/login/':
+        return _login(body);
+      case 'POST /auth/refresh/':
+        return _refresh(body);
+      case 'POST /auth/logout/':
+        return _logout(request, body);
+      case 'GET /auth/me/':
+        final account = _authorize(request);
+        if (account == null) return _unauthorized();
+        return _json(200, account.toJson());
+      default:
+        return _json(404, {'detail': 'Not found.'});
+    }
+  }
+
+  http.Response _activate(Map<String, dynamic> body) {
+    final loginId = (body['login_id'] as String? ?? '').trim();
+    final code = (body['activation_code'] as String? ?? '').trim();
+    final password = body['new_password'] as String? ?? '';
+    final account = _accounts[loginId];
+
+    if (account == null || account.activationCode == null) {
+      return _json(400, {'detail': 'Invalid login ID or activation code.'});
+    }
+    if (account.activationUsed) {
+      return _json(400, {
+        'detail': 'This activation code has already been used.',
+      });
+    }
+    if (account.activationCode != code) {
+      return _json(400, {'detail': 'Invalid login ID or activation code.'});
+    }
+    if (password.length < 8) {
+      return _json(400, {
+        'new_password': [
+          'This password is too short. It must contain at least 8 characters.',
+        ],
+      });
+    }
+
+    account
+      ..password = password
+      ..isActive = true
+      ..activationUsed = true;
+    return _json(200, {
+      'status': 'activated',
+      'message': 'Student account has been successfully activated.',
+      'login_id': account.loginId,
+      'is_active': true,
+    });
+  }
+
+  http.Response _login(Map<String, dynamic> body) {
+    final account = _accounts[(body['login_id'] as String? ?? '').trim()];
+    if (account == null || account.password != body['password']) {
+      return _json(401, {
+        'detail': 'No active account found with the given credentials',
+      });
+    }
+    if (!account.isActive) {
+      return _json(401, {
+        'detail': 'User account is inactive or not yet activated.',
+        'code': 'inactive_account',
+      });
+    }
+    return _json(200, {
+      ..._issueTokens(account.loginId),
+      'user': account.toJson(),
+    });
+  }
+
+  http.Response _refresh(Map<String, dynamic> body) {
+    final loginId = _refreshTokens.remove(body['refresh']);
+    if (loginId == null) {
+      return _json(401, {
+        'detail': 'Token is blacklisted',
+        'code': 'token_not_valid',
+      });
+    }
+    return _json(200, _issueTokens(loginId));
+  }
+
+  http.Response _logout(http.Request request, Map<String, dynamic> body) {
+    final account = _authorize(request);
+    if (account == null) return _unauthorized();
+    if (_refreshTokens.remove(body['refresh']) == null) {
+      return _json(400, {
+        'refresh': ['Token is invalid or already blacklisted.'],
+      });
+    }
+    return _json(200, {
+      'status': 'logged_out',
+      'message': 'Successfully logged out.',
+    });
+  }
+
+  Map<String, String> _issueTokens(String loginId) {
+    _counter++;
+    final access = 'mock-access-$_counter';
+    final refresh = 'mock-refresh-$_counter';
+    _accessTokens[access] = loginId;
+    _refreshTokens[refresh] = loginId;
+    return {'access': access, 'refresh': refresh};
+  }
+
+  _MockAccount? _authorize(http.Request request) {
+    final header = request.headers['Authorization'] ?? '';
+    if (!header.startsWith('Bearer ')) return null;
+    final loginId = _accessTokens[header.substring(7)];
+    return loginId == null ? null : _accounts[loginId];
+  }
+
+  http.Response _unauthorized() => _json(401, {
+    'detail': 'Given token not valid for any token type',
+    'code': 'token_not_valid',
+  });
+
+  http.Response _json(int status, Map<String, dynamic> body) => http.Response(
+    jsonEncode(body),
+    status,
+    headers: {'content-type': 'application/json; charset=utf-8'},
+  );
+}
+
+class _MockAccount {
+  _MockAccount({
+    required this.id,
+    required this.loginId,
+    required this.email,
+    required this.firstName,
+    required this.lastName,
+    required this.isActive,
+    this.password,
+    this.activationCode,
+  });
+
+  final String id;
+  final String loginId;
+  final String email;
+  final String firstName;
+  final String lastName;
+  final String? activationCode;
+  String? password;
+  bool isActive;
+  bool activationUsed = false;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'login_id': loginId,
+    'email': email,
+    'first_name': firstName,
+    'last_name': lastName,
+    'user_type': 'student',
+    'is_active': isActive,
+    'is_staff': false,
+    'last_login': DateTime.now().toIso8601String(),
+    'created_at': '2026-11-14T09:00:00+05:00',
+  };
+}
