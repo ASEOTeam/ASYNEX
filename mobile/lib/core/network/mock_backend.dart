@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'mock/mock_timetable.dart';
+
 /// Backend hali ishga tushmaganda ishlatiladigan, docs/API_CONTRACTS.md ga
 /// mos javob qaytaruvchi soxta server (`--dart-define=USE_MOCK_API=true`).
 ///
@@ -11,9 +13,15 @@ import 'package:http/testing.dart';
 /// - Login: `STU2026500` / `ValidStudentPassword!2026`
 ///   (yoki aktivatsiyadan keyin `STU2026101` va yangi parol)
 class MockBackend {
-  MockBackend({this.latency = const Duration(milliseconds: 600)});
+  MockBackend({
+    this.latency = const Duration(milliseconds: 600),
+    Map<String, dynamic>? Function(DateTime date)? timetableBuilder,
+  }) : timetableBuilder = timetableBuilder ?? mockTimetableFor;
 
   final Duration latency;
+
+  /// Kun jadvalini yasaydi; `null` qaytarsa server `500` xatosini taqlid qiladi.
+  final Map<String, dynamic>? Function(DateTime date) timetableBuilder;
 
   final Map<String, _MockAccount> _accounts = {
     'STU2026500': _MockAccount(
@@ -66,9 +74,36 @@ class MockBackend {
         final account = _authorize(request);
         if (account == null) return _unauthorized();
         return _json(200, account.toJson());
+      case 'GET /me/timetable/':
+        return _timetable(request);
       default:
         return _json(404, {'detail': 'Not found.'});
     }
+  }
+
+  http.Response _timetable(http.Request request) {
+    if (_authorize(request) == null) return _unauthorized();
+    final raw = request.url.queryParameters['date'];
+    if (raw == null) {
+      return _json(400, {
+        'date': [
+          "The 'date' query parameter is required (format: YYYY-MM-DD).",
+        ],
+      });
+    }
+    final date = RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw)
+        ? DateTime.tryParse(raw)
+        : null;
+    if (date == null) {
+      return _json(400, {
+        'date': ['Invalid date format. Use YYYY-MM-DD.'],
+      });
+    }
+    final body = timetableBuilder(date);
+    if (body == null) {
+      return _json(500, {'detail': 'A server error occurred.'});
+    }
+    return _json(200, body);
   }
 
   http.Response _activate(Map<String, dynamic> body) {

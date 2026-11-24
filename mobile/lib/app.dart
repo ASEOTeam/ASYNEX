@@ -1,31 +1,71 @@
 import 'package:flutter/material.dart';
 
+import 'core/di/services_scope.dart';
 import 'features/auth/application/auth_controller.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/widgets/auth_widgets.dart';
 import 'features/dashboard/dashboard_screen.dart';
+import 'features/timetable/data/timetable_repository.dart';
 
 /// Ilova ildizi: sessiya holatiga qarab Splash / Login / Dashboard ko'rsatadi.
-class AsynexApp extends StatelessWidget {
-  const AsynexApp({super.key, required this.controller});
+class AsynexApp extends StatefulWidget {
+  const AsynexApp({
+    super.key,
+    required this.controller,
+    required this.timetableRepository,
+  });
 
   final AuthController controller;
+  final TimetableRepository timetableRepository;
+
+  @override
+  State<AsynexApp> createState() => _AsynexAppState();
+}
+
+class _AsynexAppState extends State<AsynexApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onAuthChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  /// Sessiya tugasa (logout yoki refresh xatosi), ustidagi barcha ekranlarni
+  /// (masalan Dars jadvali) yopib, Login ekraniga qaytaradi.
+  void _onAuthChanged() {
+    if (widget.controller.status != AuthStatus.authenticated) {
+      _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return AuthScope(
-      controller: controller,
-      child: MaterialApp(
-        title: 'ASYNEX',
-        debugShowCheckedModeBanner: false,
-        theme: _theme(Brightness.light),
-        darkTheme: _theme(Brightness.dark),
-        home: const _AuthGate(),
+      controller: widget.controller,
+      child: ServicesScope(
+        timetable: widget.timetableRepository,
+        child: MaterialApp(
+          navigatorKey: _navigatorKey,
+          title: 'ASYNEX',
+          debugShowCheckedModeBanner: false,
+          theme: _AppTheme.build(Brightness.light),
+          darkTheme: _AppTheme.build(Brightness.dark),
+          home: const _AuthGate(),
+        ),
       ),
     );
   }
+}
 
-  static ThemeData _theme(Brightness brightness) {
+class _AppTheme {
+  static ThemeData build(Brightness brightness) {
     final scheme = ColorScheme.fromSeed(
       seedColor: const Color(0xFF2F5BEA),
       brightness: brightness,

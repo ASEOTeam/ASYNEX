@@ -7,7 +7,9 @@ import 'helpers.dart';
 
 Future<TestStack> pumpApp(WidgetTester tester) async {
   final s = TestStack(latency: const Duration(milliseconds: 50));
-  await tester.pumpWidget(AsynexApp(controller: s.controller));
+  await tester.pumpWidget(
+    AsynexApp(controller: s.controller, timetableRepository: s.timetable),
+  );
   s.controller.bootstrap();
   await tester.pumpAndSettle();
   return s;

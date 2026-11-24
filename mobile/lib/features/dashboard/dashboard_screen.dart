@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../auth/application/auth_controller.dart';
+import '../timetable/presentation/timetable_screen.dart';
 
 /// Tizimga kirgan talaba uchun vaqtinchalik bosh sahifa (placeholder).
 class DashboardScreen extends StatefulWidget {
@@ -61,10 +62,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ),
           const SizedBox(height: 24),
+          Card(
+            child: ListTile(
+              key: const Key('open-timetable'),
+              leading: const Icon(Icons.calendar_today),
+              title: const Text('Dars jadvali'),
+              subtitle: const Text('Bugungi va boshqa kunlar darslari'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const TimetableScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
           Text('Tez orada', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           for (final item in const [
-            (Icons.calendar_today, 'Dars jadvali'),
             (Icons.fact_check, 'Davomat'),
             (Icons.grade, 'Baholar'),
             (Icons.campaign, "E'lonlar"),
