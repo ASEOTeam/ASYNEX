@@ -1,0 +1,74 @@
+{
+    "appName": "ASYNEX",
+    "preferences": "Sozlamalar",
+    "language": "Til",
+    "theme": "Mavzu",
+    "light": "Yorug‘",
+    "dark": "Qorong‘i",
+    "system": "Tizim",
+    "staffPortal": "Xodimlar portali",
+    "switchToLight": "Yorug‘ mavzuga o‘tish",
+    "switchToDark": "Qorong‘i mavzuga o‘tish",
+    "login": {
+        "eyebrow": "Xodimlar uchun",
+        "title": "Xush kelibsiz!",
+        "subtitle": "Ish hisobingizga kirib, kuningizni boshlang.",
+        "email": "Ish elektron pochtasi",
+        "password": "Parol",
+        "remember": "Meni eslab qolish",
+        "forgot": "Parolni unutdingizmi?",
+        "submit": "Tizimga kirish",
+        "submitting": "Kirilmoqda…",
+        "accessNote": "Faqat universitet tomonidan tasdiqlangan xodimlar.",
+        "helpQuestion": "Kirishda muammo bormi?",
+        "helpLink": "Yordam markazi",
+        "error": {
+            "generic": "Kirish amalga oshmadi. Ma’lumotlarni tekshirib, qayta urinib ko‘ring."
+        },
+        "brand": {
+            "headline": "Yagona platforma. Yaxlit universitet.",
+            "subcopy": "Talabalar, darslar va akademik jarayonlar — barchasi bir joyda, real vaqt rejimida.",
+            "copyright": "© {{year}} ASYNEX. Barcha huquqlar himoyalangan."
+        },
+        "status": {
+            "title": "Tizim faol",
+            "detail": "Barcha xizmatlar ishlamoqda"
+        },
+        "stats": {
+            "students": "talaba",
+            "teachers": "oʻqituvchi"
+        }
+    },
+    "dashboard": {
+        "nav": {
+            "label": "Asosiy navigatsiya",
+            "profile": "Profil",
+            "home": "Bosh sahifa",
+            "users": "Foydalanuvchilar",
+            "departments": "Bo‘limlar",
+            "rolesPermissions": "Rollar va ruxsatlar",
+            "announcements": "E’lonlar",
+            "reports": "Hisobotlar",
+            "settings": "Sozlamalar",
+            "logout": "Chiqish"
+        },
+        "home": {
+            "subtitle": "Administrator · Universitet boshqaruvi",
+            "quickLinksLabel": "Tezkor havolalar",
+            "links": {
+                "teachers": "O‘qituvchilar",
+                "subjectsRooms": "Fanlar va xonalar",
+                "schedule": "Dars jadvali",
+                "attendanceGrades": "Davomat va baholar"
+            },
+            "semester": {
+                "autumn": "Kuzgi semestr",
+                "spring": "Bahorgi semestr"
+            },
+            "week": "{{week}}-hafta",
+            "headline": "Universitet bugun bir qarashda",
+            "description": "Hisoblar, bo‘limlar va jadvalni boshqaring. Davomat va baholar — faqat ko‘rish.",
+            "attendance": "umumiy davomat"
+        }
+    }
+}

@@ -1,0 +1,74 @@
+{
+    "appName": "ASYNEX",
+    "preferences": "設定",
+    "language": "言語",
+    "theme": "テーマ",
+    "light": "ライト",
+    "dark": "ダーク",
+    "system": "システム",
+    "staffPortal": "スタッフポータル",
+    "switchToLight": "ライトに切り替え",
+    "switchToDark": "ダークに切り替え",
+    "login": {
+        "eyebrow": "職員向け",
+        "title": "ようこそ",
+        "subtitle": "業務アカウントでログインして、一日を始めましょう。",
+        "email": "業務用メールアドレス",
+        "password": "パスワード",
+        "remember": "ログイン状態を保持する",
+        "forgot": "パスワードをお忘れですか？",
+        "submit": "ログイン",
+        "submitting": "ログイン中…",
+        "accessNote": "大学が承認した職員のみご利用いただけます。",
+        "helpQuestion": "ログインでお困りですか？",
+        "helpLink": "ヘルプセンター",
+        "error": {
+            "generic": "ログインできませんでした。入力内容を確認して、もう一度お試しください。"
+        },
+        "brand": {
+            "headline": "ひとつのプラットフォーム。ひとつの大学。",
+            "subcopy": "学生、授業、学務プロセスをリアルタイムでひとつに。",
+            "copyright": "© {{year}} ASYNEX. 全著作権所有。"
+        },
+        "status": {
+            "title": "システム稼働中",
+            "detail": "すべてのサービスが稼働しています"
+        },
+        "stats": {
+            "students": "学生",
+            "teachers": "教員"
+        }
+    },
+    "dashboard": {
+        "nav": {
+            "label": "メインナビゲーション",
+            "profile": "プロフィール",
+            "home": "ホーム",
+            "users": "ユーザー",
+            "departments": "部署",
+            "rolesPermissions": "ロールと権限",
+            "announcements": "お知らせ",
+            "reports": "レポート",
+            "settings": "設定",
+            "logout": "ログアウト"
+        },
+        "home": {
+            "subtitle": "管理者 · 大学運営",
+            "quickLinksLabel": "クイックリンク",
+            "links": {
+                "teachers": "教員",
+                "subjectsRooms": "科目と教室",
+                "schedule": "時間割",
+                "attendanceGrades": "出席と成績"
+            },
+            "semester": {
+                "autumn": "秋学期",
+                "spring": "春学期"
+            },
+            "week": "第{{week}}週",
+            "headline": "本日の大学の概況",
+            "description": "アカウント、部署、時間割を管理できます。出席と成績は閲覧のみです。",
+            "attendance": "全体の出席率"
+        }
+    }
+}

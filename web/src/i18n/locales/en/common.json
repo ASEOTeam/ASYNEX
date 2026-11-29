@@ -1,0 +1,72 @@
+{
+    "appName": "ASYNEX",
+    "preferences": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "staffPortal": "Staff Portal",
+    "switchToLight": "Switch to Light",
+    "switchToDark": "Switch to Dark",
+    "login": {
+        "eyebrow": "For staff",
+        "title": "Welcome!",
+        "subtitle": "Sign in to your work account and start your day.",
+        "email": "Work email",
+        "password": "Password",
+        "remember": "Remember me",
+        "forgot": "Forgot password?",
+        "submit": "Sign in",
+        "submitting": "Signing in…",
+        "accessNote": "Only for staff approved by the university.",
+        "helpQuestion": "Having trouble signing in?",
+        "helpLink": "Help center",
+        "error": {
+            "generic": "Sign-in failed. Check your details and try again."
+        },
+        "brand": {
+            "headline": "One platform. One university.",
+            "subcopy": "Students, classes and academic processes — all in one place, in real time.",
+            "copyright": "© {{year}} ASYNEX. All rights reserved."
+        },
+        "status": {
+            "title": "System active",
+            "detail": "All services are running"
+        },
+        "stats": {
+            "students": "students",
+            "teachers": "teachers"
+        }
+    },
+    "dashboard": {
+        "nav": {
+            "label": "Main navigation",
+            "profile": "Profile",
+            "home": "Home",
+            "users": "Users",
+            "departments": "Departments",
+            "rolesPermissions": "Roles and permissions",
+            "announcements": "Announcements",
+            "reports": "Reports",
+            "settings": "Settings",
+            "logout": "Log out"
+        },
+              "home": {
+        "subtitle": "Administrator · University management",
+        "quickLinksLabel": "Quick links",
+        "links": {
+          "teachers": "Teachers",
+          "subjectsRooms": "Subjects and rooms",
+          "schedule": "Class schedule",
+          "attendanceGrades": "Attendance and grades"
+        },
+        "semester": { "autumn": "Autumn semester", "spring": "Spring semester" },
+        "week": "Week {{week}}",
+        "headline": "The university at a glance today",
+        "description":
+          "Manage accounts, departments and the schedule. Attendance and grades are view-only.",
+        "attendance": "overall attendance"
+      }
+    }
+}
