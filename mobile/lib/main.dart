@@ -7,6 +7,7 @@ import 'core/network/mock_backend.dart';
 import 'features/auth/application/auth_controller.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/data/token_storage.dart';
+import 'features/timetable/data/timetable_repository.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +27,11 @@ void main() {
   );
   api.onSessionExpired = controller.handleSessionExpired;
 
-  runApp(AsynexApp(controller: controller));
+  runApp(
+    AsynexApp(
+      controller: controller,
+      timetableRepository: TimetableRepository(api),
+    ),
+  );
   controller.bootstrap();
 }

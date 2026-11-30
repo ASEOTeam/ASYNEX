@@ -3,12 +3,18 @@ import 'package:asynex_mobile/core/network/mock_backend.dart';
 import 'package:asynex_mobile/features/auth/application/auth_controller.dart';
 import 'package:asynex_mobile/features/auth/data/auth_repository.dart';
 import 'package:asynex_mobile/features/auth/data/token_storage.dart';
+import 'package:asynex_mobile/features/timetable/data/timetable_repository.dart';
 
 /// Testlar uchun to'liq stack: MockBackend → ApiClient → Repository → Controller.
 class TestStack {
-  TestStack({Duration latency = Duration.zero})
-    : backend = MockBackend(latency: latency),
-      storage = InMemoryTokenStorage() {
+  TestStack({
+    Duration latency = Duration.zero,
+    Map<String, dynamic>? Function(DateTime date)? timetableBuilder,
+  }) : backend = MockBackend(
+         latency: latency,
+         timetableBuilder: timetableBuilder,
+       ),
+       storage = InMemoryTokenStorage() {
     api = ApiClient(
       baseUrl: 'http://test.local/api/v1',
       tokenStorage: storage,
@@ -16,6 +22,7 @@ class TestStack {
     );
     repository = AuthRepository(api: api, tokenStorage: storage);
     controller = AuthController(repository);
+    timetable = TimetableRepository(api);
     api.onSessionExpired = controller.handleSessionExpired;
   }
 
@@ -24,6 +31,7 @@ class TestStack {
   late final ApiClient api;
   late final AuthRepository repository;
   late final AuthController controller;
+  late final TimetableRepository timetable;
 }
 
 const validLoginId = 'STU2026500';

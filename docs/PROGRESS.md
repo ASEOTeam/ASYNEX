@@ -38,7 +38,8 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 | **TASK 18** | Team API Handoff & Integration Audit | Architect / Lead | **Yakunlangan** | `docs/TEAM_API_HANDOFF.md` created and merged |
 | **TASK 19A** | Prepare Django for Render Staging | DevOps / Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check --deploy` (0 issues), 112/112 tests passed |
 | **TASK 19B** | Audit Logging / Auto FCM Integration | Backend Lead | *Kutilmoqda* | - |
-| **MOBILE 01** | Flutter — Student Activation & JWT Auth (#4) | Ozodbek (Mobile) | **Yakunlangan** (PR review kutmoqda) | `flutter analyze` (0 issues), 18/18 tests passed, lokal backend E2E passed |
+| **MOBILE 01** | Flutter — Student Activation & JWT Auth (#4) | Ozodbek (Mobile) | **Yakunlangan** (PR #8 merged) | `flutter analyze` (0 issues), 18/18 tests passed, lokal backend E2E passed |
+| **MOBILE 02** | Flutter — Student Daily Timetable & Mobile CI (#9) | Ozodbek (Mobile) | **Yakunlangan** (PR review kutmoqda) | `flutter analyze` (0 issues), 35/35 tests passed, lokal backend E2E passed |
 
 ---
 
@@ -908,6 +909,39 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 #### 4. To'siqlar va keyingi qadamlar
 - Figma dizaynlari hali berilmagan — UI Material 3 asosida, dizayn kelgach moslashtiriladi.
 - Keyingi: Kunlik dars jadvali ekrani (`GET /api/v1/me/timetable/`).
+
+---
+
+### [MOBILE 02] — Flutter Student Daily Timetable & Mobile CI (`feat/mobile-timetable`, Issue #9)
+- **Sana:** 2026-11-24
+- **Mas'ul:** Ozodbek (Flutter Mobile)
+- **Holat:** Yakunlangan (PR review kutmoqda)
+
+#### 1. Bajarilgan ishlar
+- Dars jadvali ekrani (`features/timetable/`): kunlik darslar, oldingi/keyingi kun, kalendardan sana tanlash, "Bugun" tugmasi, pull-to-refresh, yuklanish/bo'sh/xato holatlari (qayta urinish bilan). Dashboard'dan ochiladi.
+- Har bir darsda faqat API bergan maydonlar: vaqt, para raqami, fan nomi/kodi, o'qituvchilar, xona (kod · nom · bino), guruh kodlari (umumiy darsda bir nechta chip).
+- `GET /api/v1/me/timetable/?date=YYYY-MM-DD` mavjud `ApiClient` orqali (JWT + avtomatik refresh). Modellar `StudentTimetableLessonSerializer` ga mos.
+- Tez sana almashtirishda eski javob yangi sanani ustidan yozib yubormaydi (request id).
+- Sessiya tugasa (logout yoki refresh xatosi) ustidagi ekranlar yopilib, Login ekraniga qaytiladi.
+- Mock rejim: `lib/core/network/mock/mock_timetable.dart` (faqat `USE_MOCK_API=true` da) — Yakshanba bo'sh, Chorshanbada 3 guruhli umumiy dars; `MockBackend` 400/401/500 javoblarini ham taqlid qiladi.
+- `.github/workflows/mobile-ci.yml`: `develop`/`main` ga PR (faqat `mobile/**` yoki workflow o'zgarsa) — Flutter 3.47.5, Java 17, `pub get → analyze → test → build apk --debug`. Backend CI o'zgartirilmadi.
+
+#### 2. Yaratilgan va o'zgartirilgan fayllar
+- `mobile/lib/features/timetable/**`, `mobile/lib/core/di/services_scope.dart`, `mobile/lib/core/network/mock/mock_timetable.dart`
+- `mobile/lib/core/network/mock_backend.dart`, `mobile/lib/app.dart`, `mobile/lib/main.dart`, `mobile/lib/features/dashboard/dashboard_screen.dart`
+- `mobile/test/timetable_test.dart`, `mobile/test/helpers.dart`, `mobile/test/auth_widget_test.dart`, `mobile/test/live_backend_test.dart`
+- `mobile/README.md`, `.github/workflows/mobile-ci.yml`, `docs/PROGRESS.md`
+
+#### 3. Test va tekshiruv natijalari
+- `flutter analyze`: `No issues found!`
+- `flutter test`: **35 passed** (17 ta yangi timetable testi + 18 ta mavjud auth testi), 2 ta live test sozlanmaganda skip.
+- `flutter build apk --debug`: muvaffaqiyatli (`app-debug.apk`).
+- Lokal Django (SQLite, test ma'lumot bilan) E2E: 2026-11-23 (Dushanba) — 2 dars, `[23E, 23F]` umumiy dars to'g'ri o'qildi; 2026-11-22 (Yakshanba) — bo'sh; buzilgan access token → refresh → qayta so'rov ishladi.
+- Render staging: `/health/` 200, `/me/timetable/` tokensiz 401 (endpoint deploy qilingan).
+
+#### 4. To'siqlar va keyingi qadamlar
+- Staging talaba akkaunti berilmagan — staging'da autentifikatsiyalangan tekshiruv hali qilinmadi. Akkaunt kelganda: `mobile/README.md` dagi `live_backend_test.dart --plain-name timetable` buyrug'i.
+- Mobile CI birinchi marta shu PR da ishga tushadi.
 
 ---
 

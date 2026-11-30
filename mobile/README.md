@@ -1,6 +1,9 @@
 # ASYNEX Mobile (Flutter)
 
-Talabalar uchun ASYNEX mobil ilovasi. Hozirgi bosqich: **akkauntni faollashtirish + JWT autentifikatsiya** (Issue #4).
+Talabalar uchun ASYNEX mobil ilovasi.
+
+- **Auth:** akkauntni faollashtirish, login, JWT refresh, logout (Issue #4)
+- **Dars jadvali:** kunlik jadval, sana navigatsiyasi, pull-to-refresh (Issue #9)
 
 ## Ishga tushirish
 
@@ -22,6 +25,14 @@ Mock demo ma'lumotlari:
 | Aktivatsiya | `STU2026101` | kod `K9M4P7X2W8`, keyin istalgan 8+ belgili parol |
 | Login | `STU2026500` | parol `ValidStudentPassword!2026` |
 
+Mock dars jadvali: Dushanba–Shanba darslar bor (Chorshanbada 3 guruh uchun umumiy dars), Yakshanba — bo'sh.
+
+**Render staging** bilan:
+
+```bash
+flutter run --dart-define=API_BASE_URL=https://asynex-backend-staging.onrender.com/api/v1
+```
+
 **Lokal backend** bilan (`python manage.py runserver`):
 
 ```bash
@@ -41,7 +52,10 @@ lib/
   features/auth/data/               modellar, token saqlash, repository
   features/auth/application/        AuthController (sessiya holati)
   features/auth/presentation/       Login va Activation ekranlari
-  features/dashboard/               Dashboard placeholder
+  core/network/mock/                faqat mock rejim ma'lumotlari
+  core/di/services_scope.dart       repositorylarni ekranlarga uzatish
+  features/timetable/               model, repository, controller, ekran
+  features/dashboard/               Dashboard
 ```
 
 ## Testlar
@@ -51,6 +65,9 @@ flutter analyze
 flutter test
 ```
 
+CI: `.github/workflows/mobile-ci.yml` — `develop`/`main` ga ochilgan PR da `mobile/` o'zgarsa
+`pub get → analyze → test → build apk --debug` bajariladi (staging hisob ma'lumotlarisiz).
+
 Haqiqiy backendga qarshi E2E test (ixtiyoriy, aks holda skip qilinadi):
 
 ```bash
@@ -58,4 +75,14 @@ flutter test test/live_backend_test.dart \
   --dart-define=LIVE_API_BASE_URL=http://127.0.0.1:8000/api/v1 \
   --dart-define=LIVE_LOGIN_ID=<provision qilingan login_id> \
   --dart-define=LIVE_ACTIVATION_CODE=<activation_code>
+```
+
+Dars jadvalini haqiqiy API da tekshirish (staging yoki lokal):
+
+```bash
+flutter test test/live_backend_test.dart --plain-name timetable \
+  --dart-define=LIVE_API_BASE_URL=https://asynex-backend-staging.onrender.com/api/v1 \
+  --dart-define=LIVE_LOGIN_ID=<talaba login_id> \
+  --dart-define=LIVE_PASSWORD=<parol> \
+  --dart-define=LIVE_TIMETABLE_DATE=2026-11-23
 ```
