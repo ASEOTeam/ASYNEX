@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/di/services_scope.dart';
+import 'features/attendance/data/attendance_repository.dart';
 import 'features/auth/application/auth_controller.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/widgets/auth_widgets.dart';
@@ -13,10 +14,12 @@ class AsynexApp extends StatefulWidget {
     super.key,
     required this.controller,
     required this.timetableRepository,
+    required this.attendanceRepository,
   });
 
   final AuthController controller;
   final TimetableRepository timetableRepository;
+  final AttendanceRepository attendanceRepository;
 
   @override
   State<AsynexApp> createState() => _AsynexAppState();
@@ -38,7 +41,7 @@ class _AsynexAppState extends State<AsynexApp> {
   }
 
   /// Sessiya tugasa (logout yoki refresh xatosi), ustidagi barcha ekranlarni
-  /// (masalan Dars jadvali) yopib, Login ekraniga qaytaradi.
+  /// (masalan Dars jadvali yoki Davomat) yopib, Login ekraniga qaytaradi.
   void _onAuthChanged() {
     if (widget.controller.status != AuthStatus.authenticated) {
       _navigatorKey.currentState?.popUntil((route) => route.isFirst);
@@ -51,6 +54,7 @@ class _AsynexAppState extends State<AsynexApp> {
       controller: widget.controller,
       child: ServicesScope(
         timetable: widget.timetableRepository,
+        attendance: widget.attendanceRepository,
         child: MaterialApp(
           navigatorKey: _navigatorKey,
           title: 'ASYNEX',

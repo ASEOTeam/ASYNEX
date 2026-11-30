@@ -269,6 +269,7 @@ void main() {
       await tester.pumpWidget(
         ServicesScope(
           timetable: s.timetable,
+          attendance: s.attendance,
           child: const MaterialApp(home: TimetableScreen(clock: wednesday)),
         ),
       );
@@ -403,7 +404,11 @@ void main() {
         () => s.controller.login(validLoginId, validPassword),
       );
       await tester.pumpWidget(
-        AsynexApp(controller: s.controller, timetableRepository: s.timetable),
+        AsynexApp(
+          controller: s.controller,
+          timetableRepository: s.timetable,
+          attendanceRepository: s.attendance,
+        ),
       );
       await tester.pumpAndSettle();
 
