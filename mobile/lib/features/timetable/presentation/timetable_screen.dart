@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/di/services_scope.dart';
+import '../../../core/widgets/state_views.dart';
 import '../application/timetable_controller.dart';
 import '../data/timetable_models.dart';
 import 'uz_date_format.dart';
@@ -91,7 +92,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final timetable = _controller.timetable;
 
     if (_controller.isLoading && timetable == null) {
-      return const _CenteredScrollable(
+      return const CenteredScrollable(
         key: Key('timetable-loading'),
         child: CircularProgressIndicator(),
       );
@@ -99,9 +100,9 @@ class _TimetableScreenState extends State<TimetableScreen> {
 
     final error = _controller.error;
     if (error != null) {
-      return _CenteredScrollable(
+      return CenteredScrollable(
         key: const Key('timetable-error'),
-        child: _Message(
+        child: StateMessage(
           icon: Icons.cloud_off,
           title: "Jadvalni yuklab bo'lmadi",
           subtitle: error,
@@ -115,9 +116,9 @@ class _TimetableScreenState extends State<TimetableScreen> {
     }
 
     if (timetable == null || timetable.isEmpty) {
-      return const _CenteredScrollable(
+      return const CenteredScrollable(
         key: Key('timetable-empty'),
-        child: _Message(
+        child: StateMessage(
           icon: Icons.event_available,
           title: "Bu kunda dars yo'q",
           subtitle: "Boshqa sanani tanlang yoki keyinroq qayta tekshiring.",
@@ -326,68 +327,6 @@ class _InfoRow extends StatelessWidget {
           Expanded(child: Text(text)),
         ],
       ),
-    );
-  }
-}
-
-/// Bo'sh/xato holatlarda ham pull-to-refresh ishlashi uchun scroll qilinadigan markaz.
-class _CenteredScrollable extends StatelessWidget {
-  const _CenteredScrollable({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: constraints.maxHeight),
-          child: Center(
-            child: Padding(padding: const EdgeInsets.all(24), child: child),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    this.action,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 48, color: theme.colorScheme.onSurfaceVariant),
-        const SizedBox(height: 12),
-        Text(
-          title,
-          style: theme.textTheme.titleMedium,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          subtitle,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        if (action != null) ...[const SizedBox(height: 16), action!],
-      ],
     );
   }
 }

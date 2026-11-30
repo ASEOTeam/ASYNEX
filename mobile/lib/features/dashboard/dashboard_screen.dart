@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../attendance/presentation/attendance_screen.dart';
 import '../auth/application/auth_controller.dart';
 import '../timetable/presentation/timetable_screen.dart';
 
@@ -76,11 +77,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              key: const Key('open-attendance'),
+              leading: const Icon(Icons.fact_check),
+              title: const Text('Davomat'),
+              subtitle: const Text(
+                'Darslarga qatnashish tarixi va statistikasi',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AttendanceScreen(),
+                ),
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           Text('Tez orada', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           for (final item in const [
-            (Icons.fact_check, 'Davomat'),
             (Icons.grade, 'Baholar'),
             (Icons.campaign, "E'lonlar"),
           ])

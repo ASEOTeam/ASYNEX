@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'mock/mock_attendance.dart';
 import 'mock/mock_timetable.dart';
 
 /// Backend hali ishga tushmaganda ishlatiladigan, docs/API_CONTRACTS.md ga
@@ -16,12 +17,19 @@ class MockBackend {
   MockBackend({
     this.latency = const Duration(milliseconds: 600),
     Map<String, dynamic>? Function(DateTime date)? timetableBuilder,
-  }) : timetableBuilder = timetableBuilder ?? mockTimetableFor;
+    List<Map<String, dynamic>>? Function()? attendanceBuilder,
+  }) : timetableBuilder = timetableBuilder ?? mockTimetableFor,
+       attendanceBuilder =
+           attendanceBuilder ?? (() => mockAttendanceRecords(DateTime.now()));
 
   final Duration latency;
 
   /// Kun jadvalini yasaydi; `null` qaytarsa server `500` xatosini taqlid qiladi.
   final Map<String, dynamic>? Function(DateTime date) timetableBuilder;
+
+  /// Talabaning barcha davomat yozuvlari (filtrlash shu yerda qilinadi);
+  /// `null` qaytarsa server `500` xatosini taqlid qiladi.
+  final List<Map<String, dynamic>>? Function() attendanceBuilder;
 
   final Map<String, _MockAccount> _accounts = {
     'STU2026500': _MockAccount(
@@ -76,6 +84,8 @@ class MockBackend {
         return _json(200, account.toJson());
       case 'GET /me/timetable/':
         return _timetable(request);
+      case 'GET /me/attendance/':
+        return _attendance(request);
       default:
         return _json(404, {'detail': 'Not found.'});
     }
@@ -104,6 +114,75 @@ class MockBackend {
       return _json(500, {'detail': 'A server error occurred.'});
     }
     return _json(200, body);
+  }
+
+  /// backend/apps/attendance/views.py `StudentAttendanceHistoryView` xatti-harakati.
+  http.Response _attendance(http.Request request) {
+    if (_authorize(request) == null) return _unauthorized();
+    final params = request.url.queryParameters;
+    const forbidden = {'student_id', 'student', 'user_id', 'login_id'};
+    if (params.keys.any(forbidden.contains)) {
+      return _json(403, {
+        'detail':
+            'Specifying a student identifier is not permitted. '
+            'Students may only view their own attendance history.',
+      });
+    }
+
+    final parsed = <String, String>{};
+    for (final key in const [
+      'date',
+      'date_from',
+      'start_date',
+      'date_to',
+      'end_date',
+    ]) {
+      final raw = params[key];
+      if (raw == null) continue;
+      if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw) ||
+          DateTime.tryParse(raw) == null) {
+        return _json(400, {
+          key: [
+            'Date has wrong format. Use one of these formats instead: YYYY-MM-DD.',
+          ],
+        });
+      }
+      parsed[key] = raw;
+    }
+    final exact = parsed['date'];
+    final from = parsed['date_from'] ?? parsed['start_date'];
+    final to = parsed['date_to'] ?? parsed['end_date'];
+    if (from != null && to != null && to.compareTo(from) < 0) {
+      return _json(400, {
+        'date_to': ['End date cannot be earlier than start date.'],
+      });
+    }
+
+    final all = attendanceBuilder();
+    if (all == null) {
+      return _json(500, {'detail': 'A server error occurred.'});
+    }
+    // ISO sanalar (`YYYY-MM-DD`) satr sifatida to'g'ri taqqoslanadi.
+    final records = all.where((r) {
+      final d = r['lesson_date'] as String;
+      if (exact != null && d != exact) return false;
+      if (from != null && d.compareTo(from) < 0) return false;
+      if (to != null && d.compareTo(to) > 0) return false;
+      return true;
+    }).toList();
+
+    int countOf(String status) =>
+        records.where((r) => r['status'] == status).length;
+    return _json(200, {
+      'count': records.length,
+      'summary': {
+        'present': countOf('present'),
+        'absent': countOf('absent'),
+        'late': countOf('late'),
+        'excused': countOf('excused'),
+      },
+      'records': records,
+    });
   }
 
   http.Response _activate(Map<String, dynamic> body) {

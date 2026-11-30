@@ -945,5 +945,36 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 
 ---
 
+### [MOBILE 03] — Flutter Student Attendance (`feat/mobile-attendance`, Issue #11)
+- **Sana:** 2026-11-30
+- **Mas'ul:** Ozodbek (Flutter Mobile)
+- **Holat:** Yakunlangan (commit/PR kutilmoqda)
+
+#### 1. Bajarilgan ishlar
+- API kontrakti tekshirildi: `GET /api/v1/me/attendance/` (`IsAuthenticated` + `IsAuthenticatedStudent`), ixtiyoriy `date` yoki `date_from`/`date_to` (`start_date`/`end_date`) filtrlari. Javob: `count`, `summary {present, absent, late, excused}`, `records[]` (`id, session_id, lesson_date, weekday, weekday_name, period_number, start_time, end_time, subject_code, subject_name, course_offering_code, room_code, status, status_code, note, updated_at`). Backend serializer/view bilan mos — bo'shliq topilmadi, backend o'zgartirilmadi.
+- Davomat ekrani (`features/attendance/`): statistika kartasi (backend `summary`), sanalar bo'yicha guruhlangan yozuvlar (vaqt, para, fan, xona, holat belgisi, o'qituvchi izohi), davr filtri (Barchasi / 7 kun / 30 kun / Oraliq — `date_from`/`date_to` orqali), pull-to-refresh, yuklanish/bo'sh/xato holatlari (qayta urinish bilan). Dashboard'dan ochiladi ("Tez orada" ro'yxatidan chiqarildi).
+- Holat belgilari rang + ikonka + matn bilan: Qatnashgan / Kechikkan / Sababli / Qatnashmagan; noma'lum holat ilovani yiqitmaydi.
+- Mavjud `ApiClient` (JWT + avtomatik refresh) qayta ishlatildi; tez filtr almashtirishda eski javob e'tiborsiz qoldiriladi.
+- Mock rejim: `core/network/mock/mock_attendance.dart` + `MockBackend` da `/me/attendance/` (filtrlash, `summary`, 400/403/500 javoblari).
+- Umumiy holat vidjetlari `core/widgets/state_views.dart` ga chiqarildi (Timetable ham shuni ishlatadi, xatti-harakati o'zgarmadi).
+
+#### 2. Yaratilgan va o'zgartirilgan fayllar
+- Yangi: `mobile/lib/features/attendance/**`, `mobile/lib/core/network/mock/mock_attendance.dart`, `mobile/lib/core/widgets/state_views.dart`, `mobile/test/attendance_test.dart`
+- O'zgartirilgan: `mobile/lib/core/network/mock_backend.dart`, `mobile/lib/core/di/services_scope.dart`, `mobile/lib/app.dart`, `mobile/lib/main.dart`, `mobile/lib/features/dashboard/dashboard_screen.dart`, `mobile/lib/features/timetable/presentation/timetable_screen.dart`, `mobile/test/helpers.dart`, `mobile/test/auth_widget_test.dart`, `mobile/test/timetable_test.dart`, `mobile/README.md`, `docs/PROGRESS.md`
+
+#### 3. Test va tekshiruv natijalari
+- `flutter analyze`: `No issues found!`
+- `flutter test`: **56 passed** (21 ta yangi attendance testi + mavjud auth/timetable testlari), 2 ta live test sozlanmaganda skip.
+- `flutter build apk --debug`: muvaffaqiyatli (`app-debug.apk`).
+- `python manage.py check`: 0 issues; `python manage.py test apps.attendance`: 9 tests OK (lokal SQLite, backend kodi o'zgartirilmagan).
+- iOS Simulator (iPhone 17 Pro, `USE_MOCK_API=true`), yorug' va qorong'i rejim: login → Dashboard → Davomat; statistika yig'indisi `count` ga teng; "7 kun" va "Oraliq" (16–18-noyabr) filtrlari to'g'ri yozuvlarni qaytardi. Topilgan 2 ta vizual kamchilik tuzatildi: statistikadagi "Qatnashmagan" yorlig'i kesilib qolayotgan edi; tanlangan "Oraliq" chipidagi ikonka xira ko'rinayotgan edi.
+
+#### 4. To'siqlar va keyingi qadamlar
+- Staging talaba akkaunti hali yo'q — davomat haqiqiy backendda (live) tekshirilmadi.
+- Android emulatorda alohida ko'rilmadi (APK build muvaffaqiyatli).
+- Sana tanlash oynasi (DatePicker) inglizcha — ilovada `flutter_localizations` yo'q (Dars jadvalida ham shunday), alohida vazifa sifatida qilinishi mumkin.
+
+---
+
 ## Keyingi Qadamlar (Next Steps)
 1. **TASK 18:** Tizim auditi (`apps.audit`) va e'lon chop etilganda avtomatik FCM push yuborishni ulash.

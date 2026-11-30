@@ -4,6 +4,7 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/network/api_client.dart';
 import 'core/network/mock_backend.dart';
+import 'features/attendance/data/attendance_repository.dart';
 import 'features/auth/application/auth_controller.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/data/token_storage.dart';
@@ -31,6 +32,7 @@ void main() {
     AsynexApp(
       controller: controller,
       timetableRepository: TimetableRepository(api),
+      attendanceRepository: AttendanceRepository(api),
     ),
   );
   controller.bootstrap();
