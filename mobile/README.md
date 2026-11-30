@@ -5,6 +5,7 @@ Talabalar uchun ASYNEX mobil ilovasi.
 - **Auth:** akkauntni faollashtirish, login, JWT refresh, logout (Issue #4)
 - **Dars jadvali:** kunlik jadval, sana navigatsiyasi, pull-to-refresh (Issue #9)
 - **Davomat:** davomat tarixi, holatlar statistikasi (`summary`), davr filtri (7/30 kun, oraliq), pull-to-refresh (Issue #11)
+- **Baholar:** kurslar, oraliq baholar, yakuniy baho va kreditlar, semestr filtri (`academic_term`), GPA faqat backend qaytarsa (Issue #13)
 
 ## Ishga tushirish
 
@@ -28,6 +29,7 @@ Mock demo ma'lumotlari:
 
 Mock dars jadvali: Dushanba–Shanba darslar bor (Chorshanbada 3 guruh uchun umumiy dars), Yakshanba — bo'sh.
 Mock davomat: oxirgi 35 kundagi mock darslar asosida yasaladi (asosan `present`, orasida `late`, `excused`, `absent`).
+Mock baholar: 2 ta semestr (kuzgi — faol kurslar, yakuniy baho yo'q; bahorgi — yakunlangan kurslar, kreditlar bilan, bittasi tark etilgan), GPA `null`.
 
 **Render staging** bilan:
 
@@ -58,6 +60,7 @@ lib/
   core/di/services_scope.dart       repositorylarni ekranlarga uzatish
   features/timetable/               model, repository, controller, ekran
   features/attendance/              davomat: model, repository, controller, ekran
+  features/grades/                  baholar: model, repository, controller, ekran
   core/widgets/state_views.dart     umumiy bo'sh/xato holat vidjetlari
   features/dashboard/               Dashboard
 ```

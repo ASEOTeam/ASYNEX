@@ -270,6 +270,7 @@ void main() {
         ServicesScope(
           timetable: s.timetable,
           attendance: s.attendance,
+          grades: s.grades,
           child: const MaterialApp(home: TimetableScreen(clock: wednesday)),
         ),
       );
@@ -408,6 +409,7 @@ void main() {
           controller: s.controller,
           timetableRepository: s.timetable,
           attendanceRepository: s.attendance,
+          gradesRepository: s.grades,
         ),
       );
       await tester.pumpAndSettle();

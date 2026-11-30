@@ -976,5 +976,35 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 
 ---
 
+### [MOBILE 04] — Flutter Student Grades & Academic Results (`feat/mobile-grades`, Issue #13)
+- **Sana:** 2026-11-30
+- **Mas'ul:** Ozodbek (Flutter Mobile)
+- **Holat:** Yakunlangan (commit/PR kutilmoqda)
+
+#### 1. Bajarilgan ishlar
+- API kontrakti tekshirildi: `GET /api/v1/me/grades/` (`IsAuthenticated` + `IsAuthenticatedStudent`), ixtiyoriy `academic_term` (yoki `term`) filtri. Javob: `count`, `total_credits_awarded`, `gpa` (hozircha har doim `null`), `courses[]` (kurs, `assessments[]`, `final_grade` yoki `null`). Decimal maydonlar (`score`, `max_score`, `numeric_score`) satr ko'rinishida keladi; `numeric_score`, `letter_grade`, `credits_awarded`, `subject_credits` bo'sh bo'lishi mumkin. Backend o'zgartirilmadi.
+- Baholar ekrani (`features/grades/`): umumiy ko'rsatkichlar (kurslar soni, olingan kredit, GPA faqat backend qiymat qaytarsa), kurs kartalari (fan nomi/kodi, kurs kodi, semestr, kredit, yozilish holati), yakuniy natija (harf baho, ball, kredit, izoh yoki "Yakuniy baho hali qo'yilmagan"), kurs ostida oraliq baholar (nomi, turi, ball / maksimal ball + progress bar, izoh, yangilangan sana). Yuklanish/bo'sh/xato holatlari, "Qayta urinish", pull-to-refresh. Dashboard'dan ochiladi.
+- Semestr filtri: alohida semestrlar API si yo'q, shuning uchun tanlov ro'yxati filtrsiz javobdagi `academic_term_id/name` dan olinadi (hardcode yo'q); tanlanganda `?academic_term=<id>` bilan qayta yuklanadi.
+- GPA hisoblanmaydi va o'ylab topilmaydi.
+- Mock rejim: `core/network/mock/mock_grades.dart` + `MockBackend` da `/me/grades/` (semestr filtri, kreditlarni qayta hisoblash, 400/403/500).
+
+#### 2. Yaratilgan va o'zgartirilgan fayllar
+- Yangi: `mobile/lib/features/grades/**`, `mobile/lib/core/network/mock/mock_grades.dart`, `mobile/test/grades_test.dart`
+- O'zgartirilgan: `mobile/lib/core/network/mock_backend.dart`, `mobile/lib/core/di/services_scope.dart`, `mobile/lib/app.dart`, `mobile/lib/main.dart`, `mobile/lib/features/dashboard/dashboard_screen.dart`, `mobile/test/helpers.dart`, `mobile/test/auth_widget_test.dart`, `mobile/test/timetable_test.dart`, `mobile/test/attendance_test.dart`, `mobile/README.md`, `docs/PROGRESS.md`
+
+#### 3. Test va tekshiruv natijalari
+- `flutter analyze`: `No issues found!`
+- `flutter test`: **76 passed** (20 ta yangi grades testi + mavjud auth/timetable/attendance testlari), 2 ta live test sozlanmaganda skip.
+- `flutter build apk --debug`: muvaffaqiyatli.
+- `python manage.py check`: 0 issues; `python manage.py test apps.grading`: 10 tests OK (backend kodi o'zgartirilmagan).
+- iOS Simulator (iPhone 17 Pro, `USE_MOCK_API=true`), yorug' va qorong'i rejim: Dashboard → Baholar; GPA yashirin; semestr tanlanganda 6 → 3 kurs; yakuniy baho (B+, A), baho kiritilmagan va kredit ko'rsatilmagan kurslar to'g'ri ko'rindi.
+
+#### 4. To'siqlar va keyingi qadamlar
+- Staging talaba akkaunti hali yo'q — baholar haqiqiy backendda (live) tekshirilmadi.
+- Semestrlar ro'yxati uchun alohida API (`GET /api/v1/academics/terms/` — TEAM_API_HANDOFF da MISSING) yo'q; hozirgi yechim talabaning o'z kurslaridagi semestrlarni ko'rsatadi.
+- GPA backendda tasdiqlangach, ekran uni avtomatik ko'rsatadi (kod tayyor).
+
+---
+
 ## Keyingi Qadamlar (Next Steps)
 1. **TASK 18:** Tizim auditi (`apps.audit`) va e'lon chop etilganda avtomatik FCM push yuborishni ulash.

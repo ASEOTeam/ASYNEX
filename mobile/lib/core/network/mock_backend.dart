@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'mock/mock_attendance.dart';
+import 'mock/mock_grades.dart';
 import 'mock/mock_timetable.dart';
 
 /// Backend hali ishga tushmaganda ishlatiladigan, docs/API_CONTRACTS.md ga
@@ -18,9 +19,11 @@ class MockBackend {
     this.latency = const Duration(milliseconds: 600),
     Map<String, dynamic>? Function(DateTime date)? timetableBuilder,
     List<Map<String, dynamic>>? Function()? attendanceBuilder,
+    List<Map<String, dynamic>>? Function()? gradesBuilder,
   }) : timetableBuilder = timetableBuilder ?? mockTimetableFor,
        attendanceBuilder =
-           attendanceBuilder ?? (() => mockAttendanceRecords(DateTime.now()));
+           attendanceBuilder ?? (() => mockAttendanceRecords(DateTime.now())),
+       gradesBuilder = gradesBuilder ?? mockGradeCourses;
 
   final Duration latency;
 
@@ -30,6 +33,10 @@ class MockBackend {
   /// Talabaning barcha davomat yozuvlari (filtrlash shu yerda qilinadi);
   /// `null` qaytarsa server `500` xatosini taqlid qiladi.
   final List<Map<String, dynamic>>? Function() attendanceBuilder;
+
+  /// Talabaning barcha kurslari (semestr filtri shu yerda qilinadi);
+  /// `null` qaytarsa server `500` xatosini taqlid qiladi.
+  final List<Map<String, dynamic>>? Function() gradesBuilder;
 
   final Map<String, _MockAccount> _accounts = {
     'STU2026500': _MockAccount(
@@ -86,6 +93,8 @@ class MockBackend {
         return _timetable(request);
       case 'GET /me/attendance/':
         return _attendance(request);
+      case 'GET /me/grades/':
+        return _grades(request);
       default:
         return _json(404, {'detail': 'Not found.'});
     }
@@ -182,6 +191,59 @@ class MockBackend {
         'excused': countOf('excused'),
       },
       'records': records,
+    });
+  }
+
+  /// backend/apps/grading/views.py `StudentOwnGradesView` xatti-harakati.
+  http.Response _grades(http.Request request) {
+    if (_authorize(request) == null) return _unauthorized();
+    final params = request.url.queryParameters;
+    const forbidden = {'student_id', 'student', 'user_id', 'login_id'};
+    if (params.keys.any(forbidden.contains)) {
+      return _json(403, {
+        'detail':
+            'Specifying a student identifier is not permitted. '
+            'Students may only view their own grades.',
+      });
+    }
+
+    final all = gradesBuilder();
+    if (all == null) {
+      return _json(500, {'detail': 'A server error occurred.'});
+    }
+
+    String? term = params['academic_term'];
+    if (term == null) {
+      for (final alias in const ['term', 'academic_term_id', 'term_id']) {
+        if (params.containsKey(alias)) {
+          term = params[alias];
+          break;
+        }
+      }
+    }
+    if (term != null &&
+        term.isNotEmpty &&
+        !all.any((c) => c['academic_term_id'] == term)) {
+      return _json(400, {
+        'academic_term': ['Invalid pk "$term" - object does not exist.'],
+      });
+    }
+
+    final courses = term == null || term.isEmpty
+        ? all
+        : all.where((c) => c['academic_term_id'] == term).toList();
+    var credits = 0;
+    for (final c in courses) {
+      final fg = c['final_grade'];
+      if (fg is Map && fg['credits_awarded'] is int) {
+        credits += fg['credits_awarded'] as int;
+      }
+    }
+    return _json(200, {
+      'count': courses.length,
+      'total_credits_awarded': credits,
+      'gpa': null,
+      'courses': courses,
     });
   }
 
