@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../attendance/presentation/attendance_screen.dart';
 import '../auth/application/auth_controller.dart';
+import '../grades/presentation/grades_screen.dart';
 import '../timetable/presentation/timetable_screen.dart';
 
 /// Tizimga kirgan talaba uchun vaqtinchalik bosh sahifa (placeholder).
@@ -94,13 +95,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              key: const Key('open-grades'),
+              leading: const Icon(Icons.grade),
+              title: const Text('Baholar'),
+              subtitle: const Text(
+                'Kurslar, oraliq va yakuniy baholar, kreditlar',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const GradesScreen()),
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           Text('Tez orada', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
-          for (final item in const [
-            (Icons.grade, 'Baholar'),
-            (Icons.campaign, "E'lonlar"),
-          ])
+          for (final item in const [(Icons.campaign, "E'lonlar")])
             Card(
               child: ListTile(
                 enabled: false,

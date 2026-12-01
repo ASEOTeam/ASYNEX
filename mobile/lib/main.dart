@@ -8,6 +8,7 @@ import 'features/attendance/data/attendance_repository.dart';
 import 'features/auth/application/auth_controller.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/data/token_storage.dart';
+import 'features/grades/data/grades_repository.dart';
 import 'features/timetable/data/timetable_repository.dart';
 
 void main() {
@@ -33,6 +34,7 @@ void main() {
       controller: controller,
       timetableRepository: TimetableRepository(api),
       attendanceRepository: AttendanceRepository(api),
+      gradesRepository: GradesRepository(api),
     ),
   );
   controller.bootstrap();

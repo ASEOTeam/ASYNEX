@@ -6,6 +6,7 @@ import 'features/auth/application/auth_controller.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/widgets/auth_widgets.dart';
 import 'features/dashboard/dashboard_screen.dart';
+import 'features/grades/data/grades_repository.dart';
 import 'features/timetable/data/timetable_repository.dart';
 
 /// Ilova ildizi: sessiya holatiga qarab Splash / Login / Dashboard ko'rsatadi.
@@ -15,11 +16,13 @@ class AsynexApp extends StatefulWidget {
     required this.controller,
     required this.timetableRepository,
     required this.attendanceRepository,
+    required this.gradesRepository,
   });
 
   final AuthController controller;
   final TimetableRepository timetableRepository;
   final AttendanceRepository attendanceRepository;
+  final GradesRepository gradesRepository;
 
   @override
   State<AsynexApp> createState() => _AsynexAppState();
@@ -55,6 +58,7 @@ class _AsynexAppState extends State<AsynexApp> {
       child: ServicesScope(
         timetable: widget.timetableRepository,
         attendance: widget.attendanceRepository,
+        grades: widget.gradesRepository,
         child: MaterialApp(
           navigatorKey: _navigatorKey,
           title: 'ASYNEX',
