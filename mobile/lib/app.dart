@@ -7,6 +7,8 @@ import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/widgets/auth_widgets.dart';
 import 'features/dashboard/dashboard_screen.dart';
 import 'features/grades/data/grades_repository.dart';
+import 'features/notifications/application/unread_count_controller.dart';
+import 'features/notifications/data/notifications_repository.dart';
 import 'features/timetable/data/timetable_repository.dart';
 
 /// Ilova ildizi: sessiya holatiga qarab Splash / Login / Dashboard ko'rsatadi.
@@ -17,12 +19,14 @@ class AsynexApp extends StatefulWidget {
     required this.timetableRepository,
     required this.attendanceRepository,
     required this.gradesRepository,
+    required this.notificationsRepository,
   });
 
   final AuthController controller;
   final TimetableRepository timetableRepository;
   final AttendanceRepository attendanceRepository;
   final GradesRepository gradesRepository;
+  final NotificationsRepository notificationsRepository;
 
   @override
   State<AsynexApp> createState() => _AsynexAppState();
@@ -30,16 +34,19 @@ class AsynexApp extends StatefulWidget {
 
 class _AsynexAppState extends State<AsynexApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
+  late final UnreadCountController _unreadCount;
 
   @override
   void initState() {
     super.initState();
+    _unreadCount = UnreadCountController(widget.notificationsRepository);
     widget.controller.addListener(_onAuthChanged);
   }
 
   @override
   void dispose() {
     widget.controller.removeListener(_onAuthChanged);
+    _unreadCount.dispose();
     super.dispose();
   }
 
@@ -48,6 +55,8 @@ class _AsynexAppState extends State<AsynexApp> {
   void _onAuthChanged() {
     if (widget.controller.status != AuthStatus.authenticated) {
       _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+      // Keyingi foydalanuvchiga eski badge soni ko'rinmasin.
+      _unreadCount.reset();
     }
   }
 
@@ -59,6 +68,8 @@ class _AsynexAppState extends State<AsynexApp> {
         timetable: widget.timetableRepository,
         attendance: widget.attendanceRepository,
         grades: widget.gradesRepository,
+        notifications: widget.notificationsRepository,
+        unreadCount: _unreadCount,
         child: MaterialApp(
           navigatorKey: _navigatorKey,
           title: 'ASYNEX',

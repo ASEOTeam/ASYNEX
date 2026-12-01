@@ -6,6 +6,7 @@ Talabalar uchun ASYNEX mobil ilovasi.
 - **Dars jadvali:** kunlik jadval, sana navigatsiyasi, pull-to-refresh (Issue #9)
 - **Davomat:** davomat tarixi, holatlar statistikasi (`summary`), davr filtri (7/30 kun, oraliq), pull-to-refresh (Issue #11)
 - **Baholar:** kurslar, oraliq baholar, yakuniy baho va kreditlar, semestr filtri (`academic_term`), GPA faqat backend qaytarsa (Issue #13)
+- **Bildirishnomalar:** inbox (o'qilgan/o'qilmagan), o'qilmagan soni badge'i, tafsilot ekrani (ochilganda avtomatik o'qilgan), pagination, pull-to-refresh, arxivlangan e'lonlar (Issue #15)
 
 ## Ishga tushirish
 
@@ -61,6 +62,7 @@ lib/
   features/timetable/               model, repository, controller, ekran
   features/attendance/              davomat: model, repository, controller, ekran
   features/grades/                  baholar: model, repository, controller, ekran
+  features/notifications/           bildirishnomalar: model, repository, ro'yxat + badge controllerlari, ekranlar
   core/widgets/state_views.dart     umumiy bo'sh/xato holat vidjetlari
   features/dashboard/               Dashboard
 ```

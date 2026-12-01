@@ -37,6 +37,12 @@ class ApiClient {
   Future<Map<String, dynamic>> get(String path, {bool authenticated = true}) =>
       _send('GET', path, authenticated: authenticated);
 
+  Future<Map<String, dynamic>> patch(
+    String path, {
+    Map<String, dynamic>? body,
+    bool authenticated = true,
+  }) => _send('PATCH', path, body: body, authenticated: authenticated);
+
   /// [bodyFromTokens] — tanani joriy tokenlardan yasash uchun (masalan logout).
   /// Refreshdan keyin qayta yuborilganda yangi tokenlar bilan qayta hisoblanadi.
   Future<Map<String, dynamic>> post(

@@ -364,6 +364,8 @@ void main() {
           timetable: s.timetable,
           attendance: s.attendance,
           grades: s.grades,
+          notifications: s.notifications,
+          unreadCount: s.unreadCount,
           child: const MaterialApp(home: AttendanceScreen(clock: wednesday)),
         ),
       );
@@ -508,6 +510,7 @@ void main() {
           timetableRepository: s.timetable,
           attendanceRepository: s.attendance,
           gradesRepository: s.grades,
+          notificationsRepository: s.notifications,
         ),
       );
       await tester.pumpAndSettle();

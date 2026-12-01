@@ -5,6 +5,7 @@ import 'package:http/testing.dart';
 
 import 'mock/mock_attendance.dart';
 import 'mock/mock_grades.dart';
+import 'mock/mock_notifications.dart';
 import 'mock/mock_timetable.dart';
 
 /// Backend hali ishga tushmaganda ishlatiladigan, docs/API_CONTRACTS.md ga
@@ -20,10 +21,14 @@ class MockBackend {
     Map<String, dynamic>? Function(DateTime date)? timetableBuilder,
     List<Map<String, dynamic>>? Function()? attendanceBuilder,
     List<Map<String, dynamic>>? Function()? gradesBuilder,
+    List<Map<String, dynamic>>? Function()? notificationsBuilder,
   }) : timetableBuilder = timetableBuilder ?? mockTimetableFor,
        attendanceBuilder =
            attendanceBuilder ?? (() => mockAttendanceRecords(DateTime.now())),
-       gradesBuilder = gradesBuilder ?? mockGradeCourses;
+       gradesBuilder = gradesBuilder ?? mockGradeCourses,
+       notificationsBuilder =
+           notificationsBuilder ??
+           (() => mockNotificationReceipts(DateTime.now()));
 
   final Duration latency;
 
@@ -37,6 +42,24 @@ class MockBackend {
   /// Talabaning barcha kurslari (semestr filtri shu yerda qilinadi);
   /// `null` qaytarsa server `500` xatosini taqlid qiladi.
   final List<Map<String, dynamic>>? Function() gradesBuilder;
+
+  /// Talabaning barcha bildirishnomalari (yangilari birinchi). Birinchi
+  /// muvaffaqiyatli chaqiruvdan keyin holat (o'qilgan/o'qilmagan) shu yerda
+  /// saqlanadi; `null` qaytarsa server `500` xatosini taqlid qiladi.
+  final List<Map<String, dynamic>>? Function() notificationsBuilder;
+  List<Map<String, dynamic>>? _notifications;
+
+  /// `true` bo'lsa `PATCH .../read/` `500` qaytaradi (xatolikni sinash uchun).
+  bool failMarkRead = false;
+
+  /// Shu raqamli sahifa so'ralganda `500` qaytariladi (pagination xatosi uchun).
+  int? failNotificationsPage;
+
+  /// `true` bo'lsa `GET .../unread-count/` `500` qaytaradi.
+  bool failUnreadCount = false;
+
+  /// Qaysi sahifalar so'ralganini kuzatish (testlar uchun).
+  final List<int> notificationPagesRequested = [];
 
   final Map<String, _MockAccount> _accounts = {
     'STU2026500': _MockAccount(
@@ -76,6 +99,17 @@ class MockBackend {
         ? <String, dynamic>{}
         : jsonDecode(request.body) as Map<String, dynamic>;
 
+    final markRead = RegExp(r'^/me/notifications/([^/]+)/read/$')
+        .firstMatch(path);
+    if (markRead != null) {
+      if (request.method != 'PATCH') {
+        return _json(405, {
+          'detail': 'Method "${request.method}" not allowed.',
+        });
+      }
+      return _markNotificationRead(request, markRead.group(1)!);
+    }
+
     switch ('${request.method} $path') {
       case 'POST /accounts/students/activate/':
         return _activate(body);
@@ -95,6 +129,10 @@ class MockBackend {
         return _attendance(request);
       case 'GET /me/grades/':
         return _grades(request);
+      case 'GET /me/notifications/':
+        return _notificationsList(request);
+      case 'GET /me/notifications/unread-count/':
+        return _unreadCount(request);
       default:
         return _json(404, {'detail': 'Not found.'});
     }
@@ -244,6 +282,73 @@ class MockBackend {
       'total_credits_awarded': credits,
       'gpa': null,
       'courses': courses,
+    });
+  }
+
+  List<Map<String, dynamic>>? _notificationState() =>
+      _notifications ??= notificationsBuilder()?.map((e) => {...e}).toList();
+
+  /// backend/apps/notifications/views.py `StudentNotificationListView`
+  /// (DRF `PageNumberPagination`: `page_size` standart 20, maksimal 100).
+  http.Response _notificationsList(http.Request request) {
+    if (_authorize(request) == null) return _unauthorized();
+    final all = _notificationState();
+    if (all == null) {
+      return _json(500, {'detail': 'A server error occurred.'});
+    }
+    final params = request.url.queryParameters;
+    var pageSize = int.tryParse(params['page_size'] ?? '') ?? 20;
+    if (pageSize <= 0) pageSize = 20;
+    if (pageSize > 100) pageSize = 100;
+    final page = int.tryParse(params['page'] ?? '1');
+    final pages = all.isEmpty ? 1 : (all.length / pageSize).ceil();
+    if (page == null || page < 1 || page > pages) {
+      return _json(404, {'detail': 'Invalid page.'});
+    }
+    notificationPagesRequested.add(page);
+    if (page == failNotificationsPage) {
+      return _json(500, {'detail': 'A server error occurred.'});
+    }
+    final start = (page - 1) * pageSize;
+    final end = (start + pageSize).clamp(0, all.length);
+    String link(int p) =>
+        '${request.url.replace(queryParameters: {'page': '$p', 'page_size': '$pageSize'})}';
+    return _json(200, {
+      'count': all.length,
+      'next': page < pages ? link(page + 1) : null,
+      'previous': page > 1 ? link(page - 1) : null,
+      'results': all.sublist(start, end),
+    });
+  }
+
+  http.Response _unreadCount(http.Request request) {
+    if (_authorize(request) == null) return _unauthorized();
+    final all = _notificationState();
+    if (all == null || failUnreadCount) {
+      return _json(500, {'detail': 'A server error occurred.'});
+    }
+    return _json(200, {
+      'unread_count': all.where((n) => n['is_read'] != true).length,
+    });
+  }
+
+  http.Response _markNotificationRead(http.Request request, String id) {
+    if (_authorize(request) == null) return _unauthorized();
+    final all = _notificationState();
+    if (all == null || failMarkRead) {
+      return _json(500, {'detail': 'A server error occurred.'});
+    }
+    for (final n in all) {
+      if (n['id'] == id) {
+        if (n['is_read'] != true) {
+          n['is_read'] = true;
+          n['read_at'] = DateTime.now().toUtc().toIso8601String();
+        }
+        return _json(200, n);
+      }
+    }
+    return _json(404, {
+      'detail': 'No NotificationReceipt matches the given query.',
     });
   }
 

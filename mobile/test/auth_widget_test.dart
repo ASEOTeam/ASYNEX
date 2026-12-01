@@ -13,6 +13,7 @@ Future<TestStack> pumpApp(WidgetTester tester) async {
       timetableRepository: s.timetable,
       attendanceRepository: s.attendance,
       gradesRepository: s.grades,
+      notificationsRepository: s.notifications,
     ),
   );
   s.controller.bootstrap();

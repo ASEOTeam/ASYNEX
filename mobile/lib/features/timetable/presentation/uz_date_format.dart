@@ -33,4 +33,14 @@ class UzDateFormat {
   /// `17-noyabr, 2026`
   static String dayMonthYear(DateTime d) =>
       '${d.day}-${_months[d.month - 1]}, ${d.year}';
+
+  /// `09:05`
+  static String time(DateTime d) =>
+      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+  /// `1-dekabr, 2026 · 09:05` (qurilmaning mahalliy vaqtida).
+  static String dateTime(DateTime d) {
+    final local = d.toLocal();
+    return '${dayMonthYear(local)} · ${time(local)}';
+  }
 }
