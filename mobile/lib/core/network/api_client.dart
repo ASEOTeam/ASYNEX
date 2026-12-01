@@ -43,6 +43,12 @@ class ApiClient {
     bool authenticated = true,
   }) => _send('PATCH', path, body: body, authenticated: authenticated);
 
+  /// `204 No Content` javobida bo'sh `Map` qaytaradi.
+  Future<Map<String, dynamic>> delete(
+    String path, {
+    bool authenticated = true,
+  }) => _send('DELETE', path, authenticated: authenticated);
+
   /// [bodyFromTokens] — tanani joriy tokenlardan yasash uchun (masalan logout).
   /// Refreshdan keyin qayta yuborilganda yangi tokenlar bilan qayta hisoblanadi.
   Future<Map<String, dynamic>> post(

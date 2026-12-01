@@ -7,6 +7,7 @@ import 'package:asynex_mobile/features/auth/data/token_storage.dart';
 import 'package:asynex_mobile/features/grades/data/grades_repository.dart';
 import 'package:asynex_mobile/features/notifications/application/unread_count_controller.dart';
 import 'package:asynex_mobile/features/notifications/data/notifications_repository.dart';
+import 'package:asynex_mobile/features/push/data/device_repository.dart';
 import 'package:asynex_mobile/features/timetable/data/timetable_repository.dart';
 
 /// Testlar uchun to'liq stack: MockBackend → ApiClient → Repository → Controller.
@@ -37,6 +38,7 @@ class TestStack {
     grades = GradesRepository(api);
     notifications = NotificationsRepository(api);
     unreadCount = UnreadCountController(notifications);
+    devices = DeviceRepository(api);
     api.onSessionExpired = controller.handleSessionExpired;
   }
 
@@ -50,6 +52,7 @@ class TestStack {
   late final GradesRepository grades;
   late final NotificationsRepository notifications;
   late final UnreadCountController unreadCount;
+  late final DeviceRepository devices;
 }
 
 const validLoginId = 'STU2026500';

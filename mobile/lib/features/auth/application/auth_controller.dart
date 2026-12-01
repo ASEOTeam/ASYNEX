@@ -17,6 +17,10 @@ class AuthController extends ChangeNotifier {
   String? _bootstrapError;
   String? _sessionMessage;
 
+  /// Logout'dan oldin (tokenlar hali bor paytda) chaqiriladi — masalan,
+  /// push uchun qurilmani backendda o'chirish. Xatosi logout'ni to'xtatmaydi.
+  Future<void> Function()? onBeforeLogout;
+
   AuthStatus get status => _status;
   AuthUser? get user => _user;
 
@@ -72,6 +76,11 @@ class AuthController extends ChangeNotifier {
   );
 
   Future<void> logout() async {
+    try {
+      await onBeforeLogout?.call();
+    } catch (_) {
+      // Ikkinchi darajali amal — baribir chiqamiz.
+    }
     await _repository.logout();
     _setUnauthenticated();
   }

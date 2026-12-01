@@ -47,6 +47,18 @@ flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1
 ```
 
+## Push-bildirishnomalar (Firebase Cloud Messaging)
+
+- Firebase loyihasi: `asynex-8c69a`. Android konfiguratsiyasi
+  `android/app/google-services.json` — **Git ga qo'shilmaydi** (`.gitignore`).
+  Faylni jamoadan oling va shu joyga qo'ying.
+- Fayl bo'lmasa ilova baribir build bo'ladi (masalan CI), faqat push o'chiq bo'ladi.
+- Hozircha faqat Android sozlangan; iOS da Firebase ishga tushirilmaydi.
+- Login'dan keyin ruxsat so'raladi (Android 13+), FCM token
+  `POST /me/devices/` ga yoziladi; logout'dan oldin `DELETE /me/devices/{id}/`.
+- Bildirishnoma bosilganda payloaddagi `notification_id` / `announcement_id`
+  bo'yicha inbox'dagi element topilib, tafsilot ekrani ochiladi.
+
 ## Tuzilma
 
 ```
@@ -62,6 +74,7 @@ lib/
   features/timetable/               model, repository, controller, ekran
   features/attendance/              davomat: model, repository, controller, ekran
   features/grades/                  baholar: model, repository, controller, ekran
+  features/push/                    FCM: ruxsat, token ro'yxatdan o'tkazish, push xabarlar
   features/notifications/           bildirishnomalar: model, repository, ro'yxat + badge controllerlari, ekranlar
   core/widgets/state_views.dart     umumiy bo'sh/xato holat vidjetlari
   features/dashboard/               Dashboard
