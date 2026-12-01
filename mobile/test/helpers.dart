@@ -5,6 +5,8 @@ import 'package:asynex_mobile/features/auth/application/auth_controller.dart';
 import 'package:asynex_mobile/features/auth/data/auth_repository.dart';
 import 'package:asynex_mobile/features/auth/data/token_storage.dart';
 import 'package:asynex_mobile/features/grades/data/grades_repository.dart';
+import 'package:asynex_mobile/features/notifications/application/unread_count_controller.dart';
+import 'package:asynex_mobile/features/notifications/data/notifications_repository.dart';
 import 'package:asynex_mobile/features/timetable/data/timetable_repository.dart';
 
 /// Testlar uchun to'liq stack: MockBackend → ApiClient → Repository → Controller.
@@ -14,11 +16,13 @@ class TestStack {
     Map<String, dynamic>? Function(DateTime date)? timetableBuilder,
     List<Map<String, dynamic>>? Function()? attendanceBuilder,
     List<Map<String, dynamic>>? Function()? gradesBuilder,
+    List<Map<String, dynamic>>? Function()? notificationsBuilder,
   }) : backend = MockBackend(
          latency: latency,
          timetableBuilder: timetableBuilder,
          attendanceBuilder: attendanceBuilder,
          gradesBuilder: gradesBuilder,
+         notificationsBuilder: notificationsBuilder,
        ),
        storage = InMemoryTokenStorage() {
     api = ApiClient(
@@ -31,6 +35,8 @@ class TestStack {
     timetable = TimetableRepository(api);
     attendance = AttendanceRepository(api);
     grades = GradesRepository(api);
+    notifications = NotificationsRepository(api);
+    unreadCount = UnreadCountController(notifications);
     api.onSessionExpired = controller.handleSessionExpired;
   }
 
@@ -42,6 +48,8 @@ class TestStack {
   late final TimetableRepository timetable;
   late final AttendanceRepository attendance;
   late final GradesRepository grades;
+  late final NotificationsRepository notifications;
+  late final UnreadCountController unreadCount;
 }
 
 const validLoginId = 'STU2026500';

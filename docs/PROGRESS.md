@@ -1006,5 +1006,39 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 
 ---
 
+### [MOBILE 05] — Flutter Student Notifications Inbox & Unread Badge (`feat/mobile-notifications`, Issue #15)
+- **Sana:** 2026-12-01
+- **Mas'ul:** Ozodbek (Flutter Mobile)
+- **Holat:** Yakunlangan (commit/PR kutilmoqda)
+
+#### 1. Bajarilgan ishlar
+- API kontrakti tekshirildi (`backend/apps/notifications/views.py`, `serializers.py`): `GET /api/v1/me/notifications/?page=&page_size=` (DRF `PageNumberPagination`: `count, next, previous, results`; standart 20, maks. 100; mavjud bo'lmagan sahifa → `404`), `GET /api/v1/me/notifications/unread-count/` → `{unread_count}`, `PATCH /api/v1/me/notifications/{id}/read/` (tanasiz, idempotent, yangilangan elementni qaytaradi). `id` — talabaning receipt ID si. Arxivlangan e'lonlarda backend `title = "Archived Announcement"`, `message = ""`, `is_archived = true` qaytaradi. Backend o'zgartirilmadi.
+- `ApiClient` ga `patch()` qo'shildi (mavjud JWT + avtomatik refresh mexanizmi bilan).
+- Bildirishnomalar ekrani (`features/notifications/`): sarlavha, xabar (2 qator), bo'lim (nomi + kodi), yaratilgan sana/vaqt; o'qilmaganlar rangli fon, qalin sarlavha va nuqta bilan ajraladi; AppBar'da "N ta o'qilmagan". Yuklanish / bo'sh / xato (qayta urinish) holatlari, pull-to-refresh, cheksiz scroll bilan pagination (keyingi sahifa xatosida ro'yxat saqlanadi va "Qayta urinish" chiqadi; takrorlanuvchi elementlar id bo'yicha filtrlanadi).
+- Tafsilot ekrani: barcha mavjud ma'lumotlar, o'qilgan vaqti; ochilganda o'qilmagan bo'lsa avtomatik `PATCH .../read/` yuboriladi, xatoda SnackBar ("Qayta" tugmasi bilan).
+- Badge: ilova bo'ylab yagona `UnreadCountController` (`ServicesScope` orqali). Dashboard ochilganda va Bildirishnomalar ekraniga kirilganda serverdan yangilanadi; o'qilganda darhol kamayadi va serverdan qayta tekshiriladi; logout'da tozalanadi. Dashboard'da AppBar qo'ng'iroqchasi badge bilan va "Bildirishnomalar" kartasi.
+- Arxivlangan e'lonlar: backend bergan sarlavha ko'rsatiladi, matn so'ralmaydi, "Arxivlangan" belgisi va izoh chiqadi; bo'sh xabarli oddiy bildirishnoma ham to'g'ri ko'rsatiladi.
+- Mock rejim: `core/network/mock/mock_notifications.dart` (27 ta element, 4 o'qilmagan, arxivlanganlar) + `MockBackend` da uchala endpoint (pagination, 404/500 taqlidi, holatni saqlash).
+- Out of scope (qilinmadi): "barchasini o'qilgan qilish", FCM push / qurilma ro'yxatdan o'tkazish, backend o'zgarishlari.
+
+#### 2. Yaratilgan va o'zgartirilgan fayllar
+- Yangi: `mobile/lib/features/notifications/**` (data, application, presentation), `mobile/lib/core/network/mock/mock_notifications.dart`, `mobile/test/notifications_test.dart`
+- O'zgartirilgan: `mobile/lib/core/network/api_client.dart`, `mobile/lib/core/network/mock_backend.dart`, `mobile/lib/core/di/services_scope.dart`, `mobile/lib/app.dart`, `mobile/lib/main.dart`, `mobile/lib/features/dashboard/dashboard_screen.dart`, `mobile/lib/features/timetable/presentation/uz_date_format.dart`, `mobile/test/helpers.dart`, `mobile/test/{auth_widget,timetable,attendance,grades}_test.dart` (yangi konstruktor parametrlari), `mobile/README.md`, `docs/PROGRESS.md`
+
+#### 3. Test va tekshiruv natijalari
+- `flutter analyze`: `No issues found!`
+- `flutter test`: **101 passed** (25 ta yangi notifications testi + mavjud 76 ta), 2 ta live test sozlanmaganda skip. Issue'dagi barcha ssenariylar qamrab olingan: muvaffaqiyatli yuklash, bo'sh ro'yxat, o'qilgan/o'qilmagan holatlar, mark-as-read (muvaffaqiyatli va xato), API xatosi + qayta urinish, pagination (scroll + keyingi sahifa xatosi), arxivlangan e'lonlar, badge yangilanishi (Dashboard integratsiyasi bilan).
+- `flutter build apk --debug`: muvaffaqiyatli (`app-debug.apk`).
+- `python manage.py check`: 0 issues; `python manage.py test apps.notifications`: 14 tests OK (lokal SQLite, backend kodi o'zgartirilmagan).
+- Kontrakt tekshiruvi: backend test muhitida haqiqiy view'lardan olingan JSON (sahifa, PATCH javobi, arxivlangan element, `unread_count`, noto'g'ri sahifa `404`) mobil modellar bilan muvaffaqiyatli parse qilindi (vaqtinchalik skript, repoga qo'shilmagan).
+- iOS Simulator (iPhone 17 Pro, `USE_MOCK_API=true`): login → Dashboard badge "4" → Bildirishnomalar (4 ta o'qilmagan ajralib turadi) → birinchisini ochish → "O'qilgan" → orqaga: badge "3", element o'qilgan ko'rinishda; oxirigacha scroll — 2-sahifa yuklandi (27/27), arxivlangan element to'g'ri ko'rindi.
+
+#### 4. To'siqlar va keyingi qadamlar
+- Staging talaba akkaunti hali yo'q — haqiqiy (live) backendga qarshi qurilmada tekshirilmadi.
+- Faqat yorug' rejimda va iOS'da vizual ko'rildi; Android emulatorda alohida ko'rilmadi.
+- Badge faqat ilova ichidagi harakatlarda yangilanadi; real-time yangilanish FCM integratsiyasi (alohida issue) bilan keladi.
+
+---
+
 ## Keyingi Qadamlar (Next Steps)
 1. **TASK 18:** Tizim auditi (`apps.audit`) va e'lon chop etilganda avtomatik FCM push yuborishni ulash.
