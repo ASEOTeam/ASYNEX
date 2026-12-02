@@ -469,7 +469,7 @@ Ixtiyoriy query parametr: `academic_term` (yoki `term`, `academic_term_id`, `ter
 | **Grades & Credits** | `GET /api/v1/me/grades/` (`total_credits_awarded`, `courses`, `assessments`, `final_grade`) | **READY** |
 | **Announcements Feed & Detail** | `GET /api/v1/me/announcements/`, `GET /api/v1/me/announcements/{id}/` | **READY** |
 | **Notification Inbox & Badge** | `GET /api/v1/me/notifications/`, `GET /api/v1/me/notifications/unread-count/`, `PATCH /api/v1/me/notifications/{id}/read/` | **READY** |
-| **Push Device Registration & Logout** | `POST /api/v1/me/devices/`, `DELETE /api/v1/me/devices/{id}/`, `POST /api/v1/auth/logout/` | **READY** *(FCM token ro'yxatdan o'tadi; push avtomatik yuborilishi hali ulanmagan)* |
+| **Push Device Registration & Logout** | `POST /api/v1/me/devices/`, `DELETE /api/v1/me/devices/{id}/`, `POST /api/v1/auth/logout/` | **READY** *(Avtomatik FCM push yuborish `publish_announcement` ga ulangan)* |
 
 **Xulosa (Flutter):** Talaba ilovasi uchun zarur bo'lgan **barcha asosiy ekranlarning API lari 100% READY**.
 

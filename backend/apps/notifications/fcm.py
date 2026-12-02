@@ -1,5 +1,9 @@
 import logging
+import threading
+from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.db import connections
+from django.utils import timezone
 from firebase_admin import exceptions as firebase_exceptions, messaging
 from apps.announcements.models import Announcement
 from apps.notifications.firebase import initialize_firebase_app
@@ -8,6 +12,7 @@ from apps.notifications.models import Device, Notification, NotificationReceipt
 logger = logging.getLogger(__name__)
 
 FCM_MULTICAST_BATCH_SIZE = 500
+ASYNEX_ANNOUNCEMENTS_CHANNEL_ID = "asynex_announcements"
 INVALID_TOKEN_ERROR_CODES = {
     "UNREGISTERED",
     "SENDER_ID_MISMATCH",
@@ -138,6 +143,7 @@ def send_notification_push(
         return {
             "notification_id": str(notification.id),
             "dry_run": False,
+            "already_dispatched": False,
             "target_students_count": len(recipient_student_ids),
             "target_devices_count": 0,
             "batches_count": 0,
@@ -155,11 +161,35 @@ def send_notification_push(
         return {
             "notification_id": str(notification.id),
             "dry_run": False,
+            "already_dispatched": False,
             "target_students_count": len(recipient_student_ids),
             "target_devices_count": len(tokens),
             "batches_count": len(batches),
             "sent_count": 0,
             "failed_count": len(tokens),
+            "deactivated_devices_count": 0,
+        }
+
+    # Atomically claim dispatch ownership so concurrent workers or retries
+    # cannot send duplicate push notifications for the same announcement.
+    claimed = Notification.objects.filter(
+        pk=notification.pk,
+        push_dispatched_at__isnull=True,
+    ).update(push_dispatched_at=timezone.now())
+    if not claimed:
+        logger.info(
+            "Push delivery already dispatched for notification %s; skipping duplicate.",
+            notification.id,
+        )
+        return {
+            "notification_id": str(notification.id),
+            "dry_run": False,
+            "already_dispatched": True,
+            "target_students_count": len(recipient_student_ids),
+            "target_devices_count": len(tokens),
+            "batches_count": len(batches),
+            "sent_count": 0,
+            "failed_count": 0,
             "deactivated_devices_count": 0,
         }
 
@@ -180,6 +210,11 @@ def send_notification_push(
                 body=notification.message[:200],
             ),
             data=data_payload,
+            android=messaging.AndroidConfig(
+                notification=messaging.AndroidNotification(
+                    channel_id=ASYNEX_ANNOUNCEMENTS_CHANNEL_ID,
+                )
+            ),
             tokens=batch_tokens,
         )
         try:
@@ -214,6 +249,7 @@ def send_notification_push(
     return {
         "notification_id": str(notification.id),
         "dry_run": False,
+        "already_dispatched": False,
         "target_students_count": len(recipient_student_ids),
         "target_devices_count": len(tokens),
         "batches_count": len(batches),
@@ -221,3 +257,42 @@ def send_notification_push(
         "failed_count": failed_count,
         "deactivated_devices_count": deactivated_count,
     }
+
+
+def _deliver_notification_push_safely(notification_id, *, close_connections: bool) -> None:
+    try:
+        notification = (
+            Notification.objects.select_related("announcement")
+            .filter(pk=notification_id)
+            .first()
+        )
+        if notification is None:
+            return
+        send_notification_push(notification)
+    except Exception:
+        logger.warning(
+            "Unexpected error during automatic FCM push delivery for notification %s.",
+            notification_id,
+        )
+    finally:
+        if close_connections:
+            connections.close_all()
+
+
+def dispatch_notification_push(notification_id) -> None:
+    """
+    Dispatches automatic FCM push delivery for `notification_id`.
+    Runs in a daemon background thread when `settings.FCM_PUSH_ASYNC` is True
+    so publishing requests are not blocked, and never raises to callers.
+    """
+    if getattr(settings, "FCM_PUSH_ASYNC", True):
+        worker = threading.Thread(
+            target=_deliver_notification_push_safely,
+            args=(notification_id,),
+            kwargs={"close_connections": True},
+            daemon=True,
+        )
+        worker.start()
+        return
+
+    _deliver_notification_push_safely(notification_id, close_connections=False)

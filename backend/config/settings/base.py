@@ -236,5 +236,7 @@ LOGGING = {
     },
 }
 
-# Firebase Admin SDK Configuration (path to service account JSON; kept outside repo)
+# Firebase Admin SDK Configuration (path to service account JSON or inline JSON env var)
 FIREBASE_CREDENTIALS_PATH = env('FIREBASE_CREDENTIALS_PATH', default='')
+FIREBASE_CREDENTIALS_JSON = env('FIREBASE_CREDENTIALS_JSON', default='')
+FCM_PUSH_ASYNC = env.bool('FCM_PUSH_ASYNC', default=True)

@@ -129,6 +129,13 @@ class Notification(models.Model):
         db_index=True,
         verbose_name="Created At",
     )
+    push_dispatched_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="Push Dispatched At",
+        help_text="Timestamp when FCM push delivery was claimed/dispatched to prevent duplicates.",
+    )
 
     class Meta:
         db_table = "notifications_notifications"
