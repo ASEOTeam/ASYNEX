@@ -1040,5 +1040,38 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 
 ---
 
+### [MOBILE 06] — Flutter Firebase Cloud Messaging (FCM) Push Notifications (`feat/mobile-fcm`, Issue #17)
+- **Sana:** 2026-12-01
+- **Mas'ul:** Ozodbek (Flutter Mobile)
+- **Holat:** Yakunlangan (commit/PR kutilmoqda)
+
+#### 1. Bajarilgan ishlar
+- Backend kontrakti tekshirildi (o'zgartirilmadi): `POST /api/v1/me/devices/` (`{"fcm_token","platform"}`, token bo'yicha upsert: yangi → `201`, mavjud → `200`, javobda `fcm_token` yo'q), `DELETE /api/v1/me/devices/{id}/` (`204`, boshqaning qurilmasi → `403`). Push `data` payloadi (`apps/notifications/fcm.py`): `type`, `notification_id`, `announcement_id`.
+- `firebase_core` ^5.2.0 va `firebase_messaging` ^17.1.0 qo'shildi. Android: `com.google.gms.google-services` 4.4.2 plugini (faqat `google-services.json` mavjud bo'lsa ulanadi — CI fayl'siz ham build qiladi), `MainActivity.kt` da `asynex_announcements` ("E'lonlar") kanal, manifestda standart kanal. `POST_NOTIFICATIONS` ruxsati plugin orqali qo'shiladi.
+- Firebase faqat Android'da ishga tushiriladi; xato bo'lsa ilova push'siz ishlashda davom etadi (`initializeFirebasePush`).
+- `PushController`: login'dan keyin ruxsat so'raladi (rad etilsa token yuborilmaydi) → token olinadi → `POST /me/devices/`. Bir sessiyada takroriy so'rov yo'q, bir vaqtdagi sinxronizatsiyalar birlashtiriladi, token yangilansa qayta yoziladi, xatoda keyingi sinxronizatsiyada qayta urinadi. Logout'dan oldin (tokenlar hali amal qiladi) `DELETE /me/devices/{id}/`; xatosi logout'ni to'xtatmaydi.
+- Xabarlar: ilova ochiq bo'lsa — SnackBar ("Ko'rish" tugmasi) + badge yangilanadi; fonda/yopiq holatda tizim bildirishnomasi; bosilganda (`onMessageOpenedApp` / `getInitialMessage`) sessiya tiklangach Bildirishnomalar ekrani ochilib, element `notification_id`/`announcement_id` bo'yicha topiladi (kerak bo'lsa 5 tagacha keyingi sahifa yuklanadi) va tafsilot ochiladi (o'qilgan deb belgilanadi). Topilmasa — tushunarli xabar; arxivlangan e'lon mavjud "Arxivlangan" ko'rinishida chiqadi. Ilova fondan qaytganda badge yangilanadi.
+- `ApiClient.delete()` qo'shildi; MockBackend'ga `/me/devices/` endpointlari qo'shildi.
+- `getToken`/`onTokenRefresh` firebase_messaging 17 da deprecated (FID API tavsiya qilinadi), lekin backend Firebase Admin orqali aynan registration token'larga yuboradi — shuning uchun izoh bilan saqlandi.
+
+#### 2. Yaratilgan va o'zgartirilgan fayllar
+- Yangi: `mobile/lib/features/push/**` (data, application), `mobile/lib/features/notifications/data/notification_target.dart`, `mobile/test/push_test.dart`
+- O'zgartirilgan: `mobile/pubspec.yaml`, `mobile/pubspec.lock`, `mobile/.gitignore`, `mobile/android/settings.gradle.kts`, `mobile/android/app/build.gradle.kts`, `mobile/android/app/src/main/AndroidManifest.xml`, `mobile/android/app/src/main/kotlin/uz/asynex/asynex_mobile/MainActivity.kt`, `mobile/lib/main.dart`, `mobile/lib/app.dart`, `mobile/lib/core/network/api_client.dart`, `mobile/lib/core/network/mock_backend.dart`, `mobile/lib/features/auth/application/auth_controller.dart`, `mobile/lib/features/notifications/application/notifications_controller.dart`, `mobile/lib/features/notifications/presentation/notifications_screen.dart`, `mobile/test/helpers.dart`, `mobile/README.md`, `docs/PROGRESS.md`
+- `android/app/google-services.json` lokal nusxalandi, lekin Git ga qo'shilmagan.
+
+#### 3. Test va tekshiruv natijalari
+- `flutter analyze`: `No issues found!`
+- `flutter test`: **130 passed** (29 ta yangi push testi + mavjud 101 ta), 2 ta live test skip. Qamrab olingan: Firebase init (muvaffaqiyat / xato / iOS), ruxsat berildi / rad etildi, token yo'q, ro'yxatdan o'tish va takroriy so'rovlar yo'qligi, token yangilanishi, logout'da o'chirish va qayta login, server xatosi, foreground SnackBar + badge, fon (tap), yopiq ilova (tap → sessiya tiklangach ochilish, login'dan keyin ochilish), keyingi sahifadagi element, arxivlangan e'lon, topilmagan bildirishnoma.
+- `flutter build apk --debug`: `google-services.json` bilan muvaffaqiyatli (Firebase resurslari APK ichida), faylsiz ham muvaffaqiyatli (CI holati).
+- `python manage.py check`: 0 issues; `python manage.py test apps.notifications`: 14 tests OK (backend o'zgartirilmagan).
+- Android emulator/qurilmada tekshirilmadi (foydalanuvchi ko'rsatmasi bilan to'xtatildi).
+
+#### 4. To'siqlar va keyingi qadamlar
+- Haqiqiy push yetkazib berish backend Firebase Admin integratsiyasi (Issue #18) va service-account tayyor bo'lgach, qurilmada tekshirilishi kerak.
+- CI'da `google-services.json` yo'q — APK push'siz build bo'ladi; kerak bo'lsa GitHub secret orqali qo'shish mumkin.
+- iOS uchun `GoogleService-Info.plist` va APNs sozlanmagan (issue doirasidan tashqarida).
+
+---
+
 ## Keyingi Qadamlar (Next Steps)
 1. **TASK 18:** Tizim auditi (`apps.audit`) va e'lon chop etilganda avtomatik FCM push yuborishni ulash.

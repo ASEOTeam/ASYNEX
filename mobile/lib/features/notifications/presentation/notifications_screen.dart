@@ -3,13 +3,18 @@ import 'package:flutter/material.dart';
 import '../../../core/di/services_scope.dart';
 import '../../../core/widgets/state_views.dart';
 import '../application/notifications_controller.dart';
+import '../data/notification_target.dart';
 import 'notification_detail_screen.dart';
 import 'notification_widgets.dart';
 
 /// Talabaning bildirishnomalar qutisi: ro'yxat, o'qilmagan soni, pagination
 /// va pull-to-refresh.
 class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key});
+  const NotificationsScreen({super.key, this.openTarget});
+
+  /// Berilsa (push bildirishnoma bosilganda), ro'yxat yuklangach shu
+  /// bildirishnoma topiladi va tafsilot ekrani ochiladi.
+  final NotificationTarget? openTarget;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -26,7 +31,29 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     _controller = NotificationsController(
       services.notifications,
       services.unreadCount,
-    )..refresh();
+    );
+    final firstLoad = _controller.refresh();
+    final target = widget.openTarget;
+    if (target != null) firstLoad.then((_) => _openTarget(target));
+  }
+
+  Future<void> _openTarget(NotificationTarget target) async {
+    final item = await _controller.locate(target);
+    if (!mounted) return;
+    if (item != null) {
+      _open(item.id);
+      return;
+    }
+    // Ro'yxat umuman yuklanmagan bo'lsa, ekrandagi xato holati yetarli.
+    if (_controller.error != null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        key: Key('push-target-not-found'),
+        content: Text(
+          "Bu bildirishnoma topilmadi. U o'chirilgan yoki sizga tegishli emas.",
+        ),
+      ),
+    );
   }
 
   @override

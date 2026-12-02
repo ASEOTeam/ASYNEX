@@ -4,6 +4,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase konfiguratsiyasi (`android/app/google-services.json`) Git ga qo'shilmaydi.
+// Fayl bo'lsa — Google Services plugini ulanadi va push-bildirishnomalar ishlaydi.
+// Fayl bo'lmasa (masalan CI) — ilova baribir build bo'ladi, faqat push o'chiq bo'ladi.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.warn("google-services.json topilmadi: Firebase push-bildirishnomalari o'chirilgan holda build qilinmoqda.")
+}
+
 android {
     namespace = "uz.asynex.asynex_mobile"
     compileSdk = flutter.compileSdkVersion

@@ -61,6 +61,16 @@ class MockBackend {
   /// Qaysi sahifalar so'ralganini kuzatish (testlar uchun).
   final List<int> notificationPagesRequested = [];
 
+  /// Ro'yxatdan o'tgan qurilmalar (backend `Device`): `fcm_token` bo'yicha
+  /// noyob, xuddi backenddagi kabi upsert qilinadi.
+  final List<MockDevice> devices = [];
+
+  /// `POST /me/devices/` necha marta chaqirilgani (takroriy so'rovlarni sinash uchun).
+  int deviceRegisterCalls = 0;
+
+  /// `true` bo'lsa `POST /me/devices/` `500` qaytaradi.
+  bool failDeviceRegister = false;
+
   final Map<String, _MockAccount> _accounts = {
     'STU2026500': _MockAccount(
       id: '550e8400-e29b-41d4-a716-446655440000',
@@ -110,6 +120,16 @@ class MockBackend {
       return _markNotificationRead(request, markRead.group(1)!);
     }
 
+    final deviceMatch = RegExp(r'^/me/devices/([^/]+)/$').firstMatch(path);
+    if (deviceMatch != null) {
+      if (request.method != 'DELETE') {
+        return _json(405, {
+          'detail': 'Method "${request.method}" not allowed.',
+        });
+      }
+      return _deactivateDevice(request, deviceMatch.group(1)!);
+    }
+
     switch ('${request.method} $path') {
       case 'POST /accounts/students/activate/':
         return _activate(body);
@@ -133,6 +153,8 @@ class MockBackend {
         return _notificationsList(request);
       case 'GET /me/notifications/unread-count/':
         return _unreadCount(request);
+      case 'POST /me/devices/':
+        return _registerDevice(request, body);
       default:
         return _json(404, {'detail': 'Not found.'});
     }
@@ -285,6 +307,10 @@ class MockBackend {
     });
   }
 
+  /// Yangi e'lon chop etilganini taqlid qiladi (ro'yxat boshiga qo'shiladi).
+  void addNotification(Map<String, dynamic> receipt) =>
+      _notificationState()?.insert(0, {...receipt});
+
   List<Map<String, dynamic>>? _notificationState() =>
       _notifications ??= notificationsBuilder()?.map((e) => {...e}).toList();
 
@@ -350,6 +376,65 @@ class MockBackend {
     return _json(404, {
       'detail': 'No NotificationReceipt matches the given query.',
     });
+  }
+
+  /// backend/apps/notifications/views.py `UserDeviceRegisterView`:
+  /// yangi token → `201`, mavjud token → `200` (qayta faollashtiriladi va
+  /// joriy foydalanuvchiga biriktiriladi). Javobda `fcm_token` yo'q.
+  http.Response _registerDevice(
+    http.Request request,
+    Map<String, dynamic> body,
+  ) {
+    final account = _authorize(request);
+    if (account == null) return _unauthorized();
+    deviceRegisterCalls++;
+    if (failDeviceRegister) {
+      return _json(500, {'detail': 'A server error occurred.'});
+    }
+    final token = (body['fcm_token'] as String? ?? '').trim();
+    final platform = (body['platform'] as String? ?? '').trim().toLowerCase();
+    final errors = <String, dynamic>{
+      if (token.isEmpty) 'fcm_token': ['This field may not be blank.'],
+      if (platform != 'android' && platform != 'ios')
+        'platform': ['"$platform" is not a valid choice.'],
+    };
+    if (errors.isNotEmpty) return _json(400, errors);
+
+    for (final d in devices) {
+      if (d.fcmToken == token) {
+        d
+          ..userId = account.id
+          ..platform = platform
+          ..isActive = true;
+        return _json(200, d.toJson());
+      }
+    }
+    final device = MockDevice(
+      id: 'dev-${devices.length + 1}',
+      userId: account.id,
+      fcmToken: token,
+      platform: platform,
+    );
+    devices.add(device);
+    return _json(201, device.toJson());
+  }
+
+  /// `UserDeviceDeactivateView`: o'ziniki bo'lsa `204`, boshqaniki `403`.
+  http.Response _deactivateDevice(http.Request request, String id) {
+    final account = _authorize(request);
+    if (account == null) return _unauthorized();
+    for (final d in devices) {
+      if (d.id == id) {
+        if (d.userId != account.id) {
+          return _json(403, {
+            'detail': 'You do not have permission to deactivate this device.',
+          });
+        }
+        d.isActive = false;
+        return http.Response('', 204);
+      }
+    }
+    return _json(404, {'detail': 'No Device matches the given query.'});
   }
 
   http.Response _activate(Map<String, dynamic> body) {
@@ -459,6 +544,31 @@ class MockBackend {
     status,
     headers: {'content-type': 'application/json; charset=utf-8'},
   );
+}
+
+/// Mock backenddagi qurilma yozuvi (backend `Device` modeliga mos).
+class MockDevice {
+  MockDevice({
+    required this.id,
+    required this.userId,
+    required this.fcmToken,
+    required this.platform,
+  });
+
+  final String id;
+  String userId;
+  final String fcmToken;
+  String platform;
+  bool isActive = true;
+
+  /// `DeviceResponseSerializer` — `fcm_token` hech qachon qaytarilmaydi.
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'platform': platform,
+    'is_active': isActive,
+    'created_at': '2026-12-01T08:00:00Z',
+    'updated_at': '2026-12-01T08:00:00Z',
+  };
 }
 
 class _MockAccount {

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../data/notification_target.dart';
 import '../data/notifications_models.dart';
 import '../data/notifications_repository.dart';
 import 'unread_count_controller.dart';
@@ -110,6 +111,33 @@ class NotificationsController extends ChangeNotifier {
         _notify();
       }
     }
+  }
+
+  /// [target] ga mos elementni qidiradi: avval yuklanganlar orasidan, keyin
+  /// ko'pi bilan [maxExtraPages] ta keyingi sahifani yuklab. Topilmasa `null`.
+  /// [refresh] tugagandan keyin chaqirilishi kerak.
+  Future<NotificationItem?> locate(
+    NotificationTarget target, {
+    int maxExtraPages = 5,
+  }) async {
+    NotificationItem? find() {
+      for (final item in _items) {
+        if (target.matches(item)) return item;
+      }
+      return null;
+    }
+
+    var found = find();
+    var loaded = 0;
+    while (found == null &&
+        _hasMore &&
+        _loadMoreError == null &&
+        loaded < maxExtraPages) {
+      await loadMore();
+      loaded++;
+      found = find();
+    }
+    return found;
   }
 
   /// O'qilmagan bildirishnomani o'qilgan deb belgilaydi.
