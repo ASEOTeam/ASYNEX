@@ -1,4 +1,5 @@
 from datetime import date
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -25,7 +26,11 @@ from apps.announcements.services import (
     publish_announcement,
 )
 from apps.notifications.admin import DeviceAdmin
-from apps.notifications.fcm import send_notification_push
+from apps.notifications.fcm import (
+    ASYNEX_ANNOUNCEMENTS_CHANNEL_ID,
+    dispatch_notification_push,
+    send_notification_push,
+)
 from apps.notifications.firebase import (
     initialize_firebase_app,
     resolve_firebase_credentials_path,
@@ -963,3 +968,415 @@ class FCMPushSenderTests(TestCase):
         self.assertFalse(self.d1_ios.is_active)
         self.assertEqual(result["deactivated_devices_count"], 1)
         self.assertEqual(result["failed_count"], 3)
+
+    def test_duplicate_retry_prevention_via_push_dispatched_at(self):
+        """
+        Verify calling send_notification_push a second time for the same
+        Notification does NOT send duplicate push notifications.
+        """
+        mock_app = MagicMock(name="FirebaseApp")
+
+        def _fake_send(multicast_msg, app=None):
+            # Also verify Ozodbek's Android channel ID & data payload
+            self.assertEqual(
+                multicast_msg.android.notification.channel_id,
+                ASYNEX_ANNOUNCEMENTS_CHANNEL_ID,
+            )
+            self.assertEqual(multicast_msg.data["type"], "announcement")
+            self.assertEqual(
+                multicast_msg.data["notification_id"],
+                str(self.notification.id),
+            )
+            self.assertEqual(
+                multicast_msg.data["announcement_id"],
+                str(self.announcement.id),
+            )
+            resps = []
+            for _ in multicast_msg.tokens:
+                r = MagicMock()
+                r.success = True
+                r.exception = None
+                resps.append(r)
+            batch_resp = MagicMock()
+            batch_resp.responses = resps
+            return batch_resp
+
+        with patch(
+            "apps.notifications.fcm.initialize_firebase_app",
+            return_value=mock_app,
+        ):
+            with patch(
+                "apps.notifications.fcm.messaging.send_each_for_multicast",
+                side_effect=_fake_send,
+            ) as mock_send:
+                first_result = send_notification_push(self.notification)
+                self.notification.refresh_from_db()
+                second_result = send_notification_push(self.notification)
+
+        self.assertEqual(mock_send.call_count, 1)
+        self.assertFalse(first_result["already_dispatched"])
+        self.assertEqual(first_result["sent_count"], 3)
+        self.assertIsNotNone(self.notification.push_dispatched_at)
+        self.assertTrue(second_result["already_dispatched"])
+        self.assertEqual(second_result["sent_count"], 0)
+
+    def test_total_fcm_failure_allows_clean_retry(self):
+        """
+        Verify a transient total Firebase failure does NOT set `push_dispatched_at`,
+        allowing a subsequent retry to deliver to all active devices.
+        """
+        mock_app = MagicMock(name="FirebaseApp")
+
+        def _succeed(multicast_msg, app=None):
+            resps = []
+            for _ in multicast_msg.tokens:
+                r = MagicMock()
+                r.success = True
+                r.exception = None
+                resps.append(r)
+            batch_resp = MagicMock()
+            batch_resp.responses = resps
+            return batch_resp
+
+        with patch(
+            "apps.notifications.fcm.initialize_firebase_app",
+            return_value=mock_app,
+        ):
+            with patch(
+                "apps.notifications.fcm.messaging.send_each_for_multicast",
+                side_effect=RuntimeError("Transient outage"),
+            ):
+                failed_result = send_notification_push(self.notification)
+
+        self.notification.refresh_from_db()
+        self.assertIsNone(self.notification.push_dispatched_at)
+        self.assertEqual(failed_result["sent_count"], 0)
+        self.assertEqual(failed_result["failed_count"], 3)
+
+        with patch(
+            "apps.notifications.fcm.initialize_firebase_app",
+            return_value=mock_app,
+        ):
+            with patch(
+                "apps.notifications.fcm.messaging.send_each_for_multicast",
+                side_effect=_succeed,
+            ):
+                retry_result = send_notification_push(self.notification)
+
+        self.notification.refresh_from_db()
+        self.assertIsNotNone(self.notification.push_dispatched_at)
+        self.assertEqual(retry_result["sent_count"], 3)
+        self.assertEqual(retry_result["failed_count"], 0)
+
+    def test_partial_batch_failure_retries_only_failed_devices_without_duplicates(self):
+        """
+        Verify when batch 1 succeeds and batch 2 fails transiently, retrying
+        only targets the failed device from batch 2 without duplicating batch 1.
+        """
+        mock_app = MagicMock(name="FirebaseApp")
+        attempt_1_tokens = []
+        attempt_2_tokens = []
+
+        def _partial_fail(multicast_msg, app=None):
+            attempt_1_tokens.append(list(multicast_msg.tokens))
+            if len(attempt_1_tokens) == 2:
+                raise RuntimeError("Transient batch 2 failure")
+            resps = []
+            for _ in multicast_msg.tokens:
+                r = MagicMock()
+                r.success = True
+                r.exception = None
+                resps.append(r)
+            batch_resp = MagicMock()
+            batch_resp.responses = resps
+            return batch_resp
+
+        def _retry_succeed(multicast_msg, app=None):
+            attempt_2_tokens.append(list(multicast_msg.tokens))
+            resps = []
+            for _ in multicast_msg.tokens:
+                r = MagicMock()
+                r.success = True
+                r.exception = None
+                resps.append(r)
+            batch_resp = MagicMock()
+            batch_resp.responses = resps
+            return batch_resp
+
+        with patch(
+            "apps.notifications.fcm.initialize_firebase_app",
+            return_value=mock_app,
+        ):
+            with patch(
+                "apps.notifications.fcm.messaging.send_each_for_multicast",
+                side_effect=_partial_fail,
+            ):
+                first_res = send_notification_push(self.notification, batch_size=2)
+
+        self.notification.refresh_from_db()
+        self.assertIsNone(self.notification.push_dispatched_at)
+        self.assertEqual(first_res["sent_count"], 2)
+        self.assertEqual(first_res["failed_count"], 1)
+
+        with patch(
+            "apps.notifications.fcm.initialize_firebase_app",
+            return_value=mock_app,
+        ):
+            with patch(
+                "apps.notifications.fcm.messaging.send_each_for_multicast",
+                side_effect=_retry_succeed,
+            ):
+                retry_res = send_notification_push(self.notification, batch_size=2)
+
+        self.notification.refresh_from_db()
+        self.assertIsNotNone(self.notification.push_dispatched_at)
+        self.assertEqual(retry_res["sent_count"], 1)
+        self.assertEqual(retry_res["failed_count"], 0)
+        # Only the 1 failed token from batch 2 was retried; batch 1 tokens were skipped
+        self.assertEqual(attempt_2_tokens, [attempt_1_tokens[1]])
+
+
+class FirebaseEnvJsonSetupTests(SimpleTestCase):
+    """
+    Tests for loading Firebase credentials from `FIREBASE_CREDENTIALS_JSON`
+    and graceful handling of invalid JSON / certificate data.
+    """
+
+    def test_initialize_firebase_app_from_env_json(self):
+        dummy_cred_json = json.dumps(
+            {
+                "type": "service_account",
+                "project_id": "asynex-test-project",
+                "private_key_id": "dummy-key-id",
+                "private_key": "-----BEGIN PRIVATE KEY-----\nDUMMY\n-----END PRIVATE KEY-----\n",
+                "client_email": "firebase-adminsdk@asynex-test-project.iam.gserviceaccount.com",
+            }
+        )
+        mock_cert = MagicMock(name="MockCertificate")
+        mock_app = MagicMock(name="MockFirebaseApp")
+
+        with override_settings(
+            FIREBASE_CREDENTIALS_JSON=dummy_cred_json,
+            FIREBASE_CREDENTIALS_PATH="",
+        ):
+            with patch(
+                "apps.notifications.firebase.is_firebase_initialized",
+                return_value=False,
+            ):
+                with patch(
+                    "apps.notifications.firebase.credentials.Certificate",
+                    return_value=mock_cert,
+                ) as cert_cls:
+                    with patch(
+                        "apps.notifications.firebase.firebase_admin.initialize_app",
+                        return_value=mock_app,
+                    ) as init_app:
+                        app = initialize_firebase_app(raise_on_missing=True)
+
+        self.assertIs(app, mock_app)
+        cert_cls.assert_called_once()
+        init_app.assert_called_once_with(mock_cert)
+
+    def test_invalid_firebase_credentials_json_handled_gracefully(self):
+        with override_settings(
+            FIREBASE_CREDENTIALS_JSON="{invalid-json",
+            FIREBASE_CREDENTIALS_PATH="",
+        ):
+            with patch(
+                "apps.notifications.firebase.is_firebase_initialized",
+                return_value=False,
+            ):
+                with self.assertLogs("apps.notifications.firebase", level="WARNING") as logs:
+                    app = initialize_firebase_app(raise_on_missing=False)
+                self.assertIsNone(app)
+                self.assertIn(
+                    "Invalid FIREBASE_CREDENTIALS_JSON configuration",
+                    "\n".join(logs.output),
+                )
+
+                with self.assertRaises(ValueError):
+                    initialize_firebase_app(raise_on_missing=True)
+
+
+class AutomaticAnnouncementPushTests(TestCase):
+    """
+    Integration tests verifying automatic FCM push delivery when an announcement
+    is published via `publish_announcement` (`transaction.on_commit`).
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.department = Department.objects.create(
+            code="AUTO_PUSH_DEPT",
+            name="Auto Push Department",
+            is_active=True,
+        )
+        cls.staff = User.objects.create_user(
+            login_id="STF_AUTOPUSH_01",
+            password="StaffPassword123!",
+            user_type=User.UserType.STAFF,
+            is_active=True,
+        )
+        DepartmentMembership.objects.create(
+            user=cls.staff,
+            department=cls.department,
+            is_active=True,
+        )
+        perm = Permission.objects.create(
+            code=SystemPermissions.ANNOUNCEMENTS_PUBLISH,
+            name="Publish Announcements",
+            is_active=True,
+        )
+        role = Role.objects.create(name="Auto Push Publisher", is_active=True)
+        RolePermission.objects.create(role=role, permission=perm)
+        RoleAssignment.objects.create(
+            user=cls.staff,
+            role=role,
+            department=cls.department,
+            is_active=True,
+        )
+
+        cls.student = User.objects.create_user(
+            login_id="STU_AUTOPUSH_01",
+            password="StudentPassword123!",
+            user_type=User.UserType.STUDENT,
+            is_active=True,
+        )
+        cls.device = Device.objects.create(
+            user=cls.student,
+            fcm_token="tok_autopush_student_001",
+            platform=Device.Platform.ANDROID,
+            is_active=True,
+        )
+
+    @override_settings(FCM_PUSH_ASYNC=False)
+    def test_publish_announcement_triggers_automatic_fcm_push_on_commit(self):
+        draft = create_draft_announcement(
+            department=self.department,
+            author=self.staff,
+            title="Exam Schedule Released",
+            content="Check your timetable for final exam rooms.",
+            students=[self.student],
+        )
+
+        mock_app = MagicMock(name="FirebaseApp")
+        sent_messages = []
+
+        def _fake_send(multicast_msg, app=None):
+            sent_messages.append(multicast_msg)
+            r = MagicMock()
+            r.success = True
+            r.exception = None
+            batch_resp = MagicMock()
+            batch_resp.responses = [r for _ in multicast_msg.tokens]
+            return batch_resp
+
+        with patch(
+            "apps.notifications.fcm.initialize_firebase_app",
+            return_value=mock_app,
+        ):
+            with patch(
+                "apps.notifications.fcm.messaging.send_each_for_multicast",
+                side_effect=_fake_send,
+            ):
+                with self.captureOnCommitCallbacks(execute=True):
+                    published = publish_announcement(
+                        announcement=draft,
+                        published_by=self.staff,
+                    )
+
+        self.assertEqual(published.status, Announcement.Status.PUBLISHED)
+        notification = Notification.objects.get(announcement=published)
+        self.assertIsNotNone(notification.push_dispatched_at)
+        self.assertEqual(len(sent_messages), 1)
+        self.assertEqual(sent_messages[0].tokens, ["tok_autopush_student_001"])
+        self.assertEqual(
+            sent_messages[0].data["announcement_id"],
+            str(published.id),
+        )
+        self.assertEqual(
+            sent_messages[0].data["notification_id"],
+            str(notification.id),
+        )
+
+    @override_settings(FCM_PUSH_ASYNC=False)
+    def test_publish_announcement_succeeds_even_if_fcm_delivery_fails(self):
+        draft = create_draft_announcement(
+            department=self.department,
+            author=self.staff,
+            title="Library Hours",
+            content="Library open until 22:00 this week.",
+            students=[self.student],
+        )
+
+        with patch(
+            "apps.notifications.fcm.send_notification_push",
+            side_effect=RuntimeError("Simulated Firebase outage"),
+        ):
+            with self.assertLogs("apps.notifications.fcm", level="WARNING") as logs:
+                with self.captureOnCommitCallbacks(execute=True):
+                    published = publish_announcement(
+                        announcement=draft,
+                        published_by=self.staff,
+                    )
+
+        published.refresh_from_db()
+        self.assertEqual(published.status, Announcement.Status.PUBLISHED)
+        notification = Notification.objects.get(announcement=published)
+        self.assertTrue(
+            NotificationReceipt.objects.filter(
+                notification=notification,
+                student=self.student,
+            ).exists()
+        )
+        self.assertIn(
+            "Unexpected error during automatic FCM push delivery",
+            "\n".join(logs.output),
+        )
+
+    @override_settings(
+        FCM_PUSH_ASYNC=False,
+        FIREBASE_CREDENTIALS_PATH="",
+        FIREBASE_CREDENTIALS_JSON="",
+    )
+    def test_publish_announcement_succeeds_with_missing_firebase_credentials(self):
+        draft = create_draft_announcement(
+            department=self.department,
+            author=self.staff,
+            title="No Firebase Credentials Test",
+            content="Publishing must still succeed without Firebase config.",
+            students=[self.student],
+        )
+
+        with patch(
+            "apps.notifications.firebase.is_firebase_initialized",
+            return_value=False,
+        ):
+            with self.captureOnCommitCallbacks(execute=True):
+                published = publish_announcement(
+                    announcement=draft,
+                    published_by=self.staff,
+                )
+
+        published.refresh_from_db()
+        self.assertEqual(published.status, Announcement.Status.PUBLISHED)
+        notification = Notification.objects.get(announcement=published)
+        self.assertIsNone(notification.push_dispatched_at)
+        self.assertTrue(
+            NotificationReceipt.objects.filter(
+                notification=notification,
+                student=self.student,
+            ).exists()
+        )
+
+    @override_settings(FCM_PUSH_ASYNC=True)
+    def test_dispatch_notification_push_spawns_non_daemon_thread_when_async(self):
+        with patch("apps.notifications.fcm.threading.Thread") as mock_thread_cls:
+            mock_thread = MagicMock()
+            mock_thread_cls.return_value = mock_thread
+            dispatch_notification_push("00000000-0000-0000-0000-000000000001")
+
+        mock_thread_cls.assert_called_once()
+        _, kwargs = mock_thread_cls.call_args
+        self.assertFalse(kwargs["daemon"])
+        mock_thread.start.assert_called_once()

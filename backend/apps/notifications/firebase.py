@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 from pathlib import Path
@@ -54,12 +55,33 @@ def is_firebase_initialized() -> bool:
 
 def initialize_firebase_app(*, raise_on_missing: bool = True):
     """
-    Initializes the default Firebase Admin SDK app once using
-    `FIREBASE_CREDENTIALS_PATH` without sending any push notifications
-    and without logging or exposing private key material.
+    Initializes the default Firebase Admin SDK app once using either
+    `FIREBASE_CREDENTIALS_JSON` (inline JSON, e.g. Render env var) or
+    `FIREBASE_CREDENTIALS_PATH` (service-account JSON file), without sending
+    push notifications and without logging or exposing private key material.
     """
     if is_firebase_initialized():
         return firebase_admin.get_app()
+
+    raw_json = str(getattr(settings, "FIREBASE_CREDENTIALS_JSON", "") or "").strip()
+    if raw_json:
+        try:
+            cred_dict = json.loads(raw_json)
+            if not isinstance(cred_dict, dict):
+                raise ValueError("FIREBASE_CREDENTIALS_JSON must decode to a JSON object.")
+            certificate = credentials.Certificate(cred_dict)
+            app = firebase_admin.initialize_app(certificate)
+            logger.info("Firebase Admin SDK initialized successfully from environment JSON.")
+            return app
+        except Exception as exc:
+            logger.warning(
+                "Invalid FIREBASE_CREDENTIALS_JSON configuration; skipping Firebase initialization."
+            )
+            if raise_on_missing:
+                raise ValueError(
+                    "Invalid FIREBASE_CREDENTIALS_JSON configuration."
+                ) from exc
+            return None
 
     cred_path = resolve_firebase_credentials_path()
     if cred_path is None:
@@ -75,7 +97,18 @@ def initialize_firebase_app(*, raise_on_missing: bool = True):
             )
         return None
 
-    certificate = credentials.Certificate(str(cred_path))
-    app = firebase_admin.initialize_app(certificate)
+    try:
+        certificate = credentials.Certificate(str(cred_path))
+        app = firebase_admin.initialize_app(certificate)
+    except Exception as exc:
+        logger.warning(
+            "Invalid Firebase Admin SDK credentials file; skipping initialization."
+        )
+        if raise_on_missing:
+            raise ValueError(
+                "Configured FIREBASE_CREDENTIALS_PATH contains invalid credentials."
+            ) from exc
+        return None
+
     logger.info("Firebase Admin SDK initialized successfully.")
     return app

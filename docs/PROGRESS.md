@@ -37,7 +37,8 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 | **TASK 17C CI Fix** | Cross-Platform Firebase Path & CI Tests | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), 112/112 tests passed |
 | **TASK 18** | Team API Handoff & Integration Audit | Architect / Lead | **Yakunlangan** | `docs/TEAM_API_HANDOFF.md` created and merged |
 | **TASK 19A** | Prepare Django for Render Staging | DevOps / Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check --deploy` (0 issues), 112/112 tests passed |
-| **TASK 19B** | Audit Logging / Auto FCM Integration | Backend Lead | *Kutilmoqda* | - |
+| **Issue #18** | Firebase Admin SDK & Auto FCM Push Delivery | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), 121/121 tests passed |
+| **TASK 19B** | Audit Logging | Backend Lead | *Kutilmoqda* | - |
 | **MOBILE 01** | Flutter — Student Activation & JWT Auth (#4) | Ozodbek (Mobile) | **Yakunlangan** (PR #8 merged) | `flutter analyze` (0 issues), 18/18 tests passed, lokal backend E2E passed |
 | **MOBILE 02** | Flutter — Student Daily Timetable & Mobile CI (#9) | Ozodbek (Mobile) | **Yakunlangan** (PR review kutmoqda) | `flutter analyze` (0 issues), 35/35 tests passed, lokal backend E2E passed |
 
@@ -1073,5 +1074,25 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 
 ---
 
+### [Issue #18] — Firebase Admin SDK va Avtomatik Push Notification Yetkazib Berish (`feat/backend-fcm-auto-push`)
+- **Sana:** 2026-12-02
+- **Mas'ul:** Elyorbek (Backend Lead)
+- **Holat:** Yakunlangan (PR `develop` ga tayyor)
+
+#### 1. Bajarilgan ishlar
+- `backend/config/settings/base.py` va `backend/.env.example`: `FIREBASE_CREDENTIALS_JSON` (Render environment variable uchun) va `FCM_PUSH_ASYNC` (`True` default) qo'shildi.
+- `backend/apps/notifications/firebase.py`: `FIREBASE_CREDENTIALS_JSON` va `FIREBASE_CREDENTIALS_PATH` qo'llab-quvvatlandi; noto'g'ri JSON yoki credential fayli bo'lganda maxfiy ma'lumotlarni loglamasdan xavfsiz o'tkazib yuborish qo'shildi.
+- `backend/apps/notifications/models.py` + `0002_notification_push_dispatched_at.py` + `0003_notificationdevicedelivery.py`: `Notification.push_dispatched_at` va `NotificationDeviceDelivery` (har bir `(notification, device)` juftligi uchun yuborilganlik holati) qo'shildi — bu qisman xatolardan keyingi qayta urinishlarda muvaffaqiyatli qurilmalarga dublikat push ketishini oldini oladi.
+- `backend/apps/notifications/fcm.py`: Ozodbekning PR #19 dagi `asynex_announcements` Android kanali (`AndroidConfig`) ulandi; `push_dispatched_at` faqat qayta uriniladigan xatolar `0` bo'lganda belgilanadi; `dispatch_notification_push` non-daemon oqim (`daemon=False`) orqali graceful shutdown ni qo'llab-quvvatlaydi.
+- `backend/apps/announcements/services.py`: `publish_announcement` ichida `transaction.on_commit` orqali `dispatch_notification_push(notification.id)` ulandi.
+- `backend/apps/notifications/tests.py`: 9 ta yangi mock test qo'shildi (env JSON init, noto'g'ri JSON, dublikat oldini olish, to'liq va qisman xatolardan keyin qayta urinish, `on_commit` avtomatik push, Firebase kalitisiz/xatosida e'lon saqlanib qolishi, non-daemon async thread dispatch).
+
+#### 2. Test va tekshiruv natijalari
+- `flake8 --config .flake8 apps config`: 0 xatolik
+- `python manage.py check` & `python manage.py makemigrations --check --dry-run`: `System check identified no issues (0 silenced)` / `No changes detected`
+- To'liq backend test to'plami (izolyatsiya qilingan `sqlite:///:memory:` bazasida): **`Ran 121 tests in 251.143s — OK`**
+
+---
+
 ## Keyingi Qadamlar (Next Steps)
-1. **TASK 18:** Tizim auditi (`apps.audit`) va e'lon chop etilganda avtomatik FCM push yuborishni ulash.
+1. **TASK 19B:** Tizim auditi (`apps.audit`) va qo'shimcha staff/teacher lookup endpointlari.

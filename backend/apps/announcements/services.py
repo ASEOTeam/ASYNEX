@@ -156,9 +156,11 @@ def publish_announcement(
             announcement.published_at = timezone.now()
         announcement.save()
 
+        from apps.notifications.fcm import dispatch_notification_push
         from apps.notifications.services import create_notification_for_announcement
 
-        create_notification_for_announcement(announcement)
+        notification = create_notification_for_announcement(announcement)
+        transaction.on_commit(lambda: dispatch_notification_push(notification.id))
 
     return announcement
 

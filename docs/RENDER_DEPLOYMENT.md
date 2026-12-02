@@ -53,7 +53,9 @@ Render -> **Environment** -> **Environment Variables** bo'limida quyidagi o'zgar
 | `JWT_REFRESH_TOKEN_LIFETIME_DAYS` | Ixtiyoriy | `7` | Refresh token muddati |
 | `LOGIN_THROTTLE_RATE` | Ixtiyoriy | `5/min` | Login brute-force himoyasi |
 | `LOG_LEVEL` | Ixtiyoriy | `INFO` | Konsol log darajasi |
-| `FIREBASE_CREDENTIALS_PATH` | Ixtiyoriy | *(bo'sh qoldiring yoki secret file yo'li)* | Bo'sh bo'lsa Firebase o'chirilgan holda xavfsiz ishlaydi |
+| `FIREBASE_CREDENTIALS_PATH` | Ixtiyoriy | *(bo'sh qoldiring yoki secret file yo'li)* | Bo'sh bo'lsa va `FIREBASE_CREDENTIALS_JSON` bo'lmasa Firebase o'chirilgan holda xavfsiz ishlaydi |
+| `FIREBASE_CREDENTIALS_JSON` | Ixtiyoriy (Push uchun) | `{"type":"service_account",...}` | Render env var orqali Firebase service-account JSON berish (fayl talab qilmaydi) |
+| `FCM_PUSH_ASYNC` | Ixtiyoriy | `True` | `publish_announcement` da push yuborishni fon oqimida (non-blocking) bajaradi |
 
 ---
 
