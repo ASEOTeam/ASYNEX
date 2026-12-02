@@ -271,3 +271,54 @@ class NotificationReceipt(models.Model):
     def save(self, *args, **kwargs):
         self.clean()
         super().save(*args, **kwargs)
+
+
+class NotificationDeviceDelivery(models.Model):
+    """
+    Tracks successful FCM push delivery per `(notification, device)` pair so
+    retries after partial batch failures never send duplicate pushes to
+    devices that already succeeded.
+    """
+
+    class DeliveryStatus(models.TextChoices):
+        SENT = "sent", "Sent"
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+        verbose_name="ID",
+    )
+    notification = models.ForeignKey(
+        Notification,
+        on_delete=models.CASCADE,
+        related_name="device_deliveries",
+        verbose_name="Notification",
+    )
+    device = models.ForeignKey(
+        Device,
+        on_delete=models.CASCADE,
+        related_name="push_deliveries",
+        verbose_name="Device",
+    )
+    status = models.CharField(
+        max_length=16,
+        choices=DeliveryStatus.choices,
+        default=DeliveryStatus.SENT,
+        verbose_name="Delivery Status",
+    )
+    sent_at = models.DateTimeField(
+        default=timezone.now,
+        verbose_name="Sent At",
+    )
+
+    class Meta:
+        db_table = "notifications_device_deliveries"
+        verbose_name = "Notification Device Delivery"
+        verbose_name_plural = "Notification Device Deliveries"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["notification", "device"],
+                name="unique_push_delivery_per_notification_and_device",
+            )
+        ]
