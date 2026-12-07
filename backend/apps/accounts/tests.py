@@ -12,6 +12,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 from apps.accounts.models import ActivationCode
 from apps.accounts.permissions import IT_STAFF_GROUP_NAME
+from apps.organization.models import Department, DepartmentMembership
 
 User = get_user_model()
 
@@ -665,3 +666,153 @@ class JWTAuthenticationWorkflowTests(APITestCase):
             throttled_res.status_code,
             status.HTTP_429_TOO_MANY_REQUESTS,
         )
+
+
+class WebRoleAndMembershipsTests(APITestCase):
+    """
+    Tests for `web_role` and `memberships` returned in
+    `POST /api/v1/auth/login/` and `GET /api/v1/auth/me/`.
+    """
+
+    def setUp(self):
+        cache.clear()
+        self.login_url = reverse("auth:login")
+        self.me_url = reverse("auth:me")
+        self.password = "ValidRolePassword!2026"
+
+        self.admin_dept = Department.objects.create(
+            code="ADMIN",
+            name="University Administration",
+            is_active=True,
+        )
+        self.it_dept = Department.objects.create(
+            code="IT",
+            name="Information Technology",
+            is_active=True,
+        )
+        self.inactive_admin_dept = Department.objects.create(
+            code="LEGACY_ADMIN",
+            name="Administration",
+            is_active=True,
+        )
+
+        self.student = User.objects.create_user(
+            login_id="STU_ROLE_01",
+            password=self.password,
+            user_type=User.UserType.STUDENT,
+            is_active=True,
+        )
+        self.teacher = User.objects.create_user(
+            login_id="TCH_ROLE_01",
+            password=self.password,
+            user_type=User.UserType.TEACHER,
+            is_active=True,
+        )
+        self.it_staff = User.objects.create_user(
+            login_id="STF_IT_ROLE_01",
+            password=self.password,
+            user_type=User.UserType.STAFF,
+            is_active=True,
+        )
+        DepartmentMembership.objects.create(
+            user=self.it_staff,
+            department=self.it_dept,
+            is_active=True,
+        )
+
+        self.admin_staff = User.objects.create_user(
+            login_id="STF_ADM_ROLE_01",
+            password=self.password,
+            user_type=User.UserType.STAFF,
+            is_active=True,
+        )
+        DepartmentMembership.objects.create(
+            user=self.admin_staff,
+            department=self.admin_dept,
+            is_active=True,
+        )
+
+        # Teacher who also has active membership in ADMIN -> priority admin > staff > teacher
+        self.admin_teacher = User.objects.create_user(
+            login_id="TCH_ADM_ROLE_01",
+            password=self.password,
+            user_type=User.UserType.TEACHER,
+            is_active=True,
+        )
+        DepartmentMembership.objects.create(
+            user=self.admin_teacher,
+            department=self.admin_dept,
+            is_active=True,
+        )
+
+        # Staff in a department named "Administration" with code="LEGACY_ADMIN" -> "staff"
+        self.name_only_staff = User.objects.create_user(
+            login_id="STF_NAME_ONLY_01",
+            password=self.password,
+            user_type=User.UserType.STAFF,
+            is_active=True,
+        )
+        DepartmentMembership.objects.create(
+            user=self.name_only_staff,
+            department=self.inactive_admin_dept,
+            is_active=True,
+        )
+
+    def _login_and_me(self, login_id: str) -> tuple[dict, dict]:
+        login_res = self.client.post(
+            self.login_url,
+            {"login_id": login_id, "password": self.password},
+            format="json",
+        )
+        self.assertEqual(login_res.status_code, status.HTTP_200_OK)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {login_res.data['access']}")
+        me_res = self.client.get(self.me_url)
+        self.assertEqual(me_res.status_code, status.HTTP_200_OK)
+        self.client.credentials()
+        return login_res.data["user"], me_res.data
+
+    def test_student_returns_null_web_role(self):
+        login_user, me_user = self._login_and_me("STU_ROLE_01")
+        self.assertIsNone(login_user["web_role"])
+        self.assertIsNone(me_user["web_role"])
+        self.assertEqual(me_user["memberships"], [])
+
+    def test_teacher_returns_teacher_web_role(self):
+        login_user, me_user = self._login_and_me("TCH_ROLE_01")
+        self.assertEqual(login_user["web_role"], "teacher")
+        self.assertEqual(me_user["web_role"], "teacher")
+
+    def test_non_admin_staff_returns_staff_and_memberships(self):
+        login_user, me_user = self._login_and_me("STF_IT_ROLE_01")
+        self.assertEqual(login_user["web_role"], "staff")
+        self.assertEqual(me_user["web_role"], "staff")
+        self.assertEqual(
+            me_user["memberships"],
+            [
+                {
+                    "department_id": str(self.it_dept.id),
+                    "department_code": "IT",
+                    "department_name": "Information Technology",
+                }
+            ],
+        )
+
+    def test_admin_department_staff_returns_admin_web_role(self):
+        login_user, me_user = self._login_and_me("STF_ADM_ROLE_01")
+        self.assertEqual(login_user["web_role"], "admin")
+        self.assertEqual(me_user["web_role"], "admin")
+
+    def test_admin_priority_over_teacher(self):
+        login_user, me_user = self._login_and_me("TCH_ADM_ROLE_01")
+        self.assertEqual(login_user["web_role"], "admin")
+        self.assertEqual(me_user["web_role"], "admin")
+
+    def test_department_checked_by_code_not_name(self):
+        _, me_user = self._login_and_me("STF_NAME_ONLY_01")
+        self.assertEqual(me_user["web_role"], "staff")
+
+    def test_inactive_admin_membership_does_not_grant_admin(self):
+        DepartmentMembership.objects.filter(user=self.admin_staff).update(is_active=False)
+        _, me_user = self._login_and_me("STF_ADM_ROLE_01")
+        self.assertEqual(me_user["web_role"], "staff")
+        self.assertEqual(me_user["memberships"], [])

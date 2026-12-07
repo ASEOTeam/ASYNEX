@@ -179,7 +179,7 @@ Quyidagi barcha JSON maydonlari to'g'ridan-to'g'ri Django serializer va view kod
 ```
 
 #### `GET /api/v1/auth/me/` (`IsAuthenticated`)
-**Response (`200 OK`):** `AuthenticatedUserSerializer` (`id`, `login_id`, `email`, `first_name`, `last_name`, `user_type`, `is_active`, `is_staff`, `last_login`, `created_at`).
+**Response (`200 OK`):** `AuthenticatedUserSerializer` (`id`, `login_id`, `email`, `first_name`, `last_name`, `user_type`, `web_role` (`"admin" | "staff" | "teacher" | null`), `memberships` (`[{department_id, department_code, department_name}]`), `is_active`, `is_staff`, `last_login`, `created_at`). Ustuvorlik: `admin` (`ADMIN` bo'limi faol a'zosi) > `staff` > `teacher`; `student` -> `null`.
 
 #### `POST /api/v1/accounts/students/provision/` (`IsAuthenticated` + `IsITStaffGroupMember`)
 **Request:**

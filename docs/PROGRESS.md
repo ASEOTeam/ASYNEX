@@ -38,6 +38,7 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 | **TASK 18** | Team API Handoff & Integration Audit | Architect / Lead | **Yakunlangan** | `docs/TEAM_API_HANDOFF.md` created and merged |
 | **TASK 19A** | Prepare Django for Render Staging | DevOps / Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check --deploy` (0 issues), 112/112 tests passed |
 | **Issue #18** | Firebase Admin SDK & Auto FCM Push Delivery | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), 121/121 tests passed |
+| **Web Role UI** | Add `web_role` & `memberships` to Auth Responses | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), `apps.accounts` 29/29 tests passed |
 | **TASK 19B** | Audit Logging | Backend Lead | *Kutilmoqda* | - |
 | **MOBILE 01** | Flutter — Student Activation & JWT Auth (#4) | Ozodbek (Mobile) | **Yakunlangan** (PR #8 merged) | `flutter analyze` (0 issues), 18/18 tests passed, lokal backend E2E passed |
 | **MOBILE 02** | Flutter — Student Daily Timetable & Mobile CI (#9) | Ozodbek (Mobile) | **Yakunlangan** (PR review kutmoqda) | `flutter analyze` (0 issues), 35/35 tests passed, lokal backend E2E passed |
@@ -1091,6 +1092,24 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 - `flake8 --config .flake8 apps config`: 0 xatolik
 - `python manage.py check` & `python manage.py makemigrations --check --dry-run`: `System check identified no issues (0 silenced)` / `No changes detected`
 - To'liq backend test to'plami (izolyatsiya qilingan `sqlite:///:memory:` bazasida): **`Ran 121 tests in 251.143s — OK`**
+
+---
+
+### [Web Role UI] — `/auth/login/` va `/auth/me/` uchun `web_role` va `memberships` (`feat/backend-web-role`)
+- **Sana:** 2026-12-07
+- **Mas'ul:** Backend Lead
+- **Holat:** Yakunlangan (commit/PR tasdiqini kutmoqda)
+
+#### 1. Bajarilgan ishlar
+- `backend/config/settings/base.py`: `ADMIN_DEPARTMENT_CODES` (`default=['ADMIN']`) qo'shildi.
+- `backend/apps/accounts/serializers.py`: `AuthenticatedUserSerializer` ga `web_role` (`"admin" | "staff" | "teacher" | null`, ustuvorlik `admin > staff > teacher`, `Department.code` orqali tekshiriladi) va `memberships` (`[{department_id, department_code, department_name}]`) qo'shildi.
+- `backend/apps/accounts/tests.py`: `WebRoleAndMembershipsTests` (7 ta test) qo'shildi.
+- `docs/TEAM_API_HANDOFF.md` va `docs/PROGRESS.md` yangilandi.
+
+#### 2. Test va tekshiruv natijalari
+- `flake8 --config .flake8 apps config`: 0 xatolik
+- `python manage.py check`: `System check identified no issues (0 silenced)`
+- `python manage.py test apps.accounts` (izolyatsiya qilingan `sqlite:///:memory:` bazasida): **`Ran 29 tests in ~94s — OK`**
 
 ---
 
