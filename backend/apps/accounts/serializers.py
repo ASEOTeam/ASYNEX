@@ -1,9 +1,11 @@
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
+from apps.organization.models import DepartmentMembership
 
 User = get_user_model()
 
@@ -12,7 +14,12 @@ class AuthenticatedUserSerializer(serializers.ModelSerializer):
     """
     Read-only serializer representing the authenticated user's profile
     returned by `GET /api/v1/auth/me/` and the login endpoint.
+    Includes `web_role` (`admin`, `staff`, `teacher`, or `None`) and active
+    `memberships` for frontend UI navigation.
     """
+
+    web_role = serializers.SerializerMethodField()
+    memberships = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -23,12 +30,58 @@ class AuthenticatedUserSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "user_type",
+            "web_role",
+            "memberships",
             "is_active",
             "is_staff",
             "last_login",
             "created_at",
         )
         read_only_fields = fields
+
+    def _get_active_memberships(self, obj) -> list[DepartmentMembership]:
+        cache_attr = "_cached_active_memberships"
+        cached = getattr(obj, cache_attr, None)
+        if cached is None:
+            cached = list(
+                DepartmentMembership.objects.filter(
+                    user=obj,
+                    is_active=True,
+                    department__is_active=True,
+                )
+                .select_related("department")
+                .order_by("department__code")
+            )
+            setattr(obj, cache_attr, cached)
+        return cached
+
+    def get_web_role(self, obj) -> str | None:
+        if obj.user_type == User.UserType.STUDENT:
+            return None
+
+        admin_codes = {
+            str(code).strip().upper()
+            for code in getattr(settings, "ADMIN_DEPARTMENT_CODES", ["ADMIN"])
+            if str(code).strip()
+        }
+        memberships = self._get_active_memberships(obj)
+        if any(m.department.code.upper() in admin_codes for m in memberships):
+            return "admin"
+        if obj.user_type == User.UserType.STAFF:
+            return "staff"
+        if obj.user_type == User.UserType.TEACHER:
+            return "teacher"
+        return None
+
+    def get_memberships(self, obj) -> list[dict]:
+        return [
+            {
+                "department_id": str(m.department_id),
+                "department_code": m.department.code,
+                "department_name": m.department.name,
+            }
+            for m in self._get_active_memberships(obj)
+        ]
 
 
 class LoginSerializer(TokenObtainPairSerializer):

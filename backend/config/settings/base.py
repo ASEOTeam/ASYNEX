@@ -240,3 +240,6 @@ LOGGING = {
 FIREBASE_CREDENTIALS_PATH = env('FIREBASE_CREDENTIALS_PATH', default='')
 FIREBASE_CREDENTIALS_JSON = env('FIREBASE_CREDENTIALS_JSON', default='')
 FCM_PUSH_ASYNC = env.bool('FCM_PUSH_ASYNC', default=True)
+
+# Institutional Department codes treated as Administration for UI `web_role`
+ADMIN_DEPARTMENT_CODES = env.list('ADMIN_DEPARTMENT_CODES', default=['ADMIN'])
