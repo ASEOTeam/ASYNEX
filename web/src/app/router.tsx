@@ -5,6 +5,8 @@ import { RoleGuard } from '@/features/auth/components/RoleGuard'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { DashboardHomePage } from '@/features/dashboard/pages/DashboardHomePage'
 import { ModulePlaceholderPage } from '@/features/dashboard/pages/ModulePlaceholderPage'
+import { ActivationCodesPage } from '@/features/students/pages/ActivationCodesPage'
+import { StudentManagementPage } from '@/features/students/pages/StudentManagementPage'
 
 import { UnauthorizedPage } from './UnauthorizedPage'
 
@@ -31,23 +33,11 @@ export const router = createBrowserRouter([
         children: [
           {
             path: '/dashboard/students',
-            element: (
-              <ModulePlaceholderPage
-                titleKey="nav.students"
-                apiReady
-                endpointNote="POST /api/v1/accounts/students/provision/ (list endpoint pending)"
-              />
-            ),
+            element: <StudentManagementPage />,
           },
           {
             path: '/dashboard/activation-codes',
-            element: (
-              <ModulePlaceholderPage
-                titleKey="nav.activationCodes"
-                apiReady
-                endpointNote="POST /api/v1/accounts/students/reissue-activation/"
-              />
-            ),
+            element: <ActivationCodesPage />,
           },
           {
             path: '/dashboard/announcements',

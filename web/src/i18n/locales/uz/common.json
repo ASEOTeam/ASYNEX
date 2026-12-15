@@ -60,5 +60,77 @@
     "themeLight": "Yorug' rejim",
     "themeDark": "Tungi rejim",
     "language": "Til"
+  },
+  "common": {
+    "cancel": "Bekor qilish"
+  },
+  "students": {
+    "pageTitle": "Talabalarni boshqarish",
+    "pageSubtitle": "Yangi talaba akkauntlarini yaratish va faollashtirish kodlarini qayta chiqarish.",
+    "activationPageTitle": "Faollashtirish kodlari",
+    "activationPageSubtitle": "Faol bo'lmagan talabalar uchun bir martalik faollashtirish kodini qayta chiqarish.",
+    "fields": {
+      "loginId": "Institutsional Login ID",
+      "firstName": "Ism",
+      "lastName": "Familiya",
+      "email": "Elektron pochta"
+    },
+    "placeholders": {
+      "loginId": "STUDENT_2026_001",
+      "firstName": "Aziz",
+      "lastName": "Karimov",
+      "email": "student@university.uz"
+    },
+    "validation": {
+      "loginIdRequired": "Institutsional Login ID kiritilishi shart",
+      "loginIdMax": "Login ID 50 ta belgidan oshmasligi kerak",
+      "firstNameMax": "Ism 150 ta belgidan oshmasligi kerak",
+      "lastNameMax": "Familiya 150 ta belgidan oshmasligi kerak",
+      "emailMax": "Elektron pochta 255 ta belgidan oshmasligi kerak",
+      "emailInvalid": "To'g'ri elektron pochta manzilini kiriting"
+    },
+    "provision": {
+      "title": "Talaba akkauntini yaratish",
+      "description": "Faol bo'lmagan talaba akkauntini yaratish va 72 soatlik bir martalik faollashtirish kodini olish.",
+      "submit": "Talaba yaratish",
+      "submitting": "Yaratilmoqda...",
+      "itStaffNote": "Backend tomondan IT_Staff guruhi a'zoligi yoki superuser ruxsati talab qilinadi.",
+      "confirmTitle": "Talaba yaratishni tasdiqlash",
+      "confirmDescription": "\"{{loginId}}\" Login ID uchun faol bo'lmagan talaba akkaunti yaratilib, faollashtirish kodi berilsinmi?",
+      "confirmAction": "Tasdiqlash va yaratish"
+    },
+    "reissue": {
+      "title": "Faollashtirish kodini qayta chiqarish",
+      "description": "Mavjud faol bo'lmagan talaba uchun yangi 72 soatlik faollashtirish kodini yaratish.",
+      "submit": "Kodni qayta chiqarish",
+      "submitting": "Chiqarilmoqda...",
+      "invalidationNote": "Qayta chiqarish ushbu talabaning avvalgi ishlatilmagan barcha kodlarini darhol bekor qiladi.",
+      "confirmTitle": "Kodni qayta chiqarishni tasdiqlash",
+      "confirmDescription": "\"{{loginId}}\" uchun avvalgi ishlatilmagan kodlar bekor qilinib, yangi bir martalik kod berilsinmi?",
+      "confirmAction": "Tasdiqlash va chiqarish"
+    },
+    "codeDialog": {
+      "provisionTitle": "Talaba akkaunti yaratildi",
+      "reissueTitle": "Yangi faollashtirish kodi chiqarildi",
+      "oneTimeBadge": "Bir marta ko'rsatiladi",
+      "provisionSubtitle": "Ushbu faollashtirish kodini nusxalab, talabaga xavfsiz tarzda yetkazing.",
+      "reissueSubtitle": "Avvalgi ishlatilmagan kodlar bekor qilindi. Yangi kodni xavfsiz yetkazing.",
+      "studentName": "Talaba ismi",
+      "activationCode": "Faollashtirish kodi",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi",
+      "expiresAt": "Amal qilish muddati",
+      "securityWarning": "Ushbu faollashtirish kodi faqat bir marta ko'rsatiladi va brauzerda saqlanmaydi. Uni talabaga xavfsiz kanal orqali yuboring.",
+      "done": "Tayyor"
+    },
+    "directory": {
+      "title": "Talabalar ro'yxati",
+      "description": "Backendda talabalar ro'yxatini oluvchi endpoint hali mavjud emas. Soxta yoki namuna qatorlar ko'rsatilmaydi.",
+      "endpointMissing": "Backendda hali yaratilmagan"
+    },
+    "errors": {
+      "forbidden": "Ruxsat rad etildi. Hisobingizda talaba faollashtirish kodlarini boshqarish uchun IT_Staff ruxsati yo'q.",
+      "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
+    }
   }
 }
