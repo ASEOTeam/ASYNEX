@@ -35,6 +35,8 @@
     "grades": "Baholar",
     "departments": "Bo'limlar",
     "users": "Foydalanuvchilar",
+    "staff": "Xodimlar",
+    "teachers": "O'qituvchilar",
     "roles": "Rollar va ruxsatlar",
     "settings": "Sozlamalar",
     "logout": "Chiqish"
@@ -131,6 +133,35 @@
     "errors": {
       "forbidden": "Ruxsat rad etildi. Hisobingizda talaba faollashtirish kodlarini boshqarish uchun IT_Staff ruxsati yo'q.",
       "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
+    }
+  },
+  "staffTeachers": {
+    "staffTitle": "Xodimlarni boshqarish",
+    "staffSubtitle": "Ma'muriy xodimlar akkauntlari, bo'lim a'zoligi va ruxsatlar.",
+    "teacherTitle": "O'qituvchilarni boshqarish",
+    "teacherSubtitle": "O'qituvchi akkauntlari, kafedra bog'lanishi va akademik ruxsatlar.",
+    "liveContextTitle": "Joriy administrator sessiyasi",
+    "liveContextDescription": "GET /api/v1/auth/me/ dan olingan jonli autentifikatsiya ma'lumotlari.",
+    "webRoleLabel": "Web roli",
+    "noUserContext": "Faol foydalanuvchi sessiyasi yuklanmagan.",
+    "backendNoticeTitle": "Backend API holati",
+    "backendNoticeDescription": "Xodimlar va o'qituvchilar uchun CRUD endpointlar Djangoda hali yaratilmagan. Soxta qatorlar ko'rsatilmaydi.",
+    "djangoAdminNote": "Xodimlar, o'qituvchilar, DepartmentMembership va RBAC rollari hozircha Django Admin (/admin/) orqali boshqariladi.",
+    "capabilitiesTitle": "Backend imkoniyatlar jadvali",
+    "capabilitiesDescription": "backend/config/urls.py hamda apps.accounts / apps.organization / apps.access_control bo'yicha tekshirilgan.",
+    "statusMissing": "Backend API kutilmoqda",
+    "table": {
+      "capability": "Imkoniyat",
+      "endpoint": "Kutilayotgan Backend Endpoint",
+      "status": "Holat"
+    },
+    "capabilities": {
+      "listing": "Ro'yxat, qidiruv va sahifalash",
+      "create": "Akkaunt yaratish",
+      "update": "Profilni tahrirlash",
+      "status": "Akkauntni faollashtirish / o'chirish",
+      "departments": "Bo'limga biriktirish",
+      "rbac": "RBAC rolini biriktirish"
     }
   }
 }

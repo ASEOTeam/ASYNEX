@@ -35,6 +35,8 @@
     "grades": "Grades",
     "departments": "Departments",
     "users": "Users",
+    "staff": "Staff",
+    "teachers": "Teachers",
     "roles": "Roles & Permissions",
     "settings": "Settings",
     "logout": "Sign out"
@@ -131,6 +133,35 @@
     "errors": {
       "forbidden": "Permission denied. Your account does not have IT_Staff permission to manage student activation codes.",
       "unexpected": "An unexpected error occurred. Please try again."
+    }
+  },
+  "staffTeachers": {
+    "staffTitle": "Staff Management",
+    "staffSubtitle": "Administrative staff accounts, department memberships, and permissions.",
+    "teacherTitle": "Teacher Management",
+    "teacherSubtitle": "Faculty accounts, teaching department links, and academic access.",
+    "liveContextTitle": "Current Admin Session",
+    "liveContextDescription": "Live authenticated context from GET /api/v1/auth/me/.",
+    "webRoleLabel": "Web Role",
+    "noUserContext": "No active user session loaded.",
+    "backendNoticeTitle": "Backend API Status",
+    "backendNoticeDescription": "Staff & teacher CRUD endpoints are not implemented on Django yet. No fake rows are displayed.",
+    "djangoAdminNote": "Staff, Teacher, DepartmentMembership, and RBAC Role assignments are currently managed in Django Admin (/admin/).",
+    "capabilitiesTitle": "Backend Capability Matrix",
+    "capabilitiesDescription": "Verified against backend/config/urls.py and apps.accounts / apps.organization / apps.access_control.",
+    "statusMissing": "Backend API Pending",
+    "table": {
+      "capability": "Capability",
+      "endpoint": "Expected Backend Endpoint",
+      "status": "Status"
+    },
+    "capabilities": {
+      "listing": "Directory Listing, Search & Pagination",
+      "create": "Account Creation",
+      "update": "Profile Editing",
+      "status": "Activate / Deactivate Account",
+      "departments": "Department Membership Assignment",
+      "rbac": "RBAC Role Assignment"
     }
   }
 }

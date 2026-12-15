@@ -35,6 +35,8 @@
     "grades": "成績管理",
     "departments": "部署",
     "users": "ユーザー",
+    "staff": "職員",
+    "teachers": "教員",
     "roles": "ロールと権限",
     "settings": "設定",
     "logout": "ログアウト"
@@ -131,6 +133,35 @@
     "errors": {
       "forbidden": "権限がありません。このアカウントには学生コードを管理する IT_Staff 権限がありません。",
       "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+    }
+  },
+  "staffTeachers": {
+    "staffTitle": "職員管理",
+    "staffSubtitle": "事務職員アカウント、所属部署、および権限を管理します。",
+    "teacherTitle": "教員管理",
+    "teacherSubtitle": "教員アカウント、所属学科、および学務アクセスを管理します。",
+    "liveContextTitle": "現在の管理者セッション",
+    "liveContextDescription": "GET /api/v1/auth/me/ から取得した認証コンテキストです。",
+    "webRoleLabel": "Webロール",
+    "noUserContext": "有効なユーザーセッションが読み込まれていません。",
+    "backendNoticeTitle": "Backend API ステータス",
+    "backendNoticeDescription": "職員・教員向けのCRUDエンドポイントはDjango側で未実装です。ダミーデータは表示しません。",
+    "djangoAdminNote": "職員、教員、DepartmentMembership、RBACロールは現在 Django Admin (/admin/) で管理されています。",
+    "capabilitiesTitle": "Backend 機能マトリックス",
+    "capabilitiesDescription": "backend/config/urls.py および apps.accounts / apps.organization / apps.access_control に基づく確認結果です。",
+    "statusMissing": "Backend API 待ち",
+    "table": {
+      "capability": "機能",
+      "endpoint": "想定される Backend エンドポイント",
+      "status": "ステータス"
+    },
+    "capabilities": {
+      "listing": "一覧表示・検索・ページネーション",
+      "create": "アカウント作成",
+      "update": "プロフィール編集",
+      "status": "アカウント有効化 / 無効化",
+      "departments": "部署メンバーシップ割り当て",
+      "rbac": "RBACロール割り当て"
     }
   }
 }

@@ -12,6 +12,7 @@ import {
   Settings,
   ShieldCheck,
   Sun,
+  UserCog,
   Users,
   X,
   type LucideIcon,
@@ -39,6 +40,8 @@ const ROLE_NAV_ITEMS: Record<WebRole, NavItem[]> = {
   admin: [
     { labelKey: 'nav.overview', to: '/dashboard', icon: LayoutDashboard, end: true },
     { labelKey: 'nav.users', to: '/dashboard/users', icon: Users },
+    { labelKey: 'nav.staff', to: '/dashboard/staff', icon: UserCog },
+    { labelKey: 'nav.teachers', to: '/dashboard/teachers', icon: GraduationCap },
     { labelKey: 'nav.departments', to: '/dashboard/departments', icon: Building2 },
     { labelKey: 'nav.roles', to: '/dashboard/roles', icon: ShieldCheck },
     { labelKey: 'nav.students', to: '/dashboard/students', icon: GraduationCap },

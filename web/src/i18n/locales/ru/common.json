@@ -35,6 +35,8 @@
     "grades": "Оценки",
     "departments": "Отделы",
     "users": "Пользователи",
+    "staff": "Сотрудники",
+    "teachers": "Преподаватели",
     "roles": "Роли и права",
     "settings": "Настройки",
     "logout": "Выйти"
@@ -131,6 +133,35 @@
     "errors": {
       "forbidden": "Доступ запрещён. У вашей учётной записи нет прав IT_Staff для управления кодами активации студентов.",
       "unexpected": "Произошла непредвиденная ошибка. Попробуйте ещё раз."
+    }
+  },
+  "staffTeachers": {
+    "staffTitle": "Управление сотрудниками",
+    "staffSubtitle": "Учётные записи административных сотрудников, отделы и права доступа.",
+    "teacherTitle": "Управление преподавателями",
+    "teacherSubtitle": "Учётные записи преподавателей, кафедры и академический доступ.",
+    "liveContextTitle": "Текущая сессия администратора",
+    "liveContextDescription": "Актуальные данные аутентификации из GET /api/v1/auth/me/.",
+    "webRoleLabel": "Веб-роль",
+    "noUserContext": "Активная сессия пользователя не загружена.",
+    "backendNoticeTitle": "Состояние Backend API",
+    "backendNoticeDescription": "CRUD-эндпоинты для сотрудников и преподавателей в Django ещё не реализованы. Фиктивные строки не отображаются.",
+    "djangoAdminNote": "Сотрудники, преподаватели, DepartmentMembership и RBAC-роли сейчас управляются через Django Admin (/admin/).",
+    "capabilitiesTitle": "Матрица возможностей Backend",
+    "capabilitiesDescription": "Проверено по backend/config/urls.py и apps.accounts / apps.organization / apps.access_control.",
+    "statusMissing": "Ожидается Backend API",
+    "table": {
+      "capability": "Возможность",
+      "endpoint": "Ожидаемый Backend Endpoint",
+      "status": "Статус"
+    },
+    "capabilities": {
+      "listing": "Список, поиск и пагинация",
+      "create": "Создание учётной записи",
+      "update": "Редактирование профиля",
+      "status": "Активация / деактивация учётной записи",
+      "departments": "Назначение в отделы",
+      "rbac": "Назначение RBAC-ролей"
     }
   }
 }
