@@ -1,0 +1,64 @@
+{
+  "app": {
+    "name": "ASYNEX",
+    "subtitle": "University Management Portal"
+  },
+  "auth": {
+    "title": "Staff Portal Sign In",
+    "subtitle": "Enter your institutional Login ID and password.",
+    "loginId": "Login ID",
+    "loginIdPlaceholder": "TEST_ADMIN_01",
+    "password": "Password",
+    "rememberMe": "Keep me signed in",
+    "submit": "Sign in",
+    "submitting": "Signing in...",
+    "studentBlocked": "Students cannot access the staff web portal. Please use the ASYNEX mobile app.",
+    "invalidCredentials": "Invalid Login ID or password.",
+    "rateLimited": "Too many login attempts. Please try again in one minute.",
+    "sessionExpired": "Your session expired. Please sign in again.",
+    "validation": {
+      "loginIdRequired": "Login ID is required",
+      "passwordRequired": "Password is required"
+    }
+  },
+  "roles": {
+    "admin": "Administrator",
+    "staff": "Department Staff",
+    "teacher": "Teacher"
+  },
+  "nav": {
+    "overview": "Overview",
+    "students": "Students",
+    "activationCodes": "Activation Codes",
+    "announcements": "Announcements",
+    "attendance": "Attendance",
+    "grades": "Grades",
+    "departments": "Departments",
+    "users": "Users",
+    "roles": "Roles & Permissions",
+    "settings": "Settings",
+    "logout": "Sign out"
+  },
+  "dashboard": {
+    "welcome": "Welcome, {{name}}",
+    "accountInfo": "Account Details",
+    "departments": "Active Departments",
+    "noDepartments": "No active department memberships",
+    "backendStatus": "Backend Integration Status",
+    "apiReady": "API Ready",
+    "apiMissing": "Awaiting Backend API",
+    "sprintNote": "Sprint 0 foundation displays live /auth/me/ data. No placeholder statistics are fabricated.",
+    "modulePlaceholderTitle": "Module Scheduled for Next Sprint",
+    "modulePlaceholderBody": "Routing, role guard, and layout are ready. Real backend integration will be connected next."
+  },
+  "unauthorized": {
+    "title": "Access Denied",
+    "description": "Your current web role does not have access to this page.",
+    "back": "Return to Dashboard"
+  },
+  "controls": {
+    "themeLight": "Light mode",
+    "themeDark": "Dark mode",
+    "language": "Language"
+  }
+}

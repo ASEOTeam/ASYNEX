@@ -1,0 +1,64 @@
+{
+  "app": {
+    "name": "ASYNEX",
+    "subtitle": "大学管理ポータル"
+  },
+  "auth": {
+    "title": "教職員ポータルにログイン",
+    "subtitle": "学内 Login ID とパスワードを入力してください。",
+    "loginId": "Login ID",
+    "loginIdPlaceholder": "TEST_ADMIN_01",
+    "password": "パスワード",
+    "rememberMe": "ログイン状態を保持",
+    "submit": "ログイン",
+    "submitting": "ログイン中...",
+    "studentBlocked": "学生はWebポータルを利用できません。ASYNEXモバイルアプリをご利用ください。",
+    "invalidCredentials": "Login ID またはパスワードが正しくありません。",
+    "rateLimited": "試行回数が多すぎます。1分後に再試行してください。",
+    "sessionExpired": "セッションの有効期限が切れました。再度ログインしてください。",
+    "validation": {
+      "loginIdRequired": "Login ID は必須です",
+      "passwordRequired": "パスワードは必須です"
+    }
+  },
+  "roles": {
+    "admin": "管理者",
+    "staff": "部署スタッフ",
+    "teacher": "教員"
+  },
+  "nav": {
+    "overview": "概要",
+    "students": "学生",
+    "activationCodes": "有効化コード",
+    "announcements": "お知らせ",
+    "attendance": "出席管理",
+    "grades": "成績管理",
+    "departments": "部署",
+    "users": "ユーザー",
+    "roles": "ロールと権限",
+    "settings": "設定",
+    "logout": "ログアウト"
+  },
+  "dashboard": {
+    "welcome": "ようこそ、{{name}} さん",
+    "accountInfo": "アカウント情報",
+    "departments": "所属部署",
+    "noDepartments": "有効な所属部署はありません",
+    "backendStatus": "バックエンド連携状況",
+    "apiReady": "API 準備完了",
+    "apiMissing": "API 実装待ち",
+    "sprintNote": "Sprint 0 基盤では /auth/me/ の実データのみを表示し、ダミー統計は使用していません。",
+    "modulePlaceholderTitle": "次スプリントで実装予定",
+    "modulePlaceholderBody": "ルーティングと権限ガードは構築済みです。次スプリントで実 API と連携します。"
+  },
+  "unauthorized": {
+    "title": "アクセス拒否",
+    "description": "現在のロールではこのページにアクセスできません。",
+    "back": "ダッシュボードへ戻る"
+  },
+  "controls": {
+    "themeLight": "ライトモード",
+    "themeDark": "ダークモード",
+    "language": "言語"
+  }
+}

@@ -99,6 +99,9 @@ android/captures/
 android/app/src/main/assets/
 # Flutter source lives in mobile/lib — keep it tracked despite the Python lib/ rule above
 !mobile/lib/
+# Web source may contain lib/ helpers — keep them tracked despite the Python lib/ rule above
+!web/**/lib/
+!web/src/**/lib/
 *.apk
 *.aab
 *.ipa
