@@ -17,8 +17,9 @@ ACTIVATION_CODE_LENGTH = 10
 class ActivationError(Exception):
     """Domain exception raised when account provisioning or activation fails."""
 
-    def __init__(self, detail):
+    def __init__(self, detail, status_code: int = 400):
         self.detail = detail
+        self.status_code = status_code
         super().__init__(str(detail))
 
 
@@ -170,3 +171,66 @@ def activate_student_account(*, login_id: str, raw_code: str, new_password: str)
         raise ActivationError(error_detail)
 
     return user
+
+
+def reissue_student_activation_code(
+    *,
+    issued_by,
+    login_id: str,
+    expiry_hours: int = ActivationCode.DEFAULT_EXPIRY_HOURS,
+    max_attempts: int = ActivationCode.DEFAULT_MAX_ATTEMPTS,
+):
+    """
+    Reissue a fresh single-use activation code for an existing inactive student
+    account inside an atomic transaction.
+
+    - Locks the student row (`select_for_update()`) to serialize concurrent requests.
+    - Rejects nonexistent students (404) and already-activated students (400).
+    - Invalidates all previous non-invalidated codes for the student.
+    - Generates and hashes a new CSPRNG activation code with 72h expiry.
+
+    Returns `(user, activation_code_instance, raw_code)`.
+    """
+    clean_login_id = str(login_id).strip()
+    if not clean_login_id:
+        raise ActivationError(
+            {"login_id": ["login_id cannot be blank."]},
+            status_code=400,
+        )
+
+    with transaction.atomic():
+        user = (
+            User.objects.select_for_update()
+            .filter(login_id=clean_login_id, user_type=User.UserType.STUDENT)
+            .first()
+        )
+        if not user:
+            raise ActivationError(
+                {"detail": "Student account not found."},
+                status_code=404,
+            )
+
+        if user.is_active:
+            raise ActivationError(
+                {"detail": "This student account is already activated."},
+                status_code=400,
+            )
+
+        ActivationCode.objects.select_for_update().filter(
+            user=user,
+            is_invalidated=False,
+        ).update(is_invalidated=True)
+
+        raw_code = generate_raw_activation_code()
+        expires_at = timezone.now() + timedelta(hours=expiry_hours)
+
+        activation_code = ActivationCode(
+            user=user,
+            issued_by=issued_by,
+            expires_at=expires_at,
+            max_attempts=max_attempts,
+        )
+        activation_code.set_code(raw_code)
+        activation_code.save()
+
+    return user, activation_code, raw_code

@@ -212,3 +212,22 @@ class StudentActivationSerializer(serializers.Serializer):
         trim_whitespace=False,
         help_text="New password that satisfies Django password validators.",
     )
+
+
+class StudentReissueActivationSerializer(serializers.Serializer):
+    """
+    Serializer for IT staff to reissue a fresh single-use activation code
+    for an existing inactive student account.
+    """
+
+    login_id = serializers.CharField(
+        max_length=50,
+        required=True,
+        help_text="Unique institutional student login ID.",
+    )
+
+    def validate_login_id(self, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError("login_id cannot be blank.")
+        return cleaned

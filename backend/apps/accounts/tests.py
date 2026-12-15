@@ -816,3 +816,225 @@ class WebRoleAndMembershipsTests(APITestCase):
         _, me_user = self._login_and_me("STF_ADM_ROLE_01")
         self.assertEqual(me_user["web_role"], "staff")
         self.assertEqual(me_user["memberships"], [])
+
+
+class StudentActivationReissueTests(APITestCase):
+    """
+    Tests for `POST /api/v1/accounts/students/reissue-activation/`.
+    """
+
+    def setUp(self):
+        cache.clear()
+        self.provision_url = reverse("accounts:student-provision")
+        self.reissue_url = reverse("accounts:student-reissue-activation")
+        self.activate_url = reverse("accounts:student-activate")
+        self.login_url = reverse("auth:login")
+
+        self.it_group, _ = Group.objects.get_or_create(name=IT_STAFF_GROUP_NAME)
+        self.it_staff = User.objects.create_user(
+            login_id="IT_REISSUE_01",
+            password="StaffPassword123!",
+            user_type=User.UserType.STAFF,
+            is_active=True,
+        )
+        self.it_staff.groups.add(self.it_group)
+
+        self.regular_staff = User.objects.create_user(
+            login_id="REG_STAFF_REISSUE_01",
+            password="StaffPassword123!",
+            user_type=User.UserType.STAFF,
+            is_active=True,
+        )
+        self.superuser = User.objects.create_superuser(
+            login_id="SUPER_REISSUE_01",
+            password="SuperPassword123!",
+            user_type=User.UserType.STAFF,
+        )
+        self.active_student = User.objects.create_user(
+            login_id="STU_ACTIVE_REISSUE_01",
+            password="StudentPassword123!",
+            user_type=User.UserType.STUDENT,
+            is_active=True,
+        )
+
+    def _provision_inactive_student(self, login_id="STU_REISSUE_01"):
+        self.client.force_authenticate(user=self.it_staff)
+        res = self.client.post(
+            self.provision_url,
+            {
+                "login_id": login_id,
+                "first_name": "Test",
+                "last_name": "Student",
+                "email": "reissue@asynex.uz",
+            },
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        return res.data
+
+    def test_reissue_for_existing_inactive_student_and_activate(self):
+        prov = self._provision_inactive_student("STU_REISSUE_01")
+        old_code = prov["activation_code"]
+        user_id = prov["user_id"]
+
+        self.client.force_authenticate(user=self.it_staff)
+        res = self.client.post(
+            self.reissue_url,
+            {"login_id": "STU_REISSUE_01"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data["user_id"], user_id)
+        self.assertEqual(res.data["login_id"], "STU_REISSUE_01")
+        self.assertFalse(res.data["is_active"])
+        new_code = res.data["activation_code"]
+        self.assertNotEqual(new_code, old_code)
+        self.assertEqual(len(new_code), 10)
+        self.assertIn("expires_at", res.data)
+
+        # Only one non-invalidated code should remain, and stored hashed
+        codes = ActivationCode.objects.filter(user_id=user_id)
+        self.assertEqual(codes.count(), 2)
+        self.assertEqual(codes.filter(is_invalidated=False).count(), 1)
+        latest = codes.order_by("-created_at").first()
+        self.assertNotEqual(latest.code_hash, new_code)
+
+        # Old code must NOT activate the student
+        self.client.force_authenticate(user=None)
+        old_act = self.client.post(
+            self.activate_url,
+            {
+                "login_id": "STU_REISSUE_01",
+                "activation_code": old_code,
+                "new_password": "StrongStudentPass!2026",
+            },
+            format="json",
+        )
+        self.assertEqual(old_act.status_code, status.HTTP_400_BAD_REQUEST)
+
+        # New code activates the existing student and preserves user_id
+        new_act = self.client.post(
+            self.activate_url,
+            {
+                "login_id": "STU_REISSUE_01",
+                "activation_code": new_code,
+                "new_password": "StrongStudentPass!2026",
+            },
+            format="json",
+        )
+        self.assertEqual(new_act.status_code, status.HTTP_200_OK)
+        self.assertTrue(new_act.data["is_active"])
+        self.assertEqual(User.objects.filter(login_id="STU_REISSUE_01").count(), 1)
+
+        login_res = self.client.post(
+            self.login_url,
+            {"login_id": "STU_REISSUE_01", "password": "StrongStudentPass!2026"},
+            format="json",
+        )
+        self.assertEqual(login_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(login_res.data["user"]["id"], user_id)
+
+    def test_reissue_replaces_expired_and_locked_codes(self):
+        prov = self._provision_inactive_student("STU_EXPIRED_01")
+        code_obj = ActivationCode.objects.get(user_id=prov["user_id"])
+        code_obj.expires_at = timezone.now() - timedelta(hours=1)
+        code_obj.failed_attempts = 5
+        code_obj.is_invalidated = True
+        code_obj.save()
+
+        self.client.force_authenticate(user=self.it_staff)
+        res = self.client.post(
+            self.reissue_url,
+            {"login_id": "STU_EXPIRED_01"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        new_code = res.data["activation_code"]
+
+        self.client.force_authenticate(user=None)
+        act_res = self.client.post(
+            self.activate_url,
+            {
+                "login_id": "STU_EXPIRED_01",
+                "activation_code": new_code,
+                "new_password": "StrongStudentPass!2026",
+            },
+            format="json",
+        )
+        self.assertEqual(act_res.status_code, status.HTTP_200_OK)
+
+    def test_reissue_rejects_already_activated_and_nonexistent_students(self):
+        self.client.force_authenticate(user=self.it_staff)
+
+        active_res = self.client.post(
+            self.reissue_url,
+            {"login_id": "STU_ACTIVE_REISSUE_01"},
+            format="json",
+        )
+        self.assertEqual(active_res.status_code, status.HTTP_400_BAD_REQUEST)
+
+        missing_res = self.client.post(
+            self.reissue_url,
+            {"login_id": "NONEXISTENT_STU_999"},
+            format="json",
+        )
+        self.assertEqual(missing_res.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_reissue_permissions_enforced(self):
+        self._provision_inactive_student("STU_PERM_01")
+
+        # Unauthenticated -> 401
+        self.client.force_authenticate(user=None)
+        unauth_res = self.client.post(
+            self.reissue_url,
+            {"login_id": "STU_PERM_01"},
+            format="json",
+        )
+        self.assertEqual(unauth_res.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        # Student -> 403
+        self.client.force_authenticate(user=self.active_student)
+        stu_res = self.client.post(
+            self.reissue_url,
+            {"login_id": "STU_PERM_01"},
+            format="json",
+        )
+        self.assertEqual(stu_res.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Regular non-IT staff -> 403
+        self.client.force_authenticate(user=self.regular_staff)
+        staff_res = self.client.post(
+            self.reissue_url,
+            {"login_id": "STU_PERM_01"},
+            format="json",
+        )
+        self.assertEqual(staff_res.status_code, status.HTTP_403_FORBIDDEN)
+
+        # Superuser -> 200
+        self.client.force_authenticate(user=self.superuser)
+        super_res = self.client.post(
+            self.reissue_url,
+            {"login_id": "STU_PERM_01"},
+            format="json",
+        )
+        self.assertEqual(super_res.status_code, status.HTTP_200_OK)
+
+    def test_sequential_reissue_leaves_only_one_valid_code(self):
+        self._provision_inactive_student("STU_DUP_01")
+        self.client.force_authenticate(user=self.it_staff)
+
+        first = self.client.post(
+            self.reissue_url, {"login_id": "STU_DUP_01"}, format="json"
+        )
+        second = self.client.post(
+            self.reissue_url, {"login_id": "STU_DUP_01"}, format="json"
+        )
+        self.assertEqual(first.status_code, status.HTTP_200_OK)
+        self.assertEqual(second.status_code, status.HTTP_200_OK)
+        self.assertNotEqual(
+            first.data["activation_code"], second.data["activation_code"]
+        )
+
+        codes = ActivationCode.objects.filter(user__login_id="STU_DUP_01")
+        self.assertEqual(codes.count(), 3)
+        self.assertEqual(codes.filter(is_invalidated=False).count(), 1)
