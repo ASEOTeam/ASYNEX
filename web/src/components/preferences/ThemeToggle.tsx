@@ -70,7 +70,7 @@ export function ThemeToggle() {
         onClick={handleThemeToggle}
         aria-label={isDark ? t("switchToLight") : t("switchToDark")}
         title={isDark ? t("light") : t("dark")}
-        className="inline-flex size-9 items-center justify-center rounded-[10px] border border-neutral-200/80 bg-login-field text-login-fg transition-colors hover:bg-login-field/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-login-accent focus-visible:ring-offset-2"
+        className="inline-flex size-9 items-center justify-center rounded-[10px] border border-neutral-200/80 dark:border-neutral-700 bg-login-field text-login-fg transition-colors hover:bg-login-field/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-login-accent focus-visible:ring-offset-2"
       >
         {isDark ? (
           <Sun className="size-4" />

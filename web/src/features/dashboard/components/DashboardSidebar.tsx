@@ -1,6 +1,13 @@
 import type { ReactNode } from "react"
 import {
+  BookOpen,
   Building2,
+  CalendarDays,
+  ChartNoAxesColumn,
+  ClipboardCheck,
+  GraduationCap,
+  KeyRound,
+  ListChecks,
   ChartColumn,
   LayoutDashboard,
   LogOut,
@@ -15,6 +22,8 @@ import { useTranslation } from "react-i18next"
 import { NavLink, useNavigate } from "react-router-dom"
 
 import { cn } from "@/lib/utils"
+import { useAuth } from "@/features/auth/hooks/useAuth"
+import type { WebRole } from "@/features/auth/types/auth"
 
 // Filled silhouettes share the outline icons’ 24 × 24 view box.
 const activeIconPaths = {
@@ -34,6 +43,20 @@ const activeIconPaths = {
     "M3 20h18v2H3z M4 10h4v8H4z M10 3h4v15h-4z M16 7h4v11h-4z",
   settings:
     "M10 2h4l.7 2.6 1.8 1 2.6-.7 2 3.4-1.9 1.9v3.6l1.9 1.9-2 3.4-2.6-.7-1.8 1L14 22h-4l-.7-2.6-1.8-1-2.6.7-2-3.4 1.9-1.9v-3.6L2.9 8.3l2-3.4 2.6.7 1.8-1ZM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
+  students:
+    "M1 8 12 2l11 6-11 6L1 8Zm4 4 7 4 7-4v6c-4 4-10 4-14 0v-6Zm16-2h2v9h-2Z",
+  activationCodes:
+    "M8 2a6 6 0 1 0 3.5 10.9L15 16v3h3v3h4v-5L13.8 9A6 6 0 0 0 8 2Zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z",
+  schedule:
+    "M3 4h3V2h2v2h8V2h2v2h3v18H3Zm2 6v10h14V10Zm2 2h3v2H7Zm5 0h3v2h-3Zm-5 4h3v2H7Zm5 0h3v2h-3Z",
+  attendanceGrades:
+    "M8 2h8v3h5v17H3V5h5Zm2 2v3h4V4Zm-3 9 4 4 7-7-1.5-1.5-5.5 5.5-2.5-2.5Z",
+  groupsSubjects:
+    "M2 3c4-1 7 0 9 2v17c-3-2-6-3-9-2Zm11 2c2-2 5-3 9-2v17c-3-1-6 0-9 2Z",
+  attendance:
+    "M2 5 5 8 10 3 8.5 1.5 5 5 3.5 3.5ZM12 3h10v4H12ZM2 13l3 3 5-5-1.5-1.5L5 13l-1.5-1.5ZM12 11h10v4H12ZM2 19l3 3 5-5-1.5-1.5L5 19l-1.5-1.5ZM12 19h10v3H12Z",
+  grades:
+    "M3 12h4v10H3ZM10 3h4v19h-4ZM17 7h4v15h-4Z",
 } as const
 
 type NavEntry = {
@@ -44,7 +67,7 @@ type NavEntry = {
 }
 
 // Tabs from the ASYNEX Figma design (V02 – Boshqaruv paneli), in Figma order.
-const primaryItems: NavEntry[] = [
+const adminItems: NavEntry[] = [
   { key: "profile", to: "/dashboard/profile", icon: User },
   { key: "home", to: "/dashboard", icon: LayoutDashboard, end: true },
   { key: "users", to: "/dashboard/users", icon: Users },
@@ -53,6 +76,32 @@ const primaryItems: NavEntry[] = [
   { key: "announcements", to: "/dashboard/announcements", icon: Megaphone },
   { key: "reports", to: "/dashboard/reports", icon: ChartColumn },
 ]
+
+const staffItems: NavEntry[] = [
+  { key: "profile", to: "/dashboard/profile", icon: User },
+  { key: "home", to: "/dashboard", icon: LayoutDashboard, end: true },
+  { key: "students", to: "/dashboard/students", icon: GraduationCap },
+  { key: "activationCodes", to: "/dashboard/activation-codes", icon: KeyRound },
+  { key: "schedule", to: "/dashboard/schedule", icon: CalendarDays },
+  { key: "attendanceGrades", to: "/dashboard/attendance-grades", icon: ClipboardCheck },
+  { key: "announcements", to: "/dashboard/announcements", icon: Megaphone },
+  { key: "reports", to: "/dashboard/reports", icon: ChartColumn },
+]
+
+const teacherItems: NavEntry[] = [
+  { key: "profile", to: "/dashboard/profile", icon: User },
+  { key: "home", to: "/dashboard", icon: LayoutDashboard, end: true },
+  { key: "schedule", to: "/dashboard/schedule", icon: CalendarDays },
+  { key: "groupsSubjects", to: "/dashboard/groups-subjects", icon: BookOpen },
+  { key: "attendance", to: "/dashboard/attendance", icon: ListChecks },
+  { key: "grades", to: "/dashboard/grades", icon: ChartNoAxesColumn },
+]
+
+const sidebarConfig: Record<WebRole, NavEntry[]> = {
+  admin: adminItems,
+  staff: staffItems,
+  teacher: teacherItems,
+}
 
 const settingsItem: NavEntry = {
   key: "settings",
@@ -119,15 +168,25 @@ function SidebarNavLink({ item, label }: { item: NavEntry; label: string }) {
 }
 
 interface DashboardSidebarProps {
-  /** Plug in real session cleanup here. Default: go to /login. */
-  onLogout?: () => void
+  /** Override the default logout (clear the session, go to /login). */
+  onLogout?: () => void | Promise<void>
 }
 
 export function DashboardSidebar({ onLogout }: DashboardSidebarProps) {
   const { t } = useTranslation("common")
   const navigate = useNavigate()
+  const { role, logout } = useAuth()
 
-  const handleLogout = onLogout ?? (() => navigate("/login", { replace: true }))
+  // Pages are wrapped in <RequireAuth>, so a role is always present here.
+  if (!role) return null
+
+  const handleLogout =
+    onLogout ??
+    (async () => {
+      await logout()
+      navigate("/login", { replace: true })
+    })
+  const primaryItems = sidebarConfig[role]
   const logoutLabel = t("dashboard.nav.logout")
 
   return (
@@ -140,6 +199,10 @@ export function DashboardSidebar({ onLogout }: DashboardSidebarProps) {
         <span aria-hidden className="hidden lg:inline">
           ASYNEX
         </span>
+      </div>
+
+      <div className="hidden truncate px-3 text-[10px] font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400 lg:block">
+        {t(`dashboard.nav.roleNames.${role}`)}
       </div>
 
       <nav
@@ -167,7 +230,7 @@ export function DashboardSidebar({ onLogout }: DashboardSidebarProps) {
           <li>
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => void handleLogout()}
               aria-label={logoutLabel}
               className={cn(itemBase, itemIdle)}
             >

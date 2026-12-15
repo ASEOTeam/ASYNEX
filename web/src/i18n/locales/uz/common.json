@@ -23,7 +23,10 @@
         "helpQuestion": "Kirishda muammo bormi?",
         "helpLink": "Yordam markazi",
         "error": {
-            "generic": "Kirish amalga oshmadi. Ma’lumotlarni tekshirib, qayta urinib ko‘ring."
+            "generic": "Kirish amalga oshmadi. Ma’lumotlarni tekshirib, qayta urinib ko‘ring.",
+            "invalidCredentials": "Login yoki parol noto‘g‘ri.",
+            "tooManyAttempts": "Juda ko‘p urinish. Biroz kutib, qayta urinib ko‘ring.",
+            "staffOnly": "Bu platforma faqat xodimlar uchun. Talabalar mobil ilovadan foydalanadi."
         },
         "brand": {
             "headline": "Yagona platforma. Yaxlit universitet.",
@@ -50,7 +53,39 @@
             "announcements": "E’lonlar",
             "reports": "Hisobotlar",
             "settings": "Sozlamalar",
-            "logout": "Chiqish"
+            "logout": "Chiqish",
+            "students": "Talabalar",
+            "activationCodes": "Aktivatsiya kodlari",
+            "schedule": "Dars jadvali",
+            "attendanceGrades": "Davomat va baholar",
+            "groupsSubjects": "Guruhlar va fanlar",
+            "attendance": "Davomat",
+            "grades": "Baholar",
+            "roleNames": {
+                "admin": "Administrator",
+                "staff": "Bo‘lim xodimi",
+                "teacher": "O‘qituvchi"
+            }
+        },
+        "format": {
+            "months": {
+                "1": "yanvar",
+                "2": "fevral",
+                "3": "mart",
+                "4": "aprel",
+                "5": "may",
+                "6": "iyun",
+                "7": "iyul",
+                "8": "avgust",
+                "9": "sentabr",
+                "10": "oktabr",
+                "11": "noyabr",
+                "12": "dekabr"
+            },
+            "dateRange": {
+                "sameMonth": "{{from}}–{{to}}-{{month}}",
+                "differentMonths": "{{from}}-{{fromMonth}} – {{to}}-{{toMonth}}"
+            }
         },
         "home": {
             "subtitle": "Administrator · Universitet boshqaruvi",
@@ -68,7 +103,129 @@
             "week": "{{week}}-hafta",
             "headline": "Universitet bugun bir qarashda",
             "description": "Hisoblar, bo‘limlar va jadvalni boshqaring. Davomat va baholar — faqat ko‘rish.",
-            "attendance": "umumiy davomat"
+            "attendance": "umumiy davomat",
+            "weekly": {
+                "title": "Haftalik davomat",
+                "series": "Davomat",
+                "average": "O‘rtacha davomat {{value}}%",
+                "vsPreviousWeek": "o‘tgan haftaga nisbatan",
+                "days": {
+                    "mon": "Du",
+                    "tue": "Se",
+                    "wed": "Ch",
+                    "thu": "Pa",
+                    "fri": "Ju",
+                    "sat": "Sh",
+                    "sun": "Ya"
+                }
+            },
+            "attention": {
+                "title": "E’tibor talab etiladi",
+                "all": "Barcha e’lonlar",
+                "empty": "Hozircha e’tibor talab qiladigan narsa yo‘q"
+            },
+            "stats": {
+                "label": "Asosiy ko‘rsatkichlar",
+                "students": "Jami talabalar",
+                "groups": "Faol guruhlar",
+                "sessions": "Bugungi mashg‘ulotlar",
+                "requests": "Yangi murojaatlar",
+                "vsPreviousTerm": "o‘tgan semestrga nisbatan",
+                "onTime": "{{n}} ta dars o‘z vaqtida",
+                "inReview": "{{n}} tasi ko‘rib chiqilmoqda"
+            }
+        },
+        "students": {
+            "title": "Talabalar",
+            "scopeNote": "Faqat biriktirilgan bo‘lim talabalari",
+            "add": "Talaba qo‘shish",
+            "stats": {
+                "label": "Talabalar ko‘rsatkichlari",
+                "total": "Jami talabalar",
+                "active": "Faol hisoblar",
+                "pending": "Kutilayotgan hisoblar",
+                "graduating": "Bitiruvchi talabalar",
+                "groupsCount": "{{n}} ta guruh",
+                "activatedPercent": "{{value}}% faollashtirilgan",
+                "pendingNote": "Faollashtirish kodi yuborilgan",
+                "academicYear": "{{year}} o‘quv yili"
+            }
+        },
+        "users": {
+            "title": "Foydalanuvchilar",
+            "subtitle": "Hisoblar, o‘qituvchilar va bo‘lim xodimlarini boshqaring",
+            "add": "Foydalanuvchi qo‘shish",
+            "stats": {
+                "label": "Foydalanuvchilar ko‘rsatkichlari",
+                "total": "Jami xodimlar",
+                "teachers": "O‘qituvchilar",
+                "staff": "Boshqaruv xodimlari",
+                "webRoles": "Veb rollar",
+                "breakdown": "{{teachers}} o‘qituvchi · {{staff}} xodim",
+                "teachersNote": "Hisoblar va biriktirishlar",
+                "staffNote": "Bo‘limlar bo‘yicha"
+            },
+            "table": {
+                "label": "Foydalanuvchilar ro‘yxati",
+                "search": "Ism yoki elektron pochta",
+                "empty": "Foydalanuvchilar topilmadi",
+                "edit": "Tahrirlash",
+                "columns": {
+                    "user": "Foydalanuvchi",
+                    "role": "Rol",
+                    "department": "Bo‘lim",
+                    "status": "Hisob",
+                    "action": "Amal"
+                }
+            },
+            "roles": {
+                "administrator": "Administrator",
+                "teacher": "O‘qituvchi",
+                "departmentStaff": "Bo‘lim xodimi"
+            },
+            "accountStatus": {
+                "active": "Faol",
+                "pending": "Kutilmoqda",
+                "blocked": "Bloklangan"
+            }
+        },
+        "departments": {
+            "title": "Bo‘limlar",
+            "subtitle": "Bo‘limlar, mas’ullar va xodimlarning kirish doirasini boshqaring",
+            "add": "Bo‘lim qo‘shish",
+            "stats": {
+                "label": "Bo‘limlar ko‘rsatkichlari",
+                "departments": "Bo‘limlar",
+                "departmentsBreakdown": "{{faculties}} fakultet · {{services}} xizmat bo‘limi",
+                "staff": "Xodimlar",
+                "staffBreakdown": "{{teachers}} o‘qituvchi · {{staff}} xodim",
+                "webRoles": "Veb rollar",
+                "webRolesNote": "Tasdiqlangan veb rollar",
+                "scope": "Kirish doirasi",
+                "scopeValue": "Bo‘lim",
+                "scopeNote": "Har bir xodimga alohida biriktiriladi"
+            },
+            "table": {
+                "label": "Bo‘limlar ro‘yxati",
+                "search": "Bo‘lim nomi bo‘yicha qidirish",
+                "empty": "Bo‘limlar topilmadi",
+                "edit": "Tahrirlash",
+                "columns": {
+                    "department": "Bo‘lim",
+                    "type": "Tur",
+                    "scope": "Kirish doirasi",
+                    "role": "Rol",
+                    "action": "Amal"
+                }
+            },
+            "types": {
+                "faculty": "Fakultet",
+                "serviceDepartment": "Xizmat bo‘limi"
+            },
+            "accessScopes": {
+                "ownDepartment": "Faqat shu bo‘lim",
+                "byPermissions": "Ruxsatlar asosida"
+            }
         }
     }
 }

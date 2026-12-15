@@ -23,7 +23,10 @@
         "helpQuestion": "ログインでお困りですか？",
         "helpLink": "ヘルプセンター",
         "error": {
-            "generic": "ログインできませんでした。入力内容を確認して、もう一度お試しください。"
+            "generic": "ログインできませんでした。入力内容を確認して、もう一度お試しください。",
+            "invalidCredentials": "ログインIDまたはパスワードが正しくありません。",
+            "tooManyAttempts": "試行回数が多すぎます。しばらく待ってからもう一度お試しください。",
+            "staffOnly": "このプラットフォームは職員専用です。学生はモバイルアプリをご利用ください。"
         },
         "brand": {
             "headline": "ひとつのプラットフォーム。ひとつの大学。",
@@ -50,7 +53,39 @@
             "announcements": "お知らせ",
             "reports": "レポート",
             "settings": "設定",
-            "logout": "ログアウト"
+            "logout": "ログアウト",
+            "students": "学生",
+            "activationCodes": "アクティベーションコード",
+            "schedule": "時間割",
+            "attendanceGrades": "出席状況と成績",
+            "groupsSubjects": "グループと科目",
+            "attendance": "出席状況",
+            "grades": "成績",
+            "roleNames": {
+                "admin": "管理者",
+                "staff": "部署スタッフ",
+                "teacher": "教員"
+            }
+        },
+        "format": {
+            "months": {
+                "1": "1月",
+                "2": "2月",
+                "3": "3月",
+                "4": "4月",
+                "5": "5月",
+                "6": "6月",
+                "7": "7月",
+                "8": "8月",
+                "9": "9月",
+                "10": "10月",
+                "11": "11月",
+                "12": "12月"
+            },
+            "dateRange": {
+                "sameMonth": "{{month}}{{from}}日〜{{to}}日",
+                "differentMonths": "{{fromMonth}}{{from}}日〜{{toMonth}}{{to}}日"
+            }
         },
         "home": {
             "subtitle": "管理者 · 大学運営",
@@ -68,7 +103,129 @@
             "week": "第{{week}}週",
             "headline": "本日の大学の概況",
             "description": "アカウント、部署、時間割を管理できます。出席と成績は閲覧のみです。",
-            "attendance": "全体の出席率"
+            "attendance": "全体の出席率",
+            "weekly": {
+                "title": "週間の出席状況",
+                "series": "出席率",
+                "average": "平均出席率 {{value}}%",
+                "vsPreviousWeek": "前週比",
+                "days": {
+                    "mon": "月",
+                    "tue": "火",
+                    "wed": "水",
+                    "thu": "木",
+                    "fri": "金",
+                    "sat": "土",
+                    "sun": "日"
+                }
+            },
+            "attention": {
+                "title": "要確認",
+                "all": "すべてのお知らせ",
+                "empty": "現在、確認が必要な項目はありません"
+            },
+            "stats": {
+                "label": "主要指標",
+                "students": "学生総数",
+                "groups": "稼働中のグループ",
+                "sessions": "本日の授業",
+                "requests": "新規の問い合わせ",
+                "vsPreviousTerm": "前学期比",
+                "onTime": "{{n}}件が定刻通り",
+                "inReview": "{{n}}件を確認中"
+            }
+        },
+        "students": {
+            "title": "学生",
+            "scopeNote": "所属部署の学生のみ表示",
+            "add": "学生を追加",
+            "stats": {
+                "label": "学生の指標",
+                "total": "学生総数",
+                "active": "有効なアカウント",
+                "pending": "保留中のアカウント",
+                "graduating": "卒業予定の学生",
+                "groupsCount": "{{n}}グループ",
+                "activatedPercent": "{{value}}%が有効化済み",
+                "pendingNote": "有効化コード送信済み",
+                "academicYear": "{{year}}学年度"
+            }
+        },
+        "users": {
+            "title": "ユーザー",
+            "subtitle": "アカウント、教員、部署職員を管理します",
+            "add": "ユーザーを追加",
+            "stats": {
+                "label": "ユーザーの指標",
+                "total": "職員総数",
+                "teachers": "教員",
+                "staff": "管理職員",
+                "webRoles": "Webロール",
+                "breakdown": "教員{{teachers}}名 · 職員{{staff}}名",
+                "teachersNote": "アカウントと割り当て",
+                "staffNote": "部署別"
+            },
+            "table": {
+                "label": "ユーザー一覧",
+                "search": "名前またはメールアドレス",
+                "empty": "ユーザーが見つかりません",
+                "edit": "編集",
+                "columns": {
+                    "user": "ユーザー",
+                    "role": "ロール",
+                    "department": "部署",
+                    "status": "アカウント",
+                    "action": "操作"
+                }
+            },
+            "roles": {
+                "administrator": "管理者",
+                "teacher": "教員",
+                "departmentStaff": "部署職員"
+            },
+            "accountStatus": {
+                "active": "有効",
+                "pending": "保留中",
+                "blocked": "ブロック中"
+            }
+        },
+        "departments": {
+            "title": "部署",
+            "subtitle": "部署、担当者、職員のアクセス範囲を管理します",
+            "add": "部署を追加",
+            "stats": {
+                "label": "部署の指標",
+                "departments": "部署",
+                "departmentsBreakdown": "学部{{faculties}} · 事務部署{{services}}",
+                "staff": "職員",
+                "staffBreakdown": "教員{{teachers}}名 · 職員{{staff}}名",
+                "webRoles": "Webロール",
+                "webRolesNote": "承認済みのWebロール",
+                "scope": "アクセス範囲",
+                "scopeValue": "部署",
+                "scopeNote": "職員ごとに個別に割り当て"
+            },
+            "table": {
+                "label": "部署一覧",
+                "search": "部署名で検索",
+                "empty": "部署が見つかりません",
+                "edit": "編集",
+                "columns": {
+                    "department": "部署",
+                    "type": "種別",
+                    "scope": "アクセス範囲",
+                    "role": "ロール",
+                    "action": "操作"
+                }
+            },
+            "types": {
+                "faculty": "学部",
+                "serviceDepartment": "事務部署"
+            },
+            "accessScopes": {
+                "ownDepartment": "この部署のみ",
+                "byPermissions": "権限に基づく"
+            }
         }
     }
 }

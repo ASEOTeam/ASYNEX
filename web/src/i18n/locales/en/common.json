@@ -23,7 +23,10 @@
         "helpQuestion": "Having trouble signing in?",
         "helpLink": "Help center",
         "error": {
-            "generic": "Sign-in failed. Check your details and try again."
+            "generic": "Sign-in failed. Check your details and try again.",
+            "invalidCredentials": "Incorrect login or password.",
+            "tooManyAttempts": "Too many attempts. Wait a moment and try again.",
+            "staffOnly": "This platform is for staff only. Students use the mobile app."
         },
         "brand": {
             "headline": "One platform. One university.",
@@ -50,23 +53,179 @@
             "announcements": "Announcements",
             "reports": "Reports",
             "settings": "Settings",
-            "logout": "Log out"
+            "logout": "Log out",
+            "students": "Students",
+            "activationCodes": "Activation codes",
+            "schedule": "Class schedule",
+            "attendanceGrades": "Attendance and grades",
+            "groupsSubjects": "Groups and subjects",
+            "attendance": "Attendance",
+            "grades": "Grades",
+            "roleNames": {
+                "admin": "Administrator",
+                "staff": "Department staff",
+                "teacher": "Teacher"
+            }
         },
-              "home": {
-        "subtitle": "Administrator · University management",
-        "quickLinksLabel": "Quick links",
-        "links": {
-          "teachers": "Teachers",
-          "subjectsRooms": "Subjects and rooms",
-          "schedule": "Class schedule",
-          "attendanceGrades": "Attendance and grades"
+        "format": {
+            "months": {
+                "1": "January",
+                "2": "February",
+                "3": "March",
+                "4": "April",
+                "5": "May",
+                "6": "June",
+                "7": "July",
+                "8": "August",
+                "9": "September",
+                "10": "October",
+                "11": "November",
+                "12": "December"
+            },
+            "dateRange": {
+                "sameMonth": "{{month}} {{from}}–{{to}}",
+                "differentMonths": "{{fromMonth}} {{from}} – {{toMonth}} {{to}}"
+            }
         },
-        "semester": { "autumn": "Autumn semester", "spring": "Spring semester" },
-        "week": "Week {{week}}",
-        "headline": "The university at a glance today",
-        "description":
-          "Manage accounts, departments and the schedule. Attendance and grades are view-only.",
-        "attendance": "overall attendance"
-      }
+        "home": {
+            "subtitle": "Administrator · University management",
+            "quickLinksLabel": "Quick links",
+            "links": {
+                "teachers": "Teachers",
+                "subjectsRooms": "Subjects and rooms",
+                "schedule": "Class schedule",
+                "attendanceGrades": "Attendance and grades"
+            },
+            "semester": {
+                "autumn": "Autumn semester",
+                "spring": "Spring semester"
+            },
+            "week": "Week {{week}}",
+            "headline": "The university at a glance today",
+            "description": "Manage accounts, departments and the schedule. Attendance and grades are view-only.",
+            "attendance": "overall attendance",
+            "weekly": {
+                "title": "Weekly attendance",
+                "series": "Attendance",
+                "average": "Average attendance {{value}}%",
+                "vsPreviousWeek": "vs previous week",
+                "days": {
+                    "mon": "Mon",
+                    "tue": "Tue",
+                    "wed": "Wed",
+                    "thu": "Thu",
+                    "fri": "Fri",
+                    "sat": "Sat",
+                    "sun": "Sun"
+                }
+            },
+            "attention": {
+                "title": "Needs attention",
+                "all": "All announcements",
+                "empty": "Nothing needs attention right now"
+            },
+            "stats": {
+                "label": "Key figures",
+                "students": "Total students",
+                "groups": "Active groups",
+                "sessions": "Today’s sessions",
+                "requests": "New requests",
+                "vsPreviousTerm": "vs previous semester",
+                "onTime": "{{n}} lessons on time",
+                "inReview": "{{n}} under review"
+            }
+        },
+        "students": {
+            "title": "Students",
+            "scopeNote": "Only students of your assigned department",
+            "add": "Add student",
+            "stats": {
+                "label": "Student figures",
+                "total": "Total students",
+                "active": "Active accounts",
+                "pending": "Pending accounts",
+                "graduating": "Graduating students",
+                "groupsCount": "{{n}} groups",
+                "activatedPercent": "{{value}}% activated",
+                "pendingNote": "Activation code sent",
+                "academicYear": "{{year}} academic year"
+            }
+        },
+        "users": {
+            "title": "Users",
+            "subtitle": "Manage accounts, teachers and department staff",
+            "add": "Add user",
+            "stats": {
+                "label": "User figures",
+                "total": "Total staff",
+                "teachers": "Teachers",
+                "staff": "Administrative staff",
+                "webRoles": "Web roles",
+                "breakdown": "{{teachers}} teachers · {{staff}} staff",
+                "teachersNote": "Accounts and assignments",
+                "staffNote": "By department"
+            },
+            "table": {
+                "label": "Users list",
+                "search": "Name or email",
+                "empty": "No users found",
+                "edit": "Edit",
+                "columns": {
+                    "user": "User",
+                    "role": "Role",
+                    "department": "Department",
+                    "status": "Account",
+                    "action": "Action"
+                }
+            },
+            "roles": {
+                "administrator": "Administrator",
+                "teacher": "Teacher",
+                "departmentStaff": "Department staff"
+            },
+            "accountStatus": {
+                "active": "Active",
+                "pending": "Pending",
+                "blocked": "Blocked"
+            }
+        },
+        "departments": {
+            "title": "Departments",
+            "subtitle": "Manage departments, owners and staff access scope",
+            "add": "Add department",
+            "stats": {
+                "label": "Department figures",
+                "departments": "Departments",
+                "departmentsBreakdown": "{{faculties}} faculties · {{services}} service departments",
+                "staff": "Staff",
+                "staffBreakdown": "{{teachers}} teachers · {{staff}} staff",
+                "webRoles": "Web roles",
+                "webRolesNote": "Approved web roles",
+                "scope": "Access scope",
+                "scopeValue": "Department",
+                "scopeNote": "Assigned to each staff member individually"
+            },
+            "table": {
+                "label": "Departments list",
+                "search": "Search by department name",
+                "empty": "No departments found",
+                "edit": "Edit",
+                "columns": {
+                    "department": "Department",
+                    "type": "Type",
+                    "scope": "Access scope",
+                    "role": "Role",
+                    "action": "Action"
+                }
+            },
+            "types": {
+                "faculty": "Faculty",
+                "serviceDepartment": "Service department"
+            },
+            "accessScopes": {
+                "ownDepartment": "This department only",
+                "byPermissions": "Based on permissions"
+            }
+        }
     }
 }

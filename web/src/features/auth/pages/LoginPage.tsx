@@ -87,7 +87,7 @@ export function LoginPage({
             setError(
                 err instanceof Error && err.message
                     ? err.message
-                    : t("login.error.generic"),
+                    : "login.error.generic",
             )
         } finally {
             setSubmitting(false)
@@ -208,8 +208,8 @@ export function LoginPage({
 
                                 <Input
                                     id={ids.email}
-                                    type="email"
-                                    inputMode="email"
+                                    type="text"
+                                    inputMode="text"
                                     autoComplete="username"
                                     required
                                     value={email}
@@ -294,7 +294,7 @@ export function LoginPage({
                                     role="alert"
                                     className="text-sm font-medium text-login-error"
                                 >
-                                    {error}
+                                    {t(error)}
                                 </p>
                             )}
 
