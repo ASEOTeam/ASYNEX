@@ -1167,3 +1167,22 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 - `npm run lint`: 0 xato
 - `npm test`: 2 test fayli, 10/10 test o'tdi (`auth.test.tsx`: 4, `students.test.tsx`: 6)
 - `npm run build`: muvaffaqiyatli (`dist/` yaratildi)
+
+
+---
+
+### Complete Backend API Discovery & Verification (Audit)
+
+- **Yaratilgan hujjat:** `docs/API_COMPLETE_INVENTORY.md`
+- **Tekshiruv:** `manage.py check` (0 xato), Django URL resolver orqali barcha 28 ta ro'yxatdan o'tgan REST endpoint tekshirildi, izolyatsiyalangan `sqlite:///:memory:` bazada `133/133` backend test o'tdi.
+- **Natija:** Barcha mavjud modullar (`core`, `accounts`, `timetable`, `attendance`, `grading`, `announcements`, `notifications`) va REST API'si hali yaratilmagan modullar (`organization`, `access_control`, `academics`, `audit`, Staff/Teacher CRUD) aniq dalillar bilan hujjatlashtirildi.
+
+
+---
+
+### Backend Administration APIs (`feat/backend-administration-apis`)
+
+- **Amalga oshirilgan modullar:** `accounts` (User/Staff/Teacher CRUD & activate/deactivate), `organization` (Departments & Memberships), `access_control` (RBAC Permissions, Roles, Assignments, Effective Permissions), `academics` (Terms, Groups, Subjects, Course Offerings, Teaching Assignments), `timetable` (Rooms, Bell Schedules, Lesson Rules with conflict validation), `announcements` (department-scoped list, draft edit/delete), va `teacher` self-service (`/api/v1/teacher/courses|groups|lesson-rules|timetable/`).
+- **Ma'lumotlar bazasi:** Yangi migratsiya talab qilinmadi (`makemigrations --check --dry-run`: `No changes detected`).
+- **Tekshiruvlar:** `flake8 --config .flake8 apps config` (0 xato), `manage.py check` (0 xato), `manage.py test` izolyatsiyalangan `sqlite:///:memory:` bazada **143/143 test o'tdi** (avvalgi 133 tadan 143 taga ko'paydi).
+- **Hujjatlar:** `docs/API_COMPLETE_INVENTORY.md` va `docs/PROGRESS.md` yangilandi.

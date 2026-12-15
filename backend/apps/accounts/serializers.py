@@ -1,11 +1,12 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
-from apps.organization.models import DepartmentMembership
+from apps.organization.models import Department, DepartmentMembership
 
 User = get_user_model()
 
@@ -231,3 +232,76 @@ class StudentReissueActivationSerializer(serializers.Serializer):
         if not cleaned:
             raise serializers.ValidationError("login_id cannot be blank.")
         return cleaned
+
+
+class AdminUserCreateSerializer(serializers.Serializer):
+    """Serializer for administrators to create staff or teacher accounts."""
+
+    login_id = serializers.CharField(max_length=50, required=True)
+    password = serializers.CharField(
+        max_length=128,
+        required=True,
+        write_only=True,
+        trim_whitespace=False,
+    )
+    user_type = serializers.ChoiceField(
+        choices=[User.UserType.STAFF, User.UserType.TEACHER],
+        required=True,
+    )
+    first_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    email = serializers.EmailField(
+        max_length=255,
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
+    is_active = serializers.BooleanField(required=False, default=True)
+    department_ids = serializers.ListField(
+        child=serializers.UUIDField(),
+        required=False,
+        default=list,
+    )
+
+    def validate_login_id(self, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise serializers.ValidationError("login_id cannot be blank.")
+        if User.objects.filter(login_id=cleaned).exists():
+            raise serializers.ValidationError(
+                "A user with this institutional login_id already exists."
+            )
+        return cleaned
+
+    def validate_password(self, value: str) -> str:
+        validate_password(value)
+        return value
+
+    def validate_department_ids(self, value: list) -> list[Department]:
+        if not value:
+            return []
+        unique_ids = list(dict.fromkeys(value))
+        departments = list(Department.objects.filter(id__in=unique_ids, is_active=True))
+        if len(departments) != len(unique_ids):
+            raise serializers.ValidationError(
+                "One or more departments were not found or are inactive."
+            )
+        return departments
+
+
+class AdminUserUpdateSerializer(serializers.Serializer):
+    """Serializer for administrators to update user profiles and status."""
+
+    first_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    email = serializers.EmailField(
+        max_length=255,
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+    )
+    user_type = serializers.ChoiceField(
+        choices=[User.UserType.STAFF, User.UserType.TEACHER],
+        required=False,
+    )
+    is_active = serializers.BooleanField(required=False)
