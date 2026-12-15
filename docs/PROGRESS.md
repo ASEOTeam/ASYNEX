@@ -40,6 +40,7 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 | **Issue #18** | Firebase Admin SDK & Auto FCM Push Delivery | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), 121/121 tests passed |
 | **Web Role UI** | Add `web_role` & `memberships` to Auth Responses | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), `apps.accounts` 29/29 tests passed |
 | **Activation Reissue** | Student Activation Code Reissue (`feat/backend-reissue-activation`) | Backend Lead | **Yakunlangan** | `flake8` (0 errors), `manage.py check` (0 issues), `apps.accounts` tests passed |
+| **Web Sprint 1** | Student Management & Activation Codes (`feat/web-student-management`) | Web Lead | **Yakunlangan** | `typecheck` (0 errors), `lint` (0 errors), `vitest` 10/10 passed, `vite build` passed |
 | **TASK 19B** | Audit Logging | Backend Lead | *Kutilmoqda* | - |
 | **MOBILE 01** | Flutter — Student Activation & JWT Auth (#4) | Ozodbek (Mobile) | **Yakunlangan** (PR #8 merged) | `flutter analyze` (0 issues), 18/18 tests passed, lokal backend E2E passed |
 | **MOBILE 02** | Flutter — Student Daily Timetable & Mobile CI (#9) | Ozodbek (Mobile) | **Yakunlangan** (PR review kutmoqda) | `flutter analyze` (0 issues), 35/35 tests passed, lokal backend E2E passed |
@@ -1134,3 +1135,35 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 
 ## Keyingi Qadamlar (Next Steps)
 1. **TASK 19B:** Tizim auditi (`apps.audit`) va qo'shimcha staff/teacher lookup endpointlari.
+
+
+---
+
+### Web Sprint 1 — Student Management & Activation Codes (`feat/web-student-management`)
+
+**Bajarilgan ishlar:**
+- `POST /api/v1/accounts/students/provision/` va `POST /api/v1/accounts/students/reissue-activation/` endpointlari uchun `studentsApi.ts` va typed interfeyslar yaratildi.
+- `ProvisionStudentCard` va `ReissueActivationCard` formalari React Hook Form + Zod validatsiyasi, tasdiqlash oynasi (`ConfirmationDialog`) va bir martalik kod oynasi (`OneTimeCodeDialog`) bilan qurildi.
+- Aktivatsiya kodi faqat bir marta ko'rsatiladi, nusxalash tugmasi bor va brauzer xotirasida (`localStorage` / `sessionStorage`) saqlanmaydi.
+- `StudentManagementPage` (`/dashboard/students`) va `ActivationCodesPage` (`/dashboard/activation-codes`) sahifalari `RoleGuard` (`admin`, `staff`) ostida ulandi; backendda talabalar ro'yxati endpointi (`GET /api/v1/accounts/students/`) hali mavjud emasligi ochiq ko'rsatildi (soxta ma'lumotlar qo'shilmadi).
+- `uz`, `en`, `ru`, `ja` tarjima fayllari yangilandi va `web/src/test/students.test.tsx` testlari yozildi.
+
+**O'zgartirilgan va yaratilgan fayllar:**
+- `web/src/features/students/api/studentsApi.ts`
+- `web/src/features/students/components/ConfirmationDialog.tsx`
+- `web/src/features/students/components/OneTimeCodeDialog.tsx`
+- `web/src/features/students/components/ProvisionStudentCard.tsx`
+- `web/src/features/students/components/ReissueActivationCard.tsx`
+- `web/src/features/students/pages/StudentManagementPage.tsx`
+- `web/src/features/students/pages/ActivationCodesPage.tsx`
+- `web/src/app/router.tsx`
+- `web/src/i18n/locales/{uz,en,ru,ja}/common.json`
+- `web/src/test/students.test.tsx`
+- `docs/PROGRESS.md`
+
+**Tekshiruv natijalari:**
+- `npm ci`: muvaffaqiyatli
+- `npm run typecheck`: 0 xato
+- `npm run lint`: 0 xato
+- `npm test`: 2 test fayli, 10/10 test o'tdi (`auth.test.tsx`: 4, `students.test.tsx`: 6)
+- `npm run build`: muvaffaqiyatli (`dist/` yaratildi)

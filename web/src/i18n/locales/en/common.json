@@ -60,5 +60,77 @@
     "themeLight": "Light mode",
     "themeDark": "Dark mode",
     "language": "Language"
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "students": {
+    "pageTitle": "Student Management",
+    "pageSubtitle": "Provision new student accounts and reissue activation codes.",
+    "activationPageTitle": "Activation Codes",
+    "activationPageSubtitle": "Reissue one-time activation codes for inactive student accounts.",
+    "fields": {
+      "loginId": "Institutional Login ID",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email"
+    },
+    "placeholders": {
+      "loginId": "STUDENT_2026_001",
+      "firstName": "Aziz",
+      "lastName": "Karimov",
+      "email": "student@university.uz"
+    },
+    "validation": {
+      "loginIdRequired": "Institutional Login ID is required",
+      "loginIdMax": "Login ID must be at most 50 characters",
+      "firstNameMax": "First name must be at most 150 characters",
+      "lastNameMax": "Last name must be at most 150 characters",
+      "emailMax": "Email must be at most 255 characters",
+      "emailInvalid": "Enter a valid email address"
+    },
+    "provision": {
+      "title": "Provision Student Account",
+      "description": "Create an inactive student account and generate a one-time 72-hour activation code.",
+      "submit": "Provision Student",
+      "submitting": "Provisioning...",
+      "itStaffNote": "Requires IT_Staff group membership or superuser permission on the backend.",
+      "confirmTitle": "Confirm Student Provisioning",
+      "confirmDescription": "Create a new inactive student account for Login ID \"{{loginId}}\" and generate an activation code?",
+      "confirmAction": "Confirm & Create"
+    },
+    "reissue": {
+      "title": "Reissue Activation Code",
+      "description": "Generate a new 72-hour activation code for an existing inactive student.",
+      "submit": "Reissue Code",
+      "submitting": "Reissuing...",
+      "invalidationNote": "Reissuing immediately invalidates all previous unused activation codes for this student.",
+      "confirmTitle": "Confirm Code Reissue",
+      "confirmDescription": "Invalidate previous unused codes for \"{{loginId}}\" and issue a new one-time activation code?",
+      "confirmAction": "Confirm & Reissue"
+    },
+    "codeDialog": {
+      "provisionTitle": "Student Account Provisioned",
+      "reissueTitle": "New Activation Code Issued",
+      "oneTimeBadge": "Shown Once",
+      "provisionSubtitle": "Copy and deliver this activation code securely to the student.",
+      "reissueSubtitle": "Previous unused codes are now invalid. Deliver this new code securely.",
+      "studentName": "Student Name",
+      "activationCode": "Activation Code",
+      "copy": "Copy",
+      "copied": "Copied",
+      "expiresAt": "Expires At",
+      "securityWarning": "This activation code is shown only once and is never stored in the browser. Deliver it to the student through a secure channel.",
+      "done": "Done"
+    },
+    "directory": {
+      "title": "Student Directory",
+      "description": "A backend student listing endpoint is not implemented yet. No placeholder or mock student rows are displayed.",
+      "endpointMissing": "Not implemented on backend"
+    },
+    "errors": {
+      "forbidden": "Permission denied. Your account does not have IT_Staff permission to manage student activation codes.",
+      "unexpected": "An unexpected error occurred. Please try again."
+    }
   }
 }

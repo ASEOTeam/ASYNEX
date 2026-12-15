@@ -60,5 +60,77 @@
     "themeLight": "ライトモード",
     "themeDark": "ダークモード",
     "language": "言語"
+  },
+  "common": {
+    "cancel": "キャンセル"
+  },
+  "students": {
+    "pageTitle": "学生管理",
+    "pageSubtitle": "新規学生アカウントの作成およびアクティベーションコードの再発行を行います。",
+    "activationPageTitle": "アクティベーションコード",
+    "activationPageSubtitle": "未有効化の学生アカウント向けにワンタイムコードを再発行します。",
+    "fields": {
+      "loginId": "機関ログインID",
+      "firstName": "名",
+      "lastName": "姓",
+      "email": "メールアドレス"
+    },
+    "placeholders": {
+      "loginId": "STUDENT_2026_001",
+      "firstName": "Aziz",
+      "lastName": "Karimov",
+      "email": "student@university.uz"
+    },
+    "validation": {
+      "loginIdRequired": "機関ログインIDは必須です",
+      "loginIdMax": "ログインIDは50文字以内で入力してください",
+      "firstNameMax": "名は150文字以内で入力してください",
+      "lastNameMax": "姓は150文字以内で入力してください",
+      "emailMax": "メールアドレスは255文字以内で入力してください",
+      "emailInvalid": "有効なメールアドレスを入力してください"
+    },
+    "provision": {
+      "title": "学生アカウント作成",
+      "description": "未有効化の学生アカウントを作成し、72時間有効なワンタイムコードを発行します。",
+      "submit": "学生を作成",
+      "submitting": "作成中...",
+      "itStaffNote": "バックエンドで IT_Staff グループ権限またはスーパーユーザー権限が必要です。",
+      "confirmTitle": "学生アカウント作成の確認",
+      "confirmDescription": "ログインID「{{loginId}}」の未有効化アカウントを作成し、アクティベーションコードを発行しますか？",
+      "confirmAction": "確定して作成"
+    },
+    "reissue": {
+      "title": "アクティベーションコード再発行",
+      "description": "既存の未有効化学生に対して新しい72時間有効なコードを発行します。",
+      "submit": "コードを再発行",
+      "submitting": "発行中...",
+      "invalidationNote": "再発行すると、この学生の以前の未使用コードはすべて直ちに無効化されます。",
+      "confirmTitle": "コード再発行の確認",
+      "confirmDescription": "「{{loginId}}」の以前の未使用コードを無効化し、新しいワンタイムコードを発行しますか？",
+      "confirmAction": "確定して再発行"
+    },
+    "codeDialog": {
+      "provisionTitle": "学生アカウントを作成しました",
+      "reissueTitle": "新しいアクティベーションコードを発行しました",
+      "oneTimeBadge": "1回のみ表示",
+      "provisionSubtitle": "このアクティベーションコードをコピーし、安全な方法で学生に伝えてください。",
+      "reissueSubtitle": "以前の未使用コードは無効になりました。新しいコードを安全に伝えてください。",
+      "studentName": "学生氏名",
+      "activationCode": "アクティベーションコード",
+      "copy": "コピー",
+      "copied": "コピー済み",
+      "expiresAt": "有効期限",
+      "securityWarning": "このアクティベーションコードは1回のみ表示され、ブラウザには保存されません。安全な経路で学生に共有してください。",
+      "done": "完了"
+    },
+    "directory": {
+      "title": "学生一覧",
+      "description": "バックエンドの学生一覧エンドポイントはまだ実装されていません。ダミーデータは表示しません。",
+      "endpointMissing": "バックエンド未実装"
+    },
+    "errors": {
+      "forbidden": "権限がありません。このアカウントには学生コードを管理する IT_Staff 権限がありません。",
+      "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+    }
   }
 }
