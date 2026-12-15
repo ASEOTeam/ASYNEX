@@ -1,0 +1,64 @@
+{
+  "app": {
+    "name": "ASYNEX",
+    "subtitle": "Портал управления университетом"
+  },
+  "auth": {
+    "title": "Вход в портал сотрудников",
+    "subtitle": "Введите ваш институциональный Login ID и пароль.",
+    "loginId": "Login ID",
+    "loginIdPlaceholder": "TEST_ADMIN_01",
+    "password": "Пароль",
+    "rememberMe": "Сохранить сессию",
+    "submit": "Войти",
+    "submitting": "Вход...",
+    "studentBlocked": "Студенты не имеют доступа к веб-порталу. Используйте мобильное приложение ASYNEX.",
+    "invalidCredentials": "Неверный Login ID или пароль.",
+    "rateLimited": "Слишком много попыток. Повторите через минуту.",
+    "sessionExpired": "Сессия истекла. Войдите снова.",
+    "validation": {
+      "loginIdRequired": "Введите Login ID",
+      "passwordRequired": "Введите пароль"
+    }
+  },
+  "roles": {
+    "admin": "Администратор",
+    "staff": "Сотрудник отдела",
+    "teacher": "Преподаватель"
+  },
+  "nav": {
+    "overview": "Обзор",
+    "students": "Студенты",
+    "activationCodes": "Коды активации",
+    "announcements": "Объявления",
+    "attendance": "Посещаемость",
+    "grades": "Оценки",
+    "departments": "Отделы",
+    "users": "Пользователи",
+    "roles": "Роли и права",
+    "settings": "Настройки",
+    "logout": "Выйти"
+  },
+  "dashboard": {
+    "welcome": "Добро пожаловать, {{name}}",
+    "accountInfo": "Данные аккаунта",
+    "departments": "Активные отделы",
+    "noDepartments": "Нет активных отделов",
+    "backendStatus": "Статус интеграции с бэкендом",
+    "apiReady": "API готов",
+    "apiMissing": "Ожидается API",
+    "sprintNote": "Основа Sprint 0 отображает реальные данные /auth/me/ без фиктивной статистики.",
+    "modulePlaceholderTitle": "Модуль будет подключен в следующем спринте",
+    "modulePlaceholderBody": "Маршрутизация и проверка ролей готовы. Интеграция с API будет добавлена далее."
+  },
+  "unauthorized": {
+    "title": "Доступ запрещён",
+    "description": "Ваша роль не имеет доступа к этой странице.",
+    "back": "Вернуться на главную"
+  },
+  "controls": {
+    "themeLight": "Светлая тема",
+    "themeDark": "Тёмная тема",
+    "language": "Язык"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "app": {
+    "name": "ASYNEX",
+    "subtitle": "Universitet Boshqaruv Portali"
+  },
+  "auth": {
+    "title": "Xodimlar portaliga kirish",
+    "subtitle": "Institutsional Login ID va parolingizni kiriting.",
+    "loginId": "Login ID",
+    "loginIdPlaceholder": "TEST_ADMIN_01",
+    "password": "Parol",
+    "rememberMe": "Sessiyani saqlab qolish",
+    "submit": "Kirish",
+    "submitting": "Kirilmoqda...",
+    "studentBlocked": "Talabalar uchun web portal mavjud emas. Iltimos, ASYNEX mobil ilovasidan foydalaning.",
+    "invalidCredentials": "Login ID yoki parol noto'g'ri.",
+    "rateLimited": "Juda ko'p urinish. Iltimos, 1 daqiqadan so'ng qayta urinib ko'ring.",
+    "sessionExpired": "Sessiya muddati tugadi. Qayta kiring.",
+    "validation": {
+      "loginIdRequired": "Login ID kiritilishi shart",
+      "passwordRequired": "Parol kiritilishi shart"
+    }
+  },
+  "roles": {
+    "admin": "Administrator",
+    "staff": "Bo'lim xodimi",
+    "teacher": "O'qituvchi"
+  },
+  "nav": {
+    "overview": "Bosh sahifa",
+    "students": "Talabalar",
+    "activationCodes": "Aktivatsiya kodlari",
+    "announcements": "E'lonlar",
+    "attendance": "Davomat",
+    "grades": "Baholar",
+    "departments": "Bo'limlar",
+    "users": "Foydalanuvchilar",
+    "roles": "Rollar va ruxsatlar",
+    "settings": "Sozlamalar",
+    "logout": "Chiqish"
+  },
+  "dashboard": {
+    "welcome": "Xush kelibsiz, {{name}}",
+    "accountInfo": "Hisob ma'lumotlari",
+    "departments": "Faol bo'limlar",
+    "noDepartments": "Biriktirilgan faol bo'lim yo'q",
+    "backendStatus": "Backend integratsiya holati",
+    "apiReady": "API tayyor",
+    "apiMissing": "Backend API kutilmoqda",
+    "sprintNote": "Ushbu sahifa Sprint 0 poydevori sifatida haqiqiy /auth/me/ ma'lumotlarini ko'rsatmoqda. Soxta statistika ishlatilmaydi.",
+    "modulePlaceholderTitle": "Modul navbatdagi sprintda ulanadi",
+    "modulePlaceholderBody": "Router, ruxsat himoyasi va layout tayyor. Keyingi sprintda haqiqiy backend API bilan bog'lanadi."
+  },
+  "unauthorized": {
+    "title": "Ruxsat yo'q",
+    "description": "Sizning rolingiz ushbu sahifaga kirish huquqiga ega emas.",
+    "back": "Bosh sahifaga qaytish"
+  },
+  "controls": {
+    "themeLight": "Yorug' rejim",
+    "themeDark": "Tungi rejim",
+    "language": "Til"
+  }
+}
