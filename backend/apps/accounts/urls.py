@@ -1,5 +1,9 @@
 from django.urls import path
-from apps.accounts.views import StudentActivationView, StudentProvisionView
+from apps.accounts.views import (
+    StudentActivationView,
+    StudentProvisionView,
+    StudentReissueActivationView,
+)
 
 app_name = "accounts"
 
@@ -13,5 +17,10 @@ urlpatterns = [
         "students/activate/",
         StudentActivationView.as_view(),
         name="student-activate",
+    ),
+    path(
+        "students/reissue-activation/",
+        StudentReissueActivationView.as_view(),
+        name="student-reissue-activation",
     ),
 ]

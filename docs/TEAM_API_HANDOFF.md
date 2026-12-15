@@ -206,6 +206,10 @@ Quyidagi barcha JSON maydonlari to'g'ridan-to'g'ri Django serializer va view kod
 }
 ```
 
+#### `POST /api/v1/accounts/students/reissue-activation/` (`IsAuthenticated` + `IsITStaffGroupMember`)
+**Request:** `{"login_id": "TEST_STUDENT_01"}`  
+**Response (`200 OK`):** Mavjud nofaol talaba uchun eski kodlarni bekor qilib, yangi `activation_code` va `expires_at` qaytaradi (`provision` formatida). Topilmasa `404`, faol bo'lsa `400`.
+
 #### `POST /api/v1/accounts/students/activate/` (`AllowAny`)
 **Request:**
 ```json

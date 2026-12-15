@@ -98,6 +98,21 @@ Talaba IT xodimidan olgan bir martalik aktivatsiya kodi va yangi parolini yubori
   - Allaqachon ishlatilgan kod: `{"detail": "This activation code has already been used."}`
   - Zaif parol: `{"new_password": ["This password is too short. It must contain at least 8 characters."]}`
 
+### 2.3.1. Student Activation Code Reissue (Mavjud Nofaol Talabaga Yangi Kod Chiqarish)
+`IT_Staff` guruhi a'zosi muddati o'tgan yoki bloklangan kodga ega **mavjud nofaol** talaba uchun eski kodlarni bekor qilib, yangi 72 soatlik bir martalik aktivatsiya kodini chiqaradi.
+
+- **URL:** `/api/v1/accounts/students/reissue-activation/`
+- **Metod:** `POST`
+- **Autentifikatsiya va Ruxsat:** `IsAuthenticated` + `IsITStaffGroupMember`
+- **So'rov Tanasi (Request Body):**
+```json
+{
+  "login_id": "TEST_STUDENT_01"
+}
+```
+- **Muvaffaqiyatli Javob (HTTP 200 OK):** `provision` bilan bir xil format (`user_id`, `login_id`, `first_name`, `last_name`, `email`, `user_type`, `is_active: false`, `activation_code`, `expires_at`).
+- **Xatoliklar:** Talaba topilmasa `404 Not Found`; allaqachon faollashtirilgan bo'lsa `400 Bad Request`.
+
 ### 2.4. JWT Login (`POST /api/v1/auth/login/`)
 Institutsional `login_id` va `password` orqali tizimga kirish va `access` hamda `refresh` tokenlarni olish. Rate limiting (`5/min`) bilan himoyalangan.
 

@@ -10,11 +10,13 @@ from apps.accounts.serializers import (
     LogoutSerializer,
     StudentActivationSerializer,
     StudentProvisionSerializer,
+    StudentReissueActivationSerializer,
 )
 from apps.accounts.services import (
     ActivationError,
     activate_student_account,
     provision_student_account,
+    reissue_student_activation_code,
 )
 from apps.accounts.throttles import LoginRateThrottle
 
@@ -151,5 +153,41 @@ class StudentActivationView(APIView):
             "message": "Student account has been successfully activated.",
             "login_id": user.login_id,
             "is_active": user.is_active,
+        }
+        return Response(payload, status=status.HTTP_200_OK)
+
+
+class StudentReissueActivationView(APIView):
+    """
+    Endpoint for authorized IT staff to reissue a fresh single-use activation
+    code for an existing inactive student account without creating a duplicate user.
+
+    POST /api/v1/accounts/students/reissue-activation/
+    """
+
+    permission_classes = [IsAuthenticated, IsITStaffGroupMember]
+
+    def post(self, request, *args, **kwargs):
+        serializer = StudentReissueActivationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            user, activation_code, raw_code = reissue_student_activation_code(
+                issued_by=request.user,
+                login_id=serializer.validated_data["login_id"],
+            )
+        except ActivationError as exc:
+            return Response(exc.detail, status=exc.status_code)
+
+        payload = {
+            "user_id": str(user.id),
+            "login_id": user.login_id,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "email": user.email,
+            "user_type": user.user_type,
+            "is_active": user.is_active,
+            "activation_code": raw_code,
+            "expires_at": activation_code.expires_at,
         }
         return Response(payload, status=status.HTTP_200_OK)
