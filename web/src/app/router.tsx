@@ -13,6 +13,8 @@ import { DepartmentsPage } from '@/features/departments/pages/DepartmentsPage'
 import { RbacPage } from '@/features/rbac/pages/RbacPage'
 import { AcademicManagementPage } from '@/features/academics/pages/AcademicManagementPage'
 import { TimetableManagementPage } from '@/features/timetable/pages/TimetableManagementPage'
+import { AnnouncementsPage } from '@/features/announcements/pages/AnnouncementsPage'
+import { NotificationsPage } from '@/features/notifications/pages/NotificationsPage'
 
 import { UnauthorizedPage } from './UnauthorizedPage'
 
@@ -24,6 +26,7 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
     children: [
       { path: '/dashboard', element: <DashboardHomePage /> },
+      { path: '/dashboard/notifications', element: <NotificationsPage /> },
       {
         path: '/dashboard/settings',
         element: (
@@ -47,13 +50,7 @@ export const router = createBrowserRouter([
           },
           {
             path: '/dashboard/announcements',
-            element: (
-              <ModulePlaceholderPage
-                titleKey="nav.announcements"
-                apiReady
-                endpointNote="POST /api/v1/announcements/, /{id}/publish/, /{id}/archive/"
-              />
-            ),
+            element: <AnnouncementsPage />,
           },
         ],
       },

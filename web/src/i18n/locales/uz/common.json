@@ -512,5 +512,83 @@
       "forbidden": "Dars jadvalini boshqarish uchun administrator ruxsati talab qilinadi.",
       "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
     }
+  },
+  "announcements": {
+    "title": "E'lonlar",
+    "subtitle": "Bo'lim doirasidagi e'lonlarni yaratish, tahrirlash, chop etish va arxivlash.",
+    "manageSubtitle": "Boshqarish huquqingiz bor bo'lim e'lonlari.",
+    "feedSubtitle": "Akkauntingizga mo'ljallangan chop etilgan e'lonlar.",
+    "tabs": {
+      "manage": "E'lonlarni boshqarish",
+      "feed": "Mening lentam"
+    },
+    "fields": {
+      "department": "Bo'lim",
+      "title": "Sarlavha",
+      "content": "Matn",
+      "targetAll": "Barcha talabalarga yuborish",
+      "audience": "Auditoriya",
+      "targetedStudents": "{{count}} ta tanlangan talaba",
+      "publishedAt": "Chop etilgan vaqt"
+    },
+    "placeholders": {
+      "selectDepartment": "Bo'limni tanlang..."
+    },
+    "status": {
+      "draft": "Qoralama",
+      "published": "Chop etilgan",
+      "archived": "Arxivlangan"
+    },
+    "actions": {
+      "publish": "Chop etish",
+      "archive": "Arxivlash"
+    },
+    "form": {
+      "createTitle": "Yangi qoralama e'lon",
+      "editTitle": "Qoralama e'lonni tahrirlash",
+      "subtitle": "Qoralama e'lonlarni chop etishdan oldin tahrirlash yoki o'chirish mumkin."
+    },
+    "confirm": {
+      "publishTitle": "E'lonni chop etish",
+      "publishDesc": "\"{{title}}\" chop etilsin va talabalarga bildirishnoma yuborilsinmi?",
+      "archiveTitle": "E'lonni arxivlash",
+      "archiveDesc": "\"{{title}}\" arxivlansinmi? Faol lentada ko'rinmaydi.",
+      "deleteTitle": "Qoralamani o'chirish",
+      "deleteDesc": "\"{{title}}\" qoralamasi butunlay o'chirilsinmi?"
+    },
+    "messages": {
+      "loading": "E'lonlar yuklanmoqda...",
+      "empty": "E'lonlar topilmadi.",
+      "saved": "E'lon saqlandi.",
+      "published": "E'lon chop etildi.",
+      "archived": "E'lon arxivlandi.",
+      "deleted": "Qoralama e'lon o'chirildi."
+    },
+    "validation": {
+      "departmentRequired": "Bo'lim tanlanishi shart",
+      "titleRequired": "Sarlavha kiritilishi shart",
+      "titleMax": "Sarlavha 200 ta belgidan oshmasligi kerak",
+      "contentRequired": "Matn kiritilishi shart"
+    },
+    "errors": {
+      "forbidden": "Sizda announcements.publish ruxsati yoki faol bo'lim a'zoligi mavjud emas.",
+      "studentOnlyFeed": "Shaxsiy e'lonlar lentasi (/me/announcements/) backendda faqat talaba akkauntlari uchun ochiq.",
+      "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
+    }
+  },
+  "notifications": {
+    "title": "Bildirishnomalar",
+    "subtitle": "Tizim ichidagi bildirishnomalar qutisi va o'qilmaganlar holati.",
+    "inboxTitle": "Bildirishnomalar qutisi",
+    "inboxSubtitle": "/api/v1/me/notifications/ ga ulangan (backendda faqat talabalar uchun).",
+    "unreadBadge": "{{count}} ta o'qilmagan",
+    "unread": "O'qilmagan",
+    "markRead": "O'qilgan deb belgilash",
+    "loading": "Bildirishnomalar yuklanmoqda...",
+    "empty": "Bildirishnomalar topilmadi.",
+    "errors": {
+      "studentOnlyInbox": "Shaxsiy bildirishnomalar qutisi (/me/notifications/) backendda faqat talaba akkauntlari uchun ochiq.",
+      "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
+    }
   }
 }

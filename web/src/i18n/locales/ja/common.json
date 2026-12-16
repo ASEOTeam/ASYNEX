@@ -512,5 +512,83 @@
       "forbidden": "時間割管理には管理者権限が必要です。",
       "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
     }
+  },
+  "announcements": {
+    "title": "お知らせ",
+    "subtitle": "部署単位のお知らせの作成、編集、公開、アーカイブを行います。",
+    "manageSubtitle": "管理権限のある部署のお知らせ一覧です。",
+    "feedSubtitle": "あなたのアカウント向けに公開されたお知らせです。",
+    "tabs": {
+      "manage": "お知らせ管理",
+      "feed": "マイフィード"
+    },
+    "fields": {
+      "department": "部署",
+      "title": "タイトル",
+      "content": "本文",
+      "targetAll": "全学生を対象にする",
+      "audience": "対象",
+      "targetedStudents": "対象学生 {{count}} 名",
+      "publishedAt": "公開日時"
+    },
+    "placeholders": {
+      "selectDepartment": "部署を選択..."
+    },
+    "status": {
+      "draft": "下書き",
+      "published": "公開済み",
+      "archived": "アーカイブ済み"
+    },
+    "actions": {
+      "publish": "公開",
+      "archive": "アーカイブ"
+    },
+    "form": {
+      "createTitle": "下書きを作成",
+      "editTitle": "下書きを編集",
+      "subtitle": "下書きは公開前に編集または削除できます。"
+    },
+    "confirm": {
+      "publishTitle": "お知らせを公開",
+      "publishDesc": "「{{title}}」を公開し、対象学生へ通知を送信しますか？",
+      "archiveTitle": "お知らせをアーカイブ",
+      "archiveDesc": "「{{title}}」をアーカイブしますか？",
+      "deleteTitle": "下書きを削除",
+      "deleteDesc": "下書き「{{title}}」を完全に削除しますか？"
+    },
+    "messages": {
+      "loading": "お知らせを読み込み中...",
+      "empty": "お知らせが見つかりません。",
+      "saved": "お知らせを保存しました。",
+      "published": "お知らせを公開しました。",
+      "archived": "お知らせをアーカイブしました。",
+      "deleted": "下書きを削除しました。"
+    },
+    "validation": {
+      "departmentRequired": "部署は必須です",
+      "titleRequired": "タイトルは必須です",
+      "titleMax": "タイトルは200文字以内で入力してください",
+      "contentRequired": "本文は必須です"
+    },
+    "errors": {
+      "forbidden": "announcements.publish 権限または有効な部署メンバーシップがありません。",
+      "studentOnlyFeed": "個人向けフィード（/me/announcements/）はバックエンドで学生アカウント専用です。",
+      "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+    }
+  },
+  "notifications": {
+    "title": "通知",
+    "subtitle": "アプリ内通知受信箱と未読ステータスです。",
+    "inboxTitle": "通知受信箱",
+    "inboxSubtitle": "/api/v1/me/notifications/ に接続されています（バックエンドでは学生専用）。",
+    "unreadBadge": "未読 {{count}} 件",
+    "unread": "未読",
+    "markRead": "既読にする",
+    "loading": "通知を読み込み中...",
+    "empty": "通知はありません。",
+    "errors": {
+      "studentOnlyInbox": "個人向け通知受信箱（/me/notifications/）はバックエンドで学生アカウント専用です。",
+      "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+    }
   }
 }
