@@ -16,13 +16,12 @@ import {
   ShieldCheck,
   Sun,
   UserCog,
-  Users,
   X,
   type LucideIcon,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 
 import type { WebRole } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
@@ -42,7 +41,6 @@ interface NavItem {
 const ROLE_NAV_ITEMS: Record<WebRole, NavItem[]> = {
   admin: [
     { labelKey: 'nav.overview', to: '/dashboard', icon: LayoutDashboard, end: true },
-    { labelKey: 'nav.users', to: '/dashboard/users', icon: Users },
     { labelKey: 'nav.staff', to: '/dashboard/staff', icon: UserCog },
     { labelKey: 'nav.teachers', to: '/dashboard/teachers', icon: GraduationCap },
     { labelKey: 'nav.departments', to: '/dashboard/departments', icon: Building2 },
@@ -67,7 +65,7 @@ const ROLE_NAV_ITEMS: Record<WebRole, NavItem[]> = {
   ],
 }
 
-export function DashboardLayout({ children }: { children: ReactNode }) {
+export function DashboardLayout({ children }: { children?: ReactNode }) {
   const { t, i18n } = useTranslation()
   const { theme, toggleTheme } = useTheme()
   const { user, role, logout } = useAuth()
@@ -239,7 +237,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 p-4 sm:p-6">{children ?? <Outlet />}</main>
       </div>
     </div>
   )
