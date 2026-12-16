@@ -218,5 +218,136 @@
       "forbidden": "Xodimlar va o'qituvchilarni boshqarish uchun administrator ruxsati talab qilinadi.",
       "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
     }
+  },
+  "departments": {
+    "title": "Bo'limlar",
+    "subtitle": "Universitet bo'limlari va xodim/o'qituvchi a'zoliklarini boshqarish.",
+    "actions": {
+      "create": "Bo'lim yaratish",
+      "members": "A'zolar"
+    },
+    "directory": {
+      "title": "Bo'limlar ro'yxati",
+      "totalCount": "Jami {{count}} ta bo'lim",
+      "loading": "Bo'limlar yuklanmoqda...",
+      "empty": "Joriy filtrlar bo'yicha bo'lim topilmadi."
+    },
+    "filters": {
+      "searchPlaceholder": "Kod yoki nom bo'yicha qidirish..."
+    },
+    "fields": {
+      "code": "Bo'lim kodi",
+      "name": "Bo'lim nomi"
+    },
+    "form": {
+      "createTitle": "Bo'lim yaratish",
+      "createSubtitle": "Yangi institutsional bo'lim yarating.",
+      "editTitle": "Bo'limni tahrirlash",
+      "editSubtitle": "{{code}} bo'limi ma'lumotlarini yangilash.",
+      "createAction": "Bo'lim yaratish"
+    },
+    "members": {
+      "title": "Bo'lim a'zoliklari",
+      "loading": "A'zoliklar yuklanmoqda...",
+      "listLabel": "Biriktirilgan a'zolar",
+      "empty": "Ushbu bo'limga a'zo biriktirilmagan.",
+      "selectUser": "Foydalanuvchini tanlang",
+      "selectUserPlaceholder": "Xodim yoki o'qituvchini tanlang...",
+      "assign": "Biriktirish",
+      "toggle": "Holatni o'zgartirish",
+      "remove": "O'chirish",
+      "confirmRemoveTitle": "A'zolikni o'chirish",
+      "confirmRemoveDesc": "\"{{loginId}}\" uchun bo'lim a'zoligi bekor qilinsinmi?"
+    },
+    "confirm": {
+      "deactivateTitle": "Bo'limni o'chirish",
+      "deactivateDesc": "\"{{code}}\" bo'limi nofaol qilinsinmi?",
+      "activateTitle": "Bo'limni faollashtirish",
+      "activateDesc": "\"{{code}}\" bo'limi qayta faollashtirilsinmi?"
+    },
+    "validation": {
+      "codeRequired": "Bo'lim kodi kiritilishi shart",
+      "codeMax": "Kod 32 ta belgidan oshmasligi kerak",
+      "nameRequired": "Bo'lim nomi kiritilishi shart",
+      "nameMax": "Nom 200 ta belgidan oshmasligi kerak"
+    },
+    "errors": {
+      "forbidden": "Bo'limlarni boshqarish uchun administrator ruxsati talab qilinadi.",
+      "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
+    }
+  },
+  "rbac": {
+    "title": "Rollar va ruxsatlar (RBAC)",
+    "subtitle": "Institutsional rollar, ruxsat bog'lanishlari va foydalanuvchi rollarini boshqarish.",
+    "actions": {
+      "createRole": "Rol yaratish"
+    },
+    "roles": {
+      "title": "Institutsional rollar",
+      "subtitle": "Rollar va backend ruxsatlarini sozlash.",
+      "loading": "Rollar yuklanmoqda...",
+      "empty": "Hali rollar yaratilmagan."
+    },
+    "permissions": {
+      "title": "Tizim ruxsatlari",
+      "subtitle": "Faqat o'qish uchun backend ruxsatlari.",
+      "loading": "Ruxsatlar yuklanmoqda...",
+      "empty": "Faol ruxsatlar topilmadi."
+    },
+    "fields": {
+      "code": "Rol kodi",
+      "name": "Rol nomi",
+      "description": "Tavsif",
+      "scope": "Qo'llanish doirasi",
+      "permissions": "Ruxsatlar"
+    },
+    "scopes": {
+      "any": "Ixtiyoriy (Global yoki Bo'lim)",
+      "global": "Faqat Global",
+      "department": "Faqat Bo'lim doirasida"
+    },
+    "form": {
+      "createTitle": "Rol yaratish",
+      "createSubtitle": "Yangi RBAC roli yarating va ruxsatlarni biriktiring.",
+      "editTitle": "Rolni tahrirlash",
+      "editSubtitle": "{{code}} roli va ruxsatlarini yangilash.",
+      "createAction": "Rol yaratish"
+    },
+    "assignments": {
+      "title": "Rol biriktirish",
+      "subtitle": "Rollarni global yoki bo'lim bo'yicha biriktiring.",
+      "selectUser": "Rol uchun foydalanuvchi",
+      "selectUserPlaceholder": "Foydalanuvchini tanlang...",
+      "selectRole": "Rolni tanlang",
+      "selectRolePlaceholder": "Rolni tanlang...",
+      "selectDepartment": "Bo'lim doirasi",
+      "globalScopeOption": "Global (Bo'limsiz)",
+      "assignAction": "Rol biriktirish",
+      "empty": "Faol rol biriktirishlar yo'q.",
+      "revoke": "Bekor qilish",
+      "confirmRevokeTitle": "Rolni bekor qilish",
+      "confirmRevokeDesc": "\"{{loginId}}\" dan \"{{roleCode}}\" roli bekor qilinsinmi?"
+    },
+    "inspector": {
+      "title": "Effektiv ruxsatlar tekshiruvi",
+      "subtitle": "Tanlangan foydalanuvchining backend bo'yicha faol ruxsatlarini ko'rish.",
+      "selectUser": "Foydalanuvchini tekshirish",
+      "selectUserPlaceholder": "Foydalanuvchini tanlang...",
+      "selectDepartment": "Bo'lim doirasi",
+      "globalOnlyOption": "Faqat Global",
+      "prompt": "Effektiv ruxsatlarni ko'rish uchun foydalanuvchini tanlang.",
+      "loading": "Ruxsatlar tekshirilmoqda...",
+      "empty": "Ushbu doirada faol ruxsatlar mavjud emas."
+    },
+    "validation": {
+      "codeRequired": "Rol kodi kiritilishi shart",
+      "codeMax": "Rol kodi 64 ta belgidan oshmasligi kerak",
+      "nameRequired": "Rol nomi kiritilishi shart",
+      "nameMax": "Rol nomi 150 ta belgidan oshmasligi kerak"
+    },
+    "errors": {
+      "forbidden": "RBAC ni boshqarish uchun administrator ruxsati talab qilinadi.",
+      "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
+    }
   }
 }

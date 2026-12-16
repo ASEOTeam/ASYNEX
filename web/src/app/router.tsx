@@ -9,6 +9,8 @@ import { ActivationCodesPage } from '@/features/students/pages/ActivationCodesPa
 import { StudentManagementPage } from '@/features/students/pages/StudentManagementPage'
 import { StaffManagementPage } from '@/features/staffTeachers/pages/StaffManagementPage'
 import { TeacherManagementPage } from '@/features/staffTeachers/pages/TeacherManagementPage'
+import { DepartmentsPage } from '@/features/departments/pages/DepartmentsPage'
+import { RbacPage } from '@/features/rbac/pages/RbacPage'
 
 import { UnauthorizedPage } from './UnauthorizedPage'
 
@@ -76,23 +78,11 @@ export const router = createBrowserRouter([
           },
           {
             path: '/dashboard/departments',
-            element: (
-              <ModulePlaceholderPage
-                titleKey="nav.departments"
-                apiReady={false}
-                endpointNote="Pending backend: GET /api/v1/organization/departments/"
-              />
-            ),
+            element: <DepartmentsPage />,
           },
           {
             path: '/dashboard/roles',
-            element: (
-              <ModulePlaceholderPage
-                titleKey="nav.roles"
-                apiReady={false}
-                endpointNote="Pending backend: RBAC roles & assignments endpoints"
-              />
-            ),
+            element: <RbacPage />,
           },
         ],
       },
