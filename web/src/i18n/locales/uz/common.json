@@ -35,6 +35,8 @@
     "grades": "Baholar",
     "departments": "Bo'limlar",
     "users": "Foydalanuvchilar",
+    "staff": "Xodimlar",
+    "teachers": "O'qituvchilar",
     "roles": "Rollar va ruxsatlar",
     "settings": "Sozlamalar",
     "logout": "Chiqish"
@@ -130,6 +132,90 @@
     },
     "errors": {
       "forbidden": "Ruxsat rad etildi. Hisobingizda talaba faollashtirish kodlarini boshqarish uchun IT_Staff ruxsati yo'q.",
+      "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
+    }
+  },
+  "staffTeachers": {
+    "staffTitle": "Xodimlarni boshqarish",
+    "staffSubtitle": "Ma'muriy xodimlar akkauntlari, profil, holat va bo'lim a'zoligini boshqarish.",
+    "teacherTitle": "O'qituvchilarni boshqarish",
+    "teacherSubtitle": "O'qituvchi akkauntlari, profil, holat va bo'lim biriktirishni boshqarish.",
+    "webRoleLabel": "Web roli",
+    "actions": {
+      "createStaff": "Xodim yaratish",
+      "createTeacher": "O'qituvchi yaratish",
+      "details": "Batafsil",
+      "edit": "Tahrirlash",
+      "activate": "Faollashtirish",
+      "deactivate": "O'chirish"
+    },
+    "directory": {
+      "title": "Ro'yxat",
+      "totalCount": "Jami {{count}} ta akkaunt",
+      "loading": "Akkauntlar yuklanmoqda...",
+      "empty": "Joriy filtrlar bo'yicha akkaunt topilmadi."
+    },
+    "filters": {
+      "search": "Qidiruv",
+      "searchPlaceholder": "Login ID, ism yoki email bo'yicha qidirish...",
+      "status": "Holat",
+      "allStatuses": "Barcha holatlar",
+      "department": "Bo'lim",
+      "allDepartments": "Barcha bo'limlar"
+    },
+    "status": {
+      "active": "Faol",
+      "inactive": "Nofaol"
+    },
+    "table": {
+      "status": "Holat",
+      "actions": "Amallar"
+    },
+    "pagination": {
+      "previous": "Oldingi",
+      "next": "Keyingi",
+      "page": "{{page}}-sahifa"
+    },
+    "form": {
+      "createStaffTitle": "Xodim akkauntini yaratish",
+      "createTeacherTitle": "O'qituvchi akkauntini yaratish",
+      "createSubtitle": "Yangi institutsional akkaunt yarating va kerakli bo'limlarga biriktiring.",
+      "editTitle": "Profilni tahrirlash",
+      "editSubtitle": "{{loginId}} profil ma'lumotlarini yangilash.",
+      "departmentsLabel": "Bo'limlarga biriktirish",
+      "createAction": "Akkaunt yaratish",
+      "saveChanges": "O'zgarishlarni saqlash",
+      "saving": "Saqlanmoqda..."
+    },
+    "detail": {
+      "title": "Akkaunt ma'lumotlari va bo'limlar",
+      "loading": "Ma'lumotlar yuklanmoqda...",
+      "fullName": "To'liq ism",
+      "selectDept": "Bo'limni tanlang",
+      "selectDeptPlaceholder": "Bo'limni tanlang...",
+      "assignDept": "Biriktirish",
+      "removeDept": "A'zolikni o'chirish",
+      "confirmRemoveTitle": "Bo'lim a'zoligini o'chirish",
+      "confirmRemoveDesc": "\"{{code}}\" bo'limidagi a'zolik bekor qilinsinmi?",
+      "confirmRemoveAction": "O'chirish"
+    },
+    "confirm": {
+      "deactivateTitle": "Akkauntni o'chirish",
+      "deactivateDesc": "\"{{loginId}}\" akkaunti nofaol qilinsinmi? Foydalanuvchi tizimga kira olmaydi.",
+      "activateTitle": "Akkauntni faollashtirish",
+      "activateDesc": "\"{{loginId}}\" akkaunti qayta faollashtirilsinmi?"
+    },
+    "validation": {
+      "loginIdRequired": "Institutsional Login ID kiritilishi shart",
+      "loginIdMax": "Login ID 50 ta belgidan oshmasligi kerak",
+      "passwordMin": "Parol kamida 8 ta belgidan iborat bo'lishi kerak",
+      "firstNameMax": "Ism 150 ta belgidan oshmasligi kerak",
+      "lastNameMax": "Familiya 150 ta belgidan oshmasligi kerak",
+      "emailMax": "Elektron pochta 255 ta belgidan oshmasligi kerak",
+      "emailInvalid": "To'g'ri elektron pochta manzilini kiriting"
+    },
+    "errors": {
+      "forbidden": "Xodimlar va o'qituvchilarni boshqarish uchun administrator ruxsati talab qilinadi.",
       "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
     }
   }

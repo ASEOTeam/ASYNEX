@@ -35,6 +35,8 @@
     "grades": "成績管理",
     "departments": "部署",
     "users": "ユーザー",
+    "staff": "職員",
+    "teachers": "教員",
     "roles": "ロールと権限",
     "settings": "設定",
     "logout": "ログアウト"
@@ -130,6 +132,90 @@
     },
     "errors": {
       "forbidden": "権限がありません。このアカウントには学生コードを管理する IT_Staff 権限がありません。",
+      "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+    }
+  },
+  "staffTeachers": {
+    "staffTitle": "職員管理",
+    "staffSubtitle": "事務職員アカウント、プロフィール、ステータス、および部署所属を管理します。",
+    "teacherTitle": "教員管理",
+    "teacherSubtitle": "教員アカウント、プロフィール、ステータス、および部署割り当てを管理します。",
+    "webRoleLabel": "Webロール",
+    "actions": {
+      "createStaff": "職員を作成",
+      "createTeacher": "教員を作成",
+      "details": "詳細",
+      "edit": "編集",
+      "activate": "有効化",
+      "deactivate": "無効化"
+    },
+    "directory": {
+      "title": "一覧",
+      "totalCount": "合計 {{count}} 件",
+      "loading": "アカウントを読み込み中...",
+      "empty": "現在のフィルターに一致するアカウントがありません。"
+    },
+    "filters": {
+      "search": "検索",
+      "searchPlaceholder": "ログインID、氏名、またはメールで検索...",
+      "status": "ステータス",
+      "allStatuses": "すべて",
+      "department": "部署",
+      "allDepartments": "すべての部署"
+    },
+    "status": {
+      "active": "有効",
+      "inactive": "無効"
+    },
+    "table": {
+      "status": "ステータス",
+      "actions": "操作"
+    },
+    "pagination": {
+      "previous": "前へ",
+      "next": "次へ",
+      "page": "{{page}} ページ"
+    },
+    "form": {
+      "createStaffTitle": "職員アカウント作成",
+      "createTeacherTitle": "教員アカウント作成",
+      "createSubtitle": "新しいアカウントを作成し、必要に応じて部署を割り当てます。",
+      "editTitle": "プロフィール編集",
+      "editSubtitle": "{{loginId}} のプロフィール情報を更新します。",
+      "departmentsLabel": "部署割り当て",
+      "createAction": "アカウント作成",
+      "saveChanges": "変更を保存",
+      "saving": "保存中..."
+    },
+    "detail": {
+      "title": "アカウント詳細と部署",
+      "loading": "詳細を読み込み中...",
+      "fullName": "氏名",
+      "selectDept": "部署を選択",
+      "selectDeptPlaceholder": "部署を選択...",
+      "assignDept": "割り当て",
+      "removeDept": "所属解除",
+      "confirmRemoveTitle": "部署メンバーシップ解除",
+      "confirmRemoveDesc": "部署「{{code}}」のメンバーシップを解除しますか？",
+      "confirmRemoveAction": "解除"
+    },
+    "confirm": {
+      "deactivateTitle": "アカウント無効化",
+      "deactivateDesc": "アカウント「{{loginId}}」を無効化しますか？ログインできなくなります。",
+      "activateTitle": "アカウント有効化",
+      "activateDesc": "アカウント「{{loginId}}」を再有効化しますか？"
+    },
+    "validation": {
+      "loginIdRequired": "機関ログインIDは必須です",
+      "loginIdMax": "ログインIDは50文字以内で入力してください",
+      "passwordMin": "パスワードは8文字以上で入力してください",
+      "firstNameMax": "名は150文字以内で入力してください",
+      "lastNameMax": "姓は150文字以内で入力してください",
+      "emailMax": "メールアドレスは255文字以内で入力してください",
+      "emailInvalid": "有効なメールアドレスを入力してください"
+    },
+    "errors": {
+      "forbidden": "職員・教員管理には管理者権限が必要です。",
       "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
     }
   }

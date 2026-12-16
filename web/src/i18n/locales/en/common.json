@@ -35,6 +35,8 @@
     "grades": "Grades",
     "departments": "Departments",
     "users": "Users",
+    "staff": "Staff",
+    "teachers": "Teachers",
     "roles": "Roles & Permissions",
     "settings": "Settings",
     "logout": "Sign out"
@@ -130,6 +132,90 @@
     },
     "errors": {
       "forbidden": "Permission denied. Your account does not have IT_Staff permission to manage student activation codes.",
+      "unexpected": "An unexpected error occurred. Please try again."
+    }
+  },
+  "staffTeachers": {
+    "staffTitle": "Staff Management",
+    "staffSubtitle": "Manage administrative staff accounts, profiles, status, and department memberships.",
+    "teacherTitle": "Teacher Management",
+    "teacherSubtitle": "Manage faculty accounts, profiles, status, and department assignments.",
+    "webRoleLabel": "Web Role",
+    "actions": {
+      "createStaff": "Create Staff",
+      "createTeacher": "Create Teacher",
+      "details": "Details",
+      "edit": "Edit",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "directory": {
+      "title": "Directory",
+      "totalCount": "{{count}} total accounts",
+      "loading": "Loading accounts...",
+      "empty": "No accounts match the current filters."
+    },
+    "filters": {
+      "search": "Search",
+      "searchPlaceholder": "Search by Login ID, name, or email...",
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "department": "Department",
+      "allDepartments": "All departments"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "table": {
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}}"
+    },
+    "form": {
+      "createStaffTitle": "Create Staff Account",
+      "createTeacherTitle": "Create Teacher Account",
+      "createSubtitle": "Create a new institutional account and optionally assign active departments.",
+      "editTitle": "Edit Profile",
+      "editSubtitle": "Update profile details for {{loginId}}.",
+      "departmentsLabel": "Assign Departments",
+      "createAction": "Create Account",
+      "saveChanges": "Save Changes",
+      "saving": "Saving..."
+    },
+    "detail": {
+      "title": "Account Details & Departments",
+      "loading": "Loading account details...",
+      "fullName": "Full Name",
+      "selectDept": "Select department",
+      "selectDeptPlaceholder": "Select department...",
+      "assignDept": "Assign",
+      "removeDept": "Remove membership",
+      "confirmRemoveTitle": "Remove Department Membership",
+      "confirmRemoveDesc": "Deactivate membership in department \"{{code}}\"?",
+      "confirmRemoveAction": "Remove"
+    },
+    "confirm": {
+      "deactivateTitle": "Deactivate Account",
+      "deactivateDesc": "Deactivate account \"{{loginId}}\"? They will no longer be able to sign in.",
+      "activateTitle": "Activate Account",
+      "activateDesc": "Reactivate account \"{{loginId}}\"?"
+    },
+    "validation": {
+      "loginIdRequired": "Institutional Login ID is required",
+      "loginIdMax": "Login ID must be at most 50 characters",
+      "passwordMin": "Password must be at least 8 characters",
+      "firstNameMax": "First name must be at most 150 characters",
+      "lastNameMax": "Last name must be at most 150 characters",
+      "emailMax": "Email must be at most 255 characters",
+      "emailInvalid": "Enter a valid email address"
+    },
+    "errors": {
+      "forbidden": "Administrator privileges are required for Staff & Teacher management.",
       "unexpected": "An unexpected error occurred. Please try again."
     }
   }
