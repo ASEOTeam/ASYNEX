@@ -35,6 +35,7 @@
     "grades": "Grades",
     "departments": "Departments",
     "academics": "Academics",
+    "timetable": "Timetable",
     "users": "Users",
     "staff": "Staff",
     "teachers": "Teachers",
@@ -434,6 +435,81 @@
     },
     "errors": {
       "forbidden": "Administrator privileges are required for Academic Management.",
+      "unexpected": "An unexpected error occurred. Please try again."
+    }
+  },
+  "timetable": {
+    "title": "Timetable Administration",
+    "subtitle": "Manage rooms, 08:00 bell schedules, weekly lesson rules, and view the weekly schedule.",
+    "tabs": {
+      "weekly": "Weekly Timetable",
+      "rules": "Lesson Rules",
+      "rooms": "Rooms",
+      "schedules": "Bell Schedules"
+    },
+    "fields": {
+      "building": "Building",
+      "capacity": "Capacity",
+      "room": "Room",
+      "weekday": "Weekday",
+      "period": "Period",
+      "time": "Time",
+      "teachers": "Teachers"
+    },
+    "placeholders": {
+      "selectRoom": "Select room...",
+      "selectPeriod": "Select period..."
+    },
+    "filters": {
+      "allWeekdays": "All weekdays",
+      "allRooms": "All rooms"
+    },
+    "weekdays": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "rooms": {
+      "subtitle": "Manage classrooms and capacities.",
+      "createTitle": "Create Room",
+      "editTitle": "Edit Room",
+      "formSubtitle": "Define room code, name, building, and capacity."
+    },
+    "schedules": {
+      "subtitle": "Bell schedules start the first lesson at 08:00.",
+      "createTitle": "Create Bell Schedule",
+      "formSubtitle": "Creates a standard 6-period schedule starting at 08:00.",
+      "createAction": "Create Schedule"
+    },
+    "rules": {
+      "subtitle": "Weekly recurring lesson assignments with conflict checking.",
+      "createTitle": "Create Lesson Rule",
+      "editTitle": "Edit Lesson Rule",
+      "formSubtitle": "Select course offering, room, weekday, period, groups, and teachers."
+    },
+    "confirm": {
+      "deleteRuleTitle": "Deactivate Lesson Rule",
+      "deleteRuleDesc": "Deactivate the weekly lesson rule for \"{{course}}\"?"
+    },
+    "messages": {
+      "loading": "Loading timetable data...",
+      "emptyWeekly": "No active weekly lesson rules scheduled.",
+      "saved": "Timetable record saved successfully."
+    },
+    "validation": {
+      "codeRequired": "Room code is required",
+      "nameRequired": "Name is required",
+      "capacityMin": "Capacity must be at least 1",
+      "offeringRequired": "Course offering is required",
+      "roomRequired": "Room is required",
+      "periodRequired": "Period is required"
+    },
+    "errors": {
+      "forbidden": "Administrator privileges are required for Timetable Administration.",
       "unexpected": "An unexpected error occurred. Please try again."
     }
   }

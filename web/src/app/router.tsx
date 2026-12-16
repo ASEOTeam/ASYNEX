@@ -12,6 +12,7 @@ import { TeacherManagementPage } from '@/features/staffTeachers/pages/TeacherMan
 import { DepartmentsPage } from '@/features/departments/pages/DepartmentsPage'
 import { RbacPage } from '@/features/rbac/pages/RbacPage'
 import { AcademicManagementPage } from '@/features/academics/pages/AcademicManagementPage'
+import { TimetableManagementPage } from '@/features/timetable/pages/TimetableManagementPage'
 
 import { UnauthorizedPage } from './UnauthorizedPage'
 
@@ -88,6 +89,10 @@ export const router = createBrowserRouter([
           {
             path: '/dashboard/academics',
             element: <AcademicManagementPage />,
+          },
+          {
+            path: '/dashboard/timetable',
+            element: <TimetableManagementPage />,
           },
         ],
       },
