@@ -512,5 +512,83 @@
       "forbidden": "Administrator privileges are required for Timetable Administration.",
       "unexpected": "An unexpected error occurred. Please try again."
     }
+  },
+  "announcements": {
+    "title": "Announcements",
+    "subtitle": "Create, edit, publish, and archive department-scoped announcements.",
+    "manageSubtitle": "Department-scoped announcements you are authorized to manage.",
+    "feedSubtitle": "Published announcements targeted to your account.",
+    "tabs": {
+      "manage": "Manage Announcements",
+      "feed": "My Feed"
+    },
+    "fields": {
+      "department": "Department",
+      "title": "Title",
+      "content": "Content",
+      "targetAll": "Target all students",
+      "audience": "Audience",
+      "targetedStudents": "{{count}} targeted students",
+      "publishedAt": "Published At"
+    },
+    "placeholders": {
+      "selectDepartment": "Select department..."
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "actions": {
+      "publish": "Publish",
+      "archive": "Archive"
+    },
+    "form": {
+      "createTitle": "Create Draft Announcement",
+      "editTitle": "Edit Draft Announcement",
+      "subtitle": "Draft announcements can be edited or deleted before publishing."
+    },
+    "confirm": {
+      "publishTitle": "Publish Announcement",
+      "publishDesc": "Publish \"{{title}}\" and dispatch notifications to targeted students?",
+      "archiveTitle": "Archive Announcement",
+      "archiveDesc": "Archive \"{{title}}\"? It will no longer appear in active feeds.",
+      "deleteTitle": "Delete Draft Announcement",
+      "deleteDesc": "Permanently delete draft \"{{title}}\"?"
+    },
+    "messages": {
+      "loading": "Loading announcements...",
+      "empty": "No announcements found.",
+      "saved": "Announcement saved.",
+      "published": "Announcement published.",
+      "archived": "Announcement archived.",
+      "deleted": "Draft announcement deleted."
+    },
+    "validation": {
+      "departmentRequired": "Department is required",
+      "titleRequired": "Title is required",
+      "titleMax": "Title must be at most 200 characters",
+      "contentRequired": "Content is required"
+    },
+    "errors": {
+      "forbidden": "You do not have announcements.publish permission or active department membership.",
+      "studentOnlyFeed": "The personal announcements feed (/me/announcements/) is restricted to student accounts on the backend.",
+      "unexpected": "An unexpected error occurred. Please try again."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "In-app notification inbox and unread status.",
+    "inboxTitle": "Notification Inbox",
+    "inboxSubtitle": "Connected to /api/v1/me/notifications/ (student accounts only on backend).",
+    "unreadBadge": "{{count}} unread",
+    "unread": "Unread",
+    "markRead": "Mark as read",
+    "loading": "Loading notifications...",
+    "empty": "No notifications found.",
+    "errors": {
+      "studentOnlyInbox": "The personal notifications inbox (/me/notifications/) is restricted to student accounts on the backend.",
+      "unexpected": "An unexpected error occurred. Please try again."
+    }
   }
 }

@@ -1,4 +1,5 @@
 import {
+  Bell,
   BookOpen,
   Building2,
   CalendarDays,
@@ -193,6 +194,14 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <NavLink
+              to="/dashboard/notifications"
+              aria-label={t('notifications.title')}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--muted)]"
+            >
+              <Bell className="h-4 w-4" />
+            </NavLink>
+
             <select
               aria-label={t('controls.language')}
               value={i18n.language}
