@@ -11,7 +11,8 @@
 | **Sprint 3 (Academic Management)** | Terms, Groups, Subjects, Course Offerings & Teaching Assignments integration | `feat/web-academic-management` | Merged to `develop` (`bf483d6`) | `typecheck`, `lint`, `vitest` 23/23, `build` passed |
 | **Sprint 4 (Timetable Admin)** | Rooms, 08:00 Bell Schedules, Weekly Lesson Rules & Weekly View integration | `feat/web-timetable-integration` | Merged to `develop` (`b172209`) | `typecheck`, `lint`, `vitest` 27/27, `build` passed |
 | **Sprint 5 (Announcements & Notifications)** | Department-scoped Announcements CRUD/publish/archive, Feed & Notifications Inbox | `feat/web-announcements-notifications` | Merged to `develop` (`2431333`) | `typecheck`, `lint`, `vitest` 31/31, `build` passed |
-| **Sprint 6 (Teacher Dashboard, Attendance & Grades)** | Teacher Workspace, Attendance Session/Roster/Records & Course Gradebook/Assessments/Final Grades | `feat/web-teacher-dashboard-attendance-grades` | Ready for PR | `typecheck`, `lint`, `vitest` 37/37, `build` passed |
+| **Sprint 6 (Teacher Dashboard, Attendance & Grades)** | Teacher Workspace, Attendance Session/Roster/Records & Course Gradebook/Assessments/Final Grades | `feat/web-teacher-dashboard-attendance-grades` | Merged to `develop` (`f9a52c6`) | `typecheck`, `lint`, `vitest` 37/37, `build` passed |
+| **Final Integration Fixes** | Shared `DashboardLayout` nested route, live `DashboardHomePage`, `/dashboard/users` redirect, route-level lazy loading | `fix/web-portal-final-integration` | Ready for PR | `typecheck`, `lint`, `vitest` 42/42, `build` passed |
 
 ---
 
@@ -26,3 +27,11 @@
 - Implemented `TeacherDashboardPage` (`/dashboard/teacher`), `TeacherAttendancePage` (`/dashboard/attendance`), and `TeacherGradesPage` (`/dashboard/grades`) protected by `RoleGuard allowedRoles={['teacher']}`.
 - Connected to `/api/v1/teacher/*`, `/api/v1/attendance/sessions/*`, and `/api/v1/grading/*` with 4-language translations (`en`, `uz`, `ru`, `ja`) and 6 new Vitest integration tests (`37/37` total passing).
 - Documented endpoints and known limitations in `web/docs/TEACHER_DASHBOARD_ATTENDANCE_GRADES.md`.
+
+## Final Web Portal Integration Fixes (`fix/web-portal-final-integration`)
+
+- Converted `DashboardLayout` into a shared nested layout route in `web/src/app/router.tsx` and removed duplicate wrappers from `DashboardHomePage` and `ModulePlaceholderPage`.
+- Replaced the outdated static `BACKEND_CAPABILITIES` table in `DashboardHomePage` with live role-appropriate counts and quick links.
+- Removed the obsolete `Users` sidebar link and redirected `/dashboard/users` to `/dashboard/staff`.
+- Added route-level `React.lazy` + `RouteSuspense` code splitting (reducing main chunk from `918.21 kB` to `727.19 kB`) and 5 regression tests in `web/src/test/layoutAndDashboard.test.tsx` (`42/42` passing).
+- Updated `web/docs/FINAL_INTEGRATION_AUDIT.md`.
