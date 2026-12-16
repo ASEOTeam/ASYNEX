@@ -61,6 +61,7 @@ const ROLE_NAV_ITEMS: Record<WebRole, NavItem[]> = {
   ],
   teacher: [
     { labelKey: 'nav.overview', to: '/dashboard', icon: LayoutDashboard, end: true },
+    { labelKey: 'nav.teacherWorkspace', to: '/dashboard/teacher', icon: BookOpen },
     { labelKey: 'nav.attendance', to: '/dashboard/attendance', icon: ListChecks },
     { labelKey: 'nav.grades', to: '/dashboard/grades', icon: ClipboardCheck },
   ],

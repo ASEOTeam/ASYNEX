@@ -28,6 +28,7 @@
   },
   "nav": {
     "overview": "Overview",
+    "teacherWorkspace": "Teacher Workspace",
     "students": "Students",
     "activationCodes": "Activation Codes",
     "announcements": "Announcements",
@@ -589,6 +590,129 @@
     "errors": {
       "studentOnlyInbox": "The personal notifications inbox (/me/notifications/) is restricted to student accounts on the backend.",
       "unexpected": "An unexpected error occurred. Please try again."
+    }
+  },
+  "teacherWorkspace": {
+    "title": "Teacher Workspace",
+    "subtitle": "Your assigned courses, student groups, weekly lesson rules, and daily timetable.",
+    "stats": {
+      "courses": "Assigned Courses",
+      "groups": "Assigned Groups",
+      "rules": "Weekly Lesson Rules"
+    },
+    "actions": {
+      "takeAttendance": "Take Attendance",
+      "openGradebook": "Open Gradebook"
+    },
+    "courses": {
+      "title": "Assigned Courses",
+      "subtitle": "Active course offerings assigned to you.",
+      "empty": "No assigned courses found."
+    },
+    "groups": {
+      "title": "Assigned Student Groups",
+      "subtitle": "Academic groups linked to your course offerings.",
+      "empty": "No assigned groups found."
+    },
+    "schedule": {
+      "title": "Timetable",
+      "subtitle": "Scheduled lessons from /api/v1/teacher/timetable/.",
+      "dateLabel": "Date",
+      "empty": "No lessons scheduled for the selected date."
+    },
+    "messages": {
+      "loading": "Loading teacher workspace..."
+    },
+    "errors": {
+      "forbidden": "Only teacher accounts can access the teacher workspace.",
+      "unexpected": "Failed to load teacher workspace data."
+    }
+  },
+  "attendance": {
+    "title": "Attendance",
+    "subtitle": "Open an attendance session for a lesson rule and record student statuses.",
+    "session": {
+      "title": "Session Selection",
+      "subtitle": "Open a new session for a lesson rule and date, or resume by Session ID."
+    },
+    "fields": {
+      "lessonRule": "Lesson Rule",
+      "date": "Lesson Date",
+      "sessionId": "Existing Session ID",
+      "note": "Note"
+    },
+    "placeholders": {
+      "selectRule": "Select lesson rule",
+      "sessionId": "Enter session UUID"
+    },
+    "actions": {
+      "openSession": "Open Session",
+      "loadSession": "Load Roster",
+      "saveRecords": "Save Attendance"
+    },
+    "roster": {
+      "title": "Student Roster"
+    },
+    "statuses": {
+      "P": "Present",
+      "A": "Absent",
+      "E": "Excused",
+      "L": "Late",
+      "unmarked": "Unmarked"
+    },
+    "messages": {
+      "sessionOpened": "Attendance session is ready.",
+      "loadingRoster": "Loading student roster...",
+      "emptyRoster": "No enrolled students found in this session.",
+      "saved": "Saved {{count}} attendance records."
+    },
+    "errors": {
+      "noRecordsSelected": "Select at least one student status before saving.",
+      "unexpected": "Failed to process attendance request."
+    }
+  },
+  "grading": {
+    "title": "Grades & Gradebook",
+    "subtitle": "Create assessments, record scores, and finalize course grades.",
+    "selectCourse": {
+      "title": "Course Selection",
+      "subtitle": "Choose one of your assigned course offerings."
+    },
+    "form": {
+      "subtitle": "Create a new assessment for the selected course."
+    },
+    "fields": {
+      "assessment": "Assessment",
+      "type": "Type",
+      "maxScore": "Max Score",
+      "assessmentScore": "Assessment Score",
+      "finalNumeric": "Final Score",
+      "finalLetter": "Letter Grade"
+    },
+    "actions": {
+      "createAssessment": "Create Assessment",
+      "saveAssessmentGrades": "Save Assessment Grades",
+      "saveFinalGrades": "Save Final Grades"
+    },
+    "gradebook": {
+      "title": "Course Gradebook",
+      "studentsLabel": "students"
+    },
+    "confirm": {
+      "finalTitle": "Confirm Final Grades",
+      "finalDesc": "Are you sure you want to submit final grades for {{count}} students? This updates official course results."
+    },
+    "messages": {
+      "loading": "Loading gradebook...",
+      "emptyStudents": "No enrolled students found for this course.",
+      "assessmentCreated": "Assessment created successfully.",
+      "gradesSaved": "Saved {{count}} assessment grades.",
+      "finalGradesSaved": "Saved {{count}} final grades."
+    },
+    "errors": {
+      "forbidden": "You do not have permission to manage grades for this course.",
+      "noGradesEntered": "Enter at least one valid grade before saving.",
+      "unexpected": "Failed to process grading request."
     }
   }
 }

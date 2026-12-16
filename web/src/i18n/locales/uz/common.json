@@ -28,6 +28,7 @@
   },
   "nav": {
     "overview": "Bosh sahifa",
+    "teacherWorkspace": "O'qituvchi kabineti",
     "students": "Talabalar",
     "activationCodes": "Aktivatsiya kodlari",
     "announcements": "E'lonlar",
@@ -589,6 +590,129 @@
     "errors": {
       "studentOnlyInbox": "Shaxsiy bildirishnomalar qutisi (/me/notifications/) backendda faqat talaba akkauntlari uchun ochiq.",
       "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
+    }
+  },
+  "teacherWorkspace": {
+    "title": "O'qituvchi kabineti",
+    "subtitle": "Sizga biriktirilgan fanlar, talaba guruhlari, haftalik dars qoidalari va kunlik jadval.",
+    "stats": {
+      "courses": "Biriktirilgan fanlar",
+      "groups": "Biriktirilgan guruhlar",
+      "rules": "Haftalik dars qoidalari"
+    },
+    "actions": {
+      "takeAttendance": "Davomat olish",
+      "openGradebook": "Baholar jurnali"
+    },
+    "courses": {
+      "title": "Biriktirilgan fanlar",
+      "subtitle": "Sizga biriktirilgan faol fan takliflari.",
+      "empty": "Biriktirilgan fanlar topilmadi."
+    },
+    "groups": {
+      "title": "Biriktirilgan guruhlar",
+      "subtitle": "Fanlaringizga bog'langan akademik guruhlar.",
+      "empty": "Biriktirilgan guruhlar topilmadi."
+    },
+    "schedule": {
+      "title": "Dars jadvali",
+      "subtitle": "/api/v1/teacher/timetable/ orqali olingan darslar.",
+      "dateLabel": "Sana",
+      "empty": "Tanlangan sana uchun darslar topilmadi."
+    },
+    "messages": {
+      "loading": "O'qituvchi kabineti yuklanmoqda..."
+    },
+    "errors": {
+      "forbidden": "O'qituvchi kabinetiga faqat o'qituvchi akkauntlari kira oladi.",
+      "unexpected": "O'qituvchi ma'lumotlarini yuklashda xatolik yuz berdi."
+    }
+  },
+  "attendance": {
+    "title": "Davomat",
+    "subtitle": "Dars qoidasi bo'yicha davomat sessiyasini oching va talabalar holatini belgilang.",
+    "session": {
+      "title": "Sessiyani tanlash",
+      "subtitle": "Dars qoidasi va sana bo'yicha yangi sessiya oching yoki sessiya ID orqali yuklang."
+    },
+    "fields": {
+      "lessonRule": "Dars qoidasi",
+      "date": "Dars sanasi",
+      "sessionId": "Mavjud sessiya ID",
+      "note": "Izoh"
+    },
+    "placeholders": {
+      "selectRule": "Dars qoidasini tanlang",
+      "sessionId": "Sessiya UUID kiriting"
+    },
+    "actions": {
+      "openSession": "Sessiya ochish",
+      "loadSession": "Ro'yxatni yuklash",
+      "saveRecords": "Davomatni saqlash"
+    },
+    "roster": {
+      "title": "Talabalar ro'yxati"
+    },
+    "statuses": {
+      "P": "Kelgan",
+      "A": "Kelmagan",
+      "E": "Sababli",
+      "L": "Kechikkan",
+      "unmarked": "Belgilanmagan"
+    },
+    "messages": {
+      "sessionOpened": "Davomat sessiyasi tayyor.",
+      "loadingRoster": "Talabalar ro'yxati yuklanmoqda...",
+      "emptyRoster": "Ushbu sessiyada yozilgan talabalar topilmadi.",
+      "saved": "{{count}} ta davomat yozuvi saqlandi."
+    },
+    "errors": {
+      "noRecordsSelected": "Saqlashdan oldin kamida bitta talaba holatini tanlang.",
+      "unexpected": "Davomat so'rovini bajarishda xatolik yuz berdi."
+    }
+  },
+  "grading": {
+    "title": "Baholar va Jurnal",
+    "subtitle": "Baholash turlarini yarating, ballarni kiriting va yakuniy baholarni saqlang.",
+    "selectCourse": {
+      "title": "Fanni tanlash",
+      "subtitle": "Biriktirilgan fanlardan birini tanlang."
+    },
+    "form": {
+      "subtitle": "Tanlangan fan uchun yangi baholash topshirig'i yarating."
+    },
+    "fields": {
+      "assessment": "Topshiriq",
+      "type": "Turi",
+      "maxScore": "Maksimal ball",
+      "assessmentScore": "Topshiriq bali",
+      "finalNumeric": "Yakuniy ball",
+      "finalLetter": "Harf baho"
+    },
+    "actions": {
+      "createAssessment": "Topshiriq yaratish",
+      "saveAssessmentGrades": "Topshiriq baholarini saqlash",
+      "saveFinalGrades": "Yakuniy baholarni saqlash"
+    },
+    "gradebook": {
+      "title": "Fan baholar jurnali",
+      "studentsLabel": "talaba"
+    },
+    "confirm": {
+      "finalTitle": "Yakuniy baholarni tasdiqlash",
+      "finalDesc": "{{count}} nafar talaba uchun yakuniy baholarni saqlashga ishonchingiz komilmi? Bu rasmiy natijalarni yangilaydi."
+    },
+    "messages": {
+      "loading": "Baholar jurnali yuklanmoqda...",
+      "emptyStudents": "Ushbu fanda talabalar topilmadi.",
+      "assessmentCreated": "Baholash topshirig'i muvaffaqiyatli yaratildi.",
+      "gradesSaved": "{{count}} ta topshiriq bahosi saqlandi.",
+      "finalGradesSaved": "{{count}} ta yakuniy baho saqlandi."
+    },
+    "errors": {
+      "forbidden": "Ushbu fan baholarini boshqarish uchun ruxsatingiz yo'q.",
+      "noGradesEntered": "Saqlashdan oldin kamida bitta to'g'ri baho kiriting.",
+      "unexpected": "Baholash so'rovini bajarishda xatolik yuz berdi."
     }
   }
 }
