@@ -218,5 +218,136 @@
       "forbidden": "Administrator privileges are required for Staff & Teacher management.",
       "unexpected": "An unexpected error occurred. Please try again."
     }
+  },
+  "departments": {
+    "title": "Departments",
+    "subtitle": "Manage institutional departments and staff/faculty memberships.",
+    "actions": {
+      "create": "Create Department",
+      "members": "Members"
+    },
+    "directory": {
+      "title": "Department Directory",
+      "totalCount": "{{count}} total departments",
+      "loading": "Loading departments...",
+      "empty": "No departments match the current filters."
+    },
+    "filters": {
+      "searchPlaceholder": "Search by code or name..."
+    },
+    "fields": {
+      "code": "Department Code",
+      "name": "Department Name"
+    },
+    "form": {
+      "createTitle": "Create Department",
+      "createSubtitle": "Create a new institutional department.",
+      "editTitle": "Edit Department",
+      "editSubtitle": "Update details for {{code}}.",
+      "createAction": "Create Department"
+    },
+    "members": {
+      "title": "Department Memberships",
+      "loading": "Loading memberships...",
+      "listLabel": "Assigned Members",
+      "empty": "No memberships assigned to this department.",
+      "selectUser": "Select user",
+      "selectUserPlaceholder": "Select staff or teacher...",
+      "assign": "Assign",
+      "toggle": "Toggle membership",
+      "remove": "Remove",
+      "confirmRemoveTitle": "Remove Membership",
+      "confirmRemoveDesc": "Deactivate department membership for \"{{loginId}}\"?"
+    },
+    "confirm": {
+      "deactivateTitle": "Deactivate Department",
+      "deactivateDesc": "Deactivate department \"{{code}}\"?",
+      "activateTitle": "Activate Department",
+      "activateDesc": "Reactivate department \"{{code}}\"?"
+    },
+    "validation": {
+      "codeRequired": "Department code is required",
+      "codeMax": "Code must be at most 32 characters",
+      "nameRequired": "Department name is required",
+      "nameMax": "Name must be at most 200 characters"
+    },
+    "errors": {
+      "forbidden": "Administrator privileges are required to manage departments.",
+      "unexpected": "An unexpected error occurred. Please try again."
+    }
+  },
+  "rbac": {
+    "title": "Roles & Permissions (RBAC)",
+    "subtitle": "Manage institutional roles, permission bindings, and user role assignments.",
+    "actions": {
+      "createRole": "Create Role"
+    },
+    "roles": {
+      "title": "Institutional Roles",
+      "subtitle": "Configure roles and linked backend permissions.",
+      "loading": "Loading roles...",
+      "empty": "No roles configured yet."
+    },
+    "permissions": {
+      "title": "System Permissions",
+      "subtitle": "Read-only canonical backend permissions.",
+      "loading": "Loading permissions...",
+      "empty": "No active permissions found."
+    },
+    "fields": {
+      "code": "Role Code",
+      "name": "Role Name",
+      "description": "Description",
+      "scope": "Scope",
+      "permissions": "Permissions"
+    },
+    "scopes": {
+      "any": "Any (Global or Department)",
+      "global": "Global Only",
+      "department": "Department-Scoped Only"
+    },
+    "form": {
+      "createTitle": "Create Role",
+      "createSubtitle": "Define a new RBAC role and link permissions.",
+      "editTitle": "Edit Role",
+      "editSubtitle": "Update role {{code}} and its permissions.",
+      "createAction": "Create Role"
+    },
+    "assignments": {
+      "title": "Role Assignments",
+      "subtitle": "Assign roles globally or scoped to a department.",
+      "selectUser": "Select user for role",
+      "selectUserPlaceholder": "Select user...",
+      "selectRole": "Select role",
+      "selectRolePlaceholder": "Select role...",
+      "selectDepartment": "Select department scope",
+      "globalScopeOption": "Global (No Department)",
+      "assignAction": "Assign Role",
+      "empty": "No active role assignments.",
+      "revoke": "Revoke",
+      "confirmRevokeTitle": "Revoke Role Assignment",
+      "confirmRevokeDesc": "Revoke role \"{{roleCode}}\" from \"{{loginId}}\"?"
+    },
+    "inspector": {
+      "title": "Effective Permissions Inspector",
+      "subtitle": "Inspect active permissions resolved by the backend for a user.",
+      "selectUser": "Inspect user",
+      "selectUserPlaceholder": "Select user...",
+      "selectDepartment": "Department scope",
+      "globalOnlyOption": "Global Only",
+      "prompt": "Select a user to inspect effective permissions.",
+      "loading": "Inspecting permissions...",
+      "empty": "This user has no active permissions in the selected scope."
+    },
+    "validation": {
+      "codeRequired": "Role code is required",
+      "codeMax": "Role code must be at most 64 characters",
+      "nameRequired": "Role name is required",
+      "nameMax": "Role name must be at most 150 characters"
+    },
+    "errors": {
+      "forbidden": "Administrator privileges are required to manage RBAC.",
+      "unexpected": "An unexpected error occurred. Please try again."
+    }
   }
 }

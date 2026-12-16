@@ -218,5 +218,136 @@
       "forbidden": "職員・教員管理には管理者権限が必要です。",
       "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
     }
+  },
+  "departments": {
+    "title": "部署管理",
+    "subtitle": "大学の部署および職員・教員メンバーシップを管理します。",
+    "actions": {
+      "create": "部署を作成",
+      "members": "メンバー"
+    },
+    "directory": {
+      "title": "部署一覧",
+      "totalCount": "合計 {{count}} 部署",
+      "loading": "部署を読み込み中...",
+      "empty": "条件に一致する部署がありません。"
+    },
+    "filters": {
+      "searchPlaceholder": "コードまたは名称で検索..."
+    },
+    "fields": {
+      "code": "部署コード",
+      "name": "部署名"
+    },
+    "form": {
+      "createTitle": "部署作成",
+      "createSubtitle": "新しい部署を作成します。",
+      "editTitle": "部署編集",
+      "editSubtitle": "{{code}} の情報を更新します。",
+      "createAction": "部署を作成"
+    },
+    "members": {
+      "title": "部署メンバーシップ",
+      "loading": "メンバーシップを読み込み中...",
+      "listLabel": "割り当て済みメンバー",
+      "empty": "この部署に割り当てられたメンバーはいません。",
+      "selectUser": "ユーザーを選択",
+      "selectUserPlaceholder": "職員または教員を選択...",
+      "assign": "割り当て",
+      "toggle": "状態切替",
+      "remove": "解除",
+      "confirmRemoveTitle": "メンバーシップ解除",
+      "confirmRemoveDesc": "「{{loginId}}」の部署メンバーシップを解除しますか？"
+    },
+    "confirm": {
+      "deactivateTitle": "部署の無効化",
+      "deactivateDesc": "部署「{{code}}」を無効化しますか？",
+      "activateTitle": "部署の有効化",
+      "activateDesc": "部署「{{code}}」を再有効化しますか？"
+    },
+    "validation": {
+      "codeRequired": "部署コードは必須です",
+      "codeMax": "部署コードは32文字以内で入力してください",
+      "nameRequired": "部署名は必須です",
+      "nameMax": "部署名は200文字以内で入力してください"
+    },
+    "errors": {
+      "forbidden": "部署管理には管理者権限が必要です。",
+      "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+    }
+  },
+  "rbac": {
+    "title": "ロールと権限 (RBAC)",
+    "subtitle": "ロール、権限の紐付け、およびユーザーへのロール割り当てを管理します。",
+    "actions": {
+      "createRole": "ロール作成"
+    },
+    "roles": {
+      "title": "ロール一覧",
+      "subtitle": "ロールとバックエンド権限を設定します。",
+      "loading": "ロールを読み込み中...",
+      "empty": "ロールがまだ登録されていません。"
+    },
+    "permissions": {
+      "title": "システム権限",
+      "subtitle": "バックエンド定義の権限（閲覧専用）。",
+      "loading": "権限を読み込み中...",
+      "empty": "有効な権限が見つかりません。"
+    },
+    "fields": {
+      "code": "ロールコード",
+      "name": "ロール名",
+      "description": "説明",
+      "scope": "スコープ",
+      "permissions": "権限"
+    },
+    "scopes": {
+      "any": "任意（グローバルまたは部署）",
+      "global": "グローバルのみ",
+      "department": "部署スコープのみ"
+    },
+    "form": {
+      "createTitle": "ロール作成",
+      "createSubtitle": "新しいRBACロールを作成し権限を紐付けます。",
+      "editTitle": "ロール編集",
+      "editSubtitle": "ロール {{code}} と権限を更新します。",
+      "createAction": "ロール作成"
+    },
+    "assignments": {
+      "title": "ロール割り当て",
+      "subtitle": "グローバルまたは部署単位でロールを割り当てます。",
+      "selectUser": "ロール対象ユーザー",
+      "selectUserPlaceholder": "ユーザーを選択...",
+      "selectRole": "ロールを選択",
+      "selectRolePlaceholder": "ロールを選択...",
+      "selectDepartment": "部署スコープ",
+      "globalScopeOption": "グローバル（部署なし）",
+      "assignAction": "ロールを割り当て",
+      "empty": "有効なロール割り当てはありません。",
+      "revoke": "取り消し",
+      "confirmRevokeTitle": "ロール割り当て取り消し",
+      "confirmRevokeDesc": "「{{loginId}}」からロール「{{roleCode}}」を取り消しますか？"
+    },
+    "inspector": {
+      "title": "有効権限インスペクター",
+      "subtitle": "バックエンドが解決したユーザーの有効な権限を確認します。",
+      "selectUser": "ユーザーを検査",
+      "selectUserPlaceholder": "ユーザーを選択...",
+      "selectDepartment": "部署スコープ",
+      "globalOnlyOption": "グローバルのみ",
+      "prompt": "有効な権限を確認するユーザーを選択してください。",
+      "loading": "権限を確認中...",
+      "empty": "選択したスコープに有効な権限はありません。"
+    },
+    "validation": {
+      "codeRequired": "ロールコードは必須です",
+      "codeMax": "ロールコードは64文字以内で入力してください",
+      "nameRequired": "ロール名は必須です",
+      "nameMax": "ロール名は150文字以内で入力してください"
+    },
+    "errors": {
+      "forbidden": "RBAC管理には管理者権限が必要です。",
+      "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+    }
   }
 }
