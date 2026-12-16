@@ -7,7 +7,8 @@
 | **Sprint 0** | Independent Web Portal Foundation & Auth (`/login`, `/dashboard`, `RoleGuard`, i18n, theme) | `feat/web-portal-foundation` | Merged to `develop` | `typecheck`, `lint`, `vitest`, `build` passed |
 | **Sprint 1** | Student Management & Activation Codes (`students/provision/`, `students/reissue-activation/`) | `feat/web-student-management` | Merged to `develop` (`d8259bf`) | `typecheck`, `lint`, `vitest` 10/10, `build` passed |
 | **Sprint 1 (Staff & Teachers)** | Full Staff & Teacher Management integrated with Django REST APIs (`/accounts/users/*`, `/organization/departments/`, `/organization/memberships/*`) | `feat/web-staff-teacher-integration` | Merged to `develop` (`7c5de3a`) | `typecheck`, `lint`, `vitest` 15/15, `build` passed |
-| **Sprint 2 (Departments & RBAC)** | Full Department, Membership, Role, Assignment & Effective Permissions integration | `feat/web-departments-rbac-integration` | Ready for PR | `typecheck`, `lint`, `vitest` 19/19, `build` passed |
+| **Sprint 2 (Departments & RBAC)** | Full Department, Membership, Role, Assignment & Effective Permissions integration | `feat/web-departments-rbac-integration` | Merged to `develop` (`cd2f45f`) | `typecheck`, `lint`, `vitest` 19/19, `build` passed |
+| **Sprint 3 (Academic Management)** | Terms, Groups, Subjects, Course Offerings & Teaching Assignments integration | `feat/web-academic-management` | Ready for PR | `typecheck`, `lint`, `vitest` 23/23, `build` passed |
 
 ---
 

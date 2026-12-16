@@ -34,6 +34,7 @@
     "attendance": "Davomat",
     "grades": "Baholar",
     "departments": "Bo'limlar",
+    "academics": "Akademik bo'lim",
     "users": "Foydalanuvchilar",
     "staff": "Xodimlar",
     "teachers": "O'qituvchilar",
@@ -347,6 +348,92 @@
     },
     "errors": {
       "forbidden": "RBAC ni boshqarish uchun administrator ruxsati talab qilinadi.",
+      "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
+    }
+  },
+  "academics": {
+    "title": "Akademik boshqaruv",
+    "subtitle": "Semestrlar, guruhlar, fanlar, kurslar va o'qituvchi biriktirishlarni boshqarish.",
+    "tabs": {
+      "terms": "Semestrlar",
+      "groups": "Guruhlar",
+      "subjects": "Fanlar",
+      "offerings": "Kurs takliflari",
+      "assignments": "O'qituvchi biriktirish"
+    },
+    "fields": {
+      "code": "Kod",
+      "name": "Nomi",
+      "startDate": "Boshlanish sanasi",
+      "endDate": "Tugash sanasi",
+      "credits": "Kreditlar",
+      "term": "Semestr",
+      "subject": "Fan",
+      "groups": "Akademik guruhlar",
+      "offering": "Kurs taklifi",
+      "teacher": "O'qituvchi"
+    },
+    "placeholders": {
+      "selectTerm": "Semestrni tanlang...",
+      "selectSubject": "Fanni tanlang...",
+      "selectOffering": "Kurs taklifini tanlang...",
+      "selectTeacher": "O'qituvchini tanlang..."
+    },
+    "filters": {
+      "allTerms": "Barcha semestrlar"
+    },
+    "terms": {
+      "subtitle": "Akademik semestrlar va sanalarni sozlash.",
+      "createTitle": "Semestr yaratish",
+      "editTitle": "Semestrni tahrirlash",
+      "formSubtitle": "Semestr nomi va boshlanish/tugash sanalarini kiriting."
+    },
+    "groups": {
+      "subtitle": "Har bir semestr bo'yicha talaba guruhlarini boshqarish.",
+      "createTitle": "Guruh yaratish",
+      "editTitle": "Guruhni tahrirlash",
+      "formSubtitle": "Guruh kodi, nomi va semestrni belgilang."
+    },
+    "subjects": {
+      "subtitle": "Fanlar va kredit miqdorlarini boshqarish.",
+      "createTitle": "Fan yaratish",
+      "editTitle": "Fanni tahrirlash",
+      "formSubtitle": "Fan kodi, nomi va kreditini kiriting."
+    },
+    "offerings": {
+      "subtitle": "Fanlar, semestrlar va guruhlarni bog'lash.",
+      "createTitle": "Kurs yaratish",
+      "editTitle": "Kursni tahrirlash",
+      "formSubtitle": "Kurs kodi, fani, semestri va guruhlarini belgilang."
+    },
+    "assignments": {
+      "subtitle": "Faol o'qituvchilarni kurslarga biriktirish.",
+      "assignAction": "O'qituvchini biriktirish"
+    },
+    "confirm": {
+      "toggleTitle": "Holatni o'zgartirish",
+      "toggleDesc": "Ushbu akademik yozuv holati o'zgartirilsinmi?",
+      "removeAssignTitle": "Biriktirishni o'chirish",
+      "removeAssignDesc": "\"{{teacher}}\" ni \"{{course}}\" kursidan olib tashlansinmi?"
+    },
+    "messages": {
+      "loading": "Akademik ma'lumotlar yuklanmoqda...",
+      "empty": "Hech qanday yozuv topilmadi.",
+      "saved": "Akademik ma'lumot muvaffaqiyatli saqlandi."
+    },
+    "validation": {
+      "codeRequired": "Kod kiritilishi shart",
+      "nameRequired": "Nom kiritilishi shart",
+      "startDateRequired": "Boshlanish sanasi shart",
+      "endDateRequired": "Tugash sanasi shart",
+      "endBeforeStart": "Tugash sanasi boshlanish sanasidan oldin bo'lishi mumkin emas",
+      "termRequired": "Semestr tanlanishi shart",
+      "subjectRequired": "Fan tanlanishi shart",
+      "creditsMin": "Kredit kamida 1 bo'lishi kerak",
+      "creditsMax": "Kredit ko'pi bilan 30 bo'lishi kerak"
+    },
+    "errors": {
+      "forbidden": "Akademik boshqaruv uchun administrator ruxsati talab qilinadi.",
       "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
     }
   }
