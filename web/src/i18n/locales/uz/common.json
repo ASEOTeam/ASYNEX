@@ -35,6 +35,7 @@
     "grades": "Baholar",
     "departments": "Bo'limlar",
     "academics": "Akademik bo'lim",
+    "timetable": "Dars jadvali",
     "users": "Foydalanuvchilar",
     "staff": "Xodimlar",
     "teachers": "O'qituvchilar",
@@ -434,6 +435,81 @@
     },
     "errors": {
       "forbidden": "Akademik boshqaruv uchun administrator ruxsati talab qilinadi.",
+      "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
+    }
+  },
+  "timetable": {
+    "title": "Dars jadvalini boshqarish",
+    "subtitle": "Xonalar, 08:00 qo'ng'iroq jadvallari va haftalik dars qoidalarini boshqarish.",
+    "tabs": {
+      "weekly": "Haftalik jadval",
+      "rules": "Dars qoidalari",
+      "rooms": "Xonalar",
+      "schedules": "Qo'ng'iroq jadvallari"
+    },
+    "fields": {
+      "building": "Bino",
+      "capacity": "Sig'im",
+      "room": "Xona",
+      "weekday": "Hafta kuni",
+      "period": "Para",
+      "time": "Vaqt",
+      "teachers": "O'qituvchilar"
+    },
+    "placeholders": {
+      "selectRoom": "Xonani tanlang...",
+      "selectPeriod": "Parani tanlang..."
+    },
+    "filters": {
+      "allWeekdays": "Barcha kunlar",
+      "allRooms": "Barcha xonalar"
+    },
+    "weekdays": {
+      "1": "Dushanba",
+      "2": "Seshanba",
+      "3": "Chorshanba",
+      "4": "Payshanba",
+      "5": "Juma",
+      "6": "Shanba",
+      "7": "Yakshanba"
+    },
+    "rooms": {
+      "subtitle": "Auditoriyalar va ularning sig'imini boshqarish.",
+      "createTitle": "Xona yaratish",
+      "editTitle": "Xonani tahrirlash",
+      "formSubtitle": "Xona kodi, nomi, binosi va sig'imini kiriting."
+    },
+    "schedules": {
+      "subtitle": "Qo'ng'iroq jadvallari birinchi darsni 08:00 da boshlaydi.",
+      "createTitle": "Qo'ng'iroq jadvali yaratish",
+      "formSubtitle": "08:00 dan boshlanadigan standart 6 parali jadval yaratadi.",
+      "createAction": "Jadval yaratish"
+    },
+    "rules": {
+      "subtitle": "To'qnashuv tekshiruvi bilan haftalik dars qoidalari.",
+      "createTitle": "Dars qoidasi yaratish",
+      "editTitle": "Dars qoidasini tahrirlash",
+      "formSubtitle": "Kurs, xona, hafta kuni, para, guruh va o'qituvchilarni tanlang."
+    },
+    "confirm": {
+      "deleteRuleTitle": "Dars qoidasini o'chirish",
+      "deleteRuleDesc": "\"{{course}}\" uchun haftalik dars qoidasi nofaol qilinsinmi?"
+    },
+    "messages": {
+      "loading": "Jadval ma'lumotlari yuklanmoqda...",
+      "emptyWeekly": "Faol haftalik dars qoidalari topilmadi.",
+      "saved": "Jadval ma'lumoti muvaffaqiyatli saqlandi."
+    },
+    "validation": {
+      "codeRequired": "Xona kodi kiritilishi shart",
+      "nameRequired": "Nom kiritilishi shart",
+      "capacityMin": "Sig'im kamida 1 bo'lishi kerak",
+      "offeringRequired": "Kurs tanlanishi shart",
+      "roomRequired": "Xona tanlanishi shart",
+      "periodRequired": "Para tanlanishi shart"
+    },
+    "errors": {
+      "forbidden": "Dars jadvalini boshqarish uchun administrator ruxsati talab qilinadi.",
       "unexpected": "Kutilmagan xatolik yuz berdi. Qaytadan urinib ko'ring."
     }
   }
