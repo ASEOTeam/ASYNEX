@@ -7,6 +7,8 @@ import { DashboardHomePage } from '@/features/dashboard/pages/DashboardHomePage'
 import { ModulePlaceholderPage } from '@/features/dashboard/pages/ModulePlaceholderPage'
 import { ActivationCodesPage } from '@/features/students/pages/ActivationCodesPage'
 import { StudentManagementPage } from '@/features/students/pages/StudentManagementPage'
+import { StaffManagementPage } from '@/features/staffTeachers/pages/StaffManagementPage'
+import { TeacherManagementPage } from '@/features/staffTeachers/pages/TeacherManagementPage'
 
 import { UnauthorizedPage } from './UnauthorizedPage'
 
@@ -63,6 +65,14 @@ export const router = createBrowserRouter([
                 endpointNote="Pending backend: GET /api/v1/accounts/users/"
               />
             ),
+          },
+          {
+            path: '/dashboard/staff',
+            element: <StaffManagementPage />,
+          },
+          {
+            path: '/dashboard/teachers',
+            element: <TeacherManagementPage />,
           },
           {
             path: '/dashboard/departments',
