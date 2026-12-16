@@ -11,6 +11,7 @@ import { StaffManagementPage } from '@/features/staffTeachers/pages/StaffManagem
 import { TeacherManagementPage } from '@/features/staffTeachers/pages/TeacherManagementPage'
 import { DepartmentsPage } from '@/features/departments/pages/DepartmentsPage'
 import { RbacPage } from '@/features/rbac/pages/RbacPage'
+import { AcademicManagementPage } from '@/features/academics/pages/AcademicManagementPage'
 
 import { UnauthorizedPage } from './UnauthorizedPage'
 
@@ -83,6 +84,10 @@ export const router = createBrowserRouter([
           {
             path: '/dashboard/roles',
             element: <RbacPage />,
+          },
+          {
+            path: '/dashboard/academics',
+            element: <AcademicManagementPage />,
           },
         ],
       },

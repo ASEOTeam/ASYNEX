@@ -34,6 +34,7 @@
     "attendance": "出席管理",
     "grades": "成績管理",
     "departments": "部署",
+    "academics": "学務管理",
     "users": "ユーザー",
     "staff": "職員",
     "teachers": "教員",
@@ -347,6 +348,92 @@
     },
     "errors": {
       "forbidden": "RBAC管理には管理者権限が必要です。",
+      "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+    }
+  },
+  "academics": {
+    "title": "学務管理",
+    "subtitle": "学期、学生グループ、科目、開講科目、および担当教員を管理します。",
+    "tabs": {
+      "terms": "学期",
+      "groups": "グループ",
+      "subjects": "科目",
+      "offerings": "開講科目",
+      "assignments": "担当割り当て"
+    },
+    "fields": {
+      "code": "コード",
+      "name": "名称",
+      "startDate": "開始日",
+      "endDate": "終了日",
+      "credits": "単位数",
+      "term": "学期",
+      "subject": "科目",
+      "groups": "グループ",
+      "offering": "開講科目",
+      "teacher": "教員"
+    },
+    "placeholders": {
+      "selectTerm": "学期を選択...",
+      "selectSubject": "科目を選択...",
+      "selectOffering": "開講科目を選択...",
+      "selectTeacher": "教員を選択..."
+    },
+    "filters": {
+      "allTerms": "すべての学期"
+    },
+    "terms": {
+      "subtitle": "学期と期間を設定します。",
+      "createTitle": "学期を作成",
+      "editTitle": "学期を編集",
+      "formSubtitle": "学期名と開始日・終了日を入力してください。"
+    },
+    "groups": {
+      "subtitle": "学期ごとの学生グループを管理します。",
+      "createTitle": "グループを作成",
+      "editTitle": "グループを編集",
+      "formSubtitle": "グループコード、名称、学期を設定します。"
+    },
+    "subjects": {
+      "subtitle": "科目と単位数を管理します。",
+      "createTitle": "科目を作成",
+      "editTitle": "科目を編集",
+      "formSubtitle": "科目コード、名称、単位数を入力してください。"
+    },
+    "offerings": {
+      "subtitle": "科目、学期、およびグループを紐付けます。",
+      "createTitle": "開講科目を作成",
+      "editTitle": "開講科目を編集",
+      "formSubtitle": "コード、科目、学期、および対象グループを設定します。"
+    },
+    "assignments": {
+      "subtitle": "有効な教員を開講科目に割り当てます。",
+      "assignAction": "教員を割り当て"
+    },
+    "confirm": {
+      "toggleTitle": "ステータス変更",
+      "toggleDesc": "この学務レコードの有効状態を更新しますか？",
+      "removeAssignTitle": "担当割り当て解除",
+      "removeAssignDesc": "「{{teacher}}」の「{{course}}」担当を解除しますか？"
+    },
+    "messages": {
+      "loading": "学務データを読み込み中...",
+      "empty": "レコードが見つかりません。",
+      "saved": "学務レコードを保存しました。"
+    },
+    "validation": {
+      "codeRequired": "コードは必須です",
+      "nameRequired": "名称は必須です",
+      "startDateRequired": "開始日は必須です",
+      "endDateRequired": "終了日は必須です",
+      "endBeforeStart": "終了日は開始日より前にできません",
+      "termRequired": "学期は必須です",
+      "subjectRequired": "科目は必須です",
+      "creditsMin": "単位数は1以上にしてください",
+      "creditsMax": "単位数は30以下にしてください"
+    },
+    "errors": {
+      "forbidden": "学務管理には管理者権限が必要です。",
       "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
     }
   }

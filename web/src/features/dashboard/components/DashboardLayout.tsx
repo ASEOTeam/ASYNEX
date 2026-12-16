@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Building2,
   ClipboardCheck,
   GraduationCap,
@@ -43,6 +44,7 @@ const ROLE_NAV_ITEMS: Record<WebRole, NavItem[]> = {
     { labelKey: 'nav.staff', to: '/dashboard/staff', icon: UserCog },
     { labelKey: 'nav.teachers', to: '/dashboard/teachers', icon: GraduationCap },
     { labelKey: 'nav.departments', to: '/dashboard/departments', icon: Building2 },
+    { labelKey: 'nav.academics', to: '/dashboard/academics', icon: BookOpen },
     { labelKey: 'nav.roles', to: '/dashboard/roles', icon: ShieldCheck },
     { labelKey: 'nav.students', to: '/dashboard/students', icon: GraduationCap },
     { labelKey: 'nav.activationCodes', to: '/dashboard/activation-codes', icon: KeyRound },

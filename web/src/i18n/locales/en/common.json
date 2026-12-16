@@ -34,6 +34,7 @@
     "attendance": "Attendance",
     "grades": "Grades",
     "departments": "Departments",
+    "academics": "Academics",
     "users": "Users",
     "staff": "Staff",
     "teachers": "Teachers",
@@ -347,6 +348,92 @@
     },
     "errors": {
       "forbidden": "Administrator privileges are required to manage RBAC.",
+      "unexpected": "An unexpected error occurred. Please try again."
+    }
+  },
+  "academics": {
+    "title": "Academic Management",
+    "subtitle": "Manage academic terms, groups, subjects, course offerings, and teaching assignments.",
+    "tabs": {
+      "terms": "Terms",
+      "groups": "Groups",
+      "subjects": "Subjects",
+      "offerings": "Course Offerings",
+      "assignments": "Teaching Assignments"
+    },
+    "fields": {
+      "code": "Code",
+      "name": "Name",
+      "startDate": "Start Date",
+      "endDate": "End Date",
+      "credits": "Credits",
+      "term": "Academic Term",
+      "subject": "Subject",
+      "groups": "Academic Groups",
+      "offering": "Course Offering",
+      "teacher": "Teacher"
+    },
+    "placeholders": {
+      "selectTerm": "Select term...",
+      "selectSubject": "Select subject...",
+      "selectOffering": "Select course offering...",
+      "selectTeacher": "Select teacher..."
+    },
+    "filters": {
+      "allTerms": "All terms"
+    },
+    "terms": {
+      "subtitle": "Configure academic semesters and date ranges.",
+      "createTitle": "Create Term",
+      "editTitle": "Edit Term",
+      "formSubtitle": "Define the term name and start/end dates."
+    },
+    "groups": {
+      "subtitle": "Manage student academic groups per term.",
+      "createTitle": "Create Group",
+      "editTitle": "Edit Group",
+      "formSubtitle": "Define the group code, name, and academic term."
+    },
+    "subjects": {
+      "subtitle": "Manage institutional subjects and credit values.",
+      "createTitle": "Create Subject",
+      "editTitle": "Edit Subject",
+      "formSubtitle": "Define subject code, name, and credits."
+    },
+    "offerings": {
+      "subtitle": "Link subjects, terms, and academic groups.",
+      "createTitle": "Create Course Offering",
+      "editTitle": "Edit Course Offering",
+      "formSubtitle": "Configure course offering code, subject, term, and linked groups."
+    },
+    "assignments": {
+      "subtitle": "Assign active teachers to course offerings.",
+      "assignAction": "Assign Teacher"
+    },
+    "confirm": {
+      "toggleTitle": "Change Status",
+      "toggleDesc": "Update the active status of this academic record?",
+      "removeAssignTitle": "Remove Teaching Assignment",
+      "removeAssignDesc": "Deactivate assignment of \"{{teacher}}\" from \"{{course}}\"?"
+    },
+    "messages": {
+      "loading": "Loading academic records...",
+      "empty": "No records found.",
+      "saved": "Academic record updated successfully."
+    },
+    "validation": {
+      "codeRequired": "Code is required",
+      "nameRequired": "Name is required",
+      "startDateRequired": "Start date is required",
+      "endDateRequired": "End date is required",
+      "endBeforeStart": "End date cannot be earlier than start date",
+      "termRequired": "Academic term is required",
+      "subjectRequired": "Subject is required",
+      "creditsMin": "Credits must be at least 1",
+      "creditsMax": "Credits must be at most 30"
+    },
+    "errors": {
+      "forbidden": "Administrator privileges are required for Academic Management.",
       "unexpected": "An unexpected error occurred. Please try again."
     }
   }
