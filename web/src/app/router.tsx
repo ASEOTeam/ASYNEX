@@ -15,6 +15,9 @@ import { AcademicManagementPage } from '@/features/academics/pages/AcademicManag
 import { TimetableManagementPage } from '@/features/timetable/pages/TimetableManagementPage'
 import { AnnouncementsPage } from '@/features/announcements/pages/AnnouncementsPage'
 import { NotificationsPage } from '@/features/notifications/pages/NotificationsPage'
+import { TeacherDashboardPage } from '@/features/teacher/pages/TeacherDashboardPage'
+import { TeacherAttendancePage } from '@/features/attendance/pages/TeacherAttendancePage'
+import { TeacherGradesPage } from '@/features/grading/pages/TeacherGradesPage'
 
 import { UnauthorizedPage } from './UnauthorizedPage'
 
@@ -97,24 +100,16 @@ export const router = createBrowserRouter([
         element: <RoleGuard allowedRoles={['teacher']} />,
         children: [
           {
+            path: '/dashboard/teacher',
+            element: <TeacherDashboardPage />,
+          },
+          {
             path: '/dashboard/attendance',
-            element: (
-              <ModulePlaceholderPage
-                titleKey="nav.attendance"
-                apiReady
-                endpointNote="POST /api/v1/attendance/sessions/, GET .../roster/, PUT .../records/"
-              />
-            ),
+            element: <TeacherAttendancePage />,
           },
           {
             path: '/dashboard/grades',
-            element: (
-              <ModulePlaceholderPage
-                titleKey="nav.grades"
-                apiReady
-                endpointNote="POST /api/v1/grading/assessments/, GET .../courses/{id}/grades/"
-              />
-            ),
+            element: <TeacherGradesPage />,
           },
         ],
       },

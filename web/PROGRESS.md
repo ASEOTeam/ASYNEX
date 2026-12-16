@@ -10,7 +10,8 @@
 | **Sprint 2 (Departments & RBAC)** | Full Department, Membership, Role, Assignment & Effective Permissions integration | `feat/web-departments-rbac-integration` | Merged to `develop` (`cd2f45f`) | `typecheck`, `lint`, `vitest` 19/19, `build` passed |
 | **Sprint 3 (Academic Management)** | Terms, Groups, Subjects, Course Offerings & Teaching Assignments integration | `feat/web-academic-management` | Merged to `develop` (`bf483d6`) | `typecheck`, `lint`, `vitest` 23/23, `build` passed |
 | **Sprint 4 (Timetable Admin)** | Rooms, 08:00 Bell Schedules, Weekly Lesson Rules & Weekly View integration | `feat/web-timetable-integration` | Merged to `develop` (`b172209`) | `typecheck`, `lint`, `vitest` 27/27, `build` passed |
-| **Sprint 5 (Announcements & Notifications)** | Department-scoped Announcements CRUD/publish/archive, Feed & Notifications Inbox | `feat/web-announcements-notifications` | Ready for PR | `typecheck`, `lint`, `vitest` 31/31, `build` passed |
+| **Sprint 5 (Announcements & Notifications)** | Department-scoped Announcements CRUD/publish/archive, Feed & Notifications Inbox | `feat/web-announcements-notifications` | Merged to `develop` (`2431333`) | `typecheck`, `lint`, `vitest` 31/31, `build` passed |
+| **Sprint 6 (Teacher Dashboard, Attendance & Grades)** | Teacher Workspace, Attendance Session/Roster/Records & Course Gradebook/Assessments/Final Grades | `feat/web-teacher-dashboard-attendance-grades` | Ready for PR | `typecheck`, `lint`, `vitest` 37/37, `build` passed |
 
 ---
 
@@ -19,3 +20,9 @@
 - Connected `StaffManagementPage` (`/dashboard/staff`) and `TeacherManagementPage` (`/dashboard/teachers`) to live Django REST endpoints (`GET/POST /accounts/users/`, `GET/PATCH /accounts/users/{id}/`, `activate/`, `deactivate/`, `GET /organization/departments/`, `GET/POST/DELETE /organization/memberships/`).
 - Added `PersonnelFormDialog` (create/edit with React Hook Form + Zod and Django `400` field error mapping), `PersonnelDetailDialog` (profile & department membership management), confirmation dialogs, pagination, search/filters, and 4-language translations (`uz`, `en`, `ru`, `ja`).
 - Documented integration details in `web/docs/STAFF_TEACHER_INTEGRATION.md`.
+
+## Teacher Dashboard, Attendance & Grades (`feat/web-teacher-dashboard-attendance-grades`)
+
+- Implemented `TeacherDashboardPage` (`/dashboard/teacher`), `TeacherAttendancePage` (`/dashboard/attendance`), and `TeacherGradesPage` (`/dashboard/grades`) protected by `RoleGuard allowedRoles={['teacher']}`.
+- Connected to `/api/v1/teacher/*`, `/api/v1/attendance/sessions/*`, and `/api/v1/grading/*` with 4-language translations (`en`, `uz`, `ru`, `ja`) and 6 new Vitest integration tests (`37/37` total passing).
+- Documented endpoints and known limitations in `web/docs/TEACHER_DASHBOARD_ATTENDANCE_GRADES.md`.

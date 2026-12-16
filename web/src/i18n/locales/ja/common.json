@@ -28,6 +28,7 @@
   },
   "nav": {
     "overview": "概要",
+    "teacherWorkspace": "教員ワークスペース",
     "students": "学生",
     "activationCodes": "有効化コード",
     "announcements": "お知らせ",
@@ -589,6 +590,129 @@
     "errors": {
       "studentOnlyInbox": "個人向け通知受信箱（/me/notifications/）はバックエンドで学生アカウント専用です。",
       "unexpected": "予期しないエラーが発生しました。もう一度お試しください。"
+    }
+  },
+  "teacherWorkspace": {
+    "title": "教員ワークスペース",
+    "subtitle": "担当科目、学生グループ、週間授業ルール、および時間割を確認できます。",
+    "stats": {
+      "courses": "担当科目",
+      "groups": "担当グループ",
+      "rules": "週間授業ルール"
+    },
+    "actions": {
+      "takeAttendance": "出席を記録",
+      "openGradebook": "成績簿を開く"
+    },
+    "courses": {
+      "title": "担当科目",
+      "subtitle": "あなたに割り当てられた有効な開講科目。",
+      "empty": "担当科目が見つかりません。"
+    },
+    "groups": {
+      "title": "担当学生グループ",
+      "subtitle": "担当科目に紐づく学術グループ。",
+      "empty": "担当グループが見つかりません。"
+    },
+    "schedule": {
+      "title": "時間割",
+      "subtitle": "/api/v1/teacher/timetable/ からの予定授業。",
+      "dateLabel": "日付",
+      "empty": "選択した日付に授業はありません。"
+    },
+    "messages": {
+      "loading": "教員ワークスペースを読み込み中..."
+    },
+    "errors": {
+      "forbidden": "教員ワークスペースにアクセスできるのは教員アカウントのみです。",
+      "unexpected": "教員データの読み込みに失敗しました。"
+    }
+  },
+  "attendance": {
+    "title": "出席管理",
+    "subtitle": "授業ルールの出席セッションを開始し、学生の出席状況を記録します。",
+    "session": {
+      "title": "セッション選択",
+      "subtitle": "授業ルールと日付で新規セッションを開始するか、セッションIDで再開します。"
+    },
+    "fields": {
+      "lessonRule": "授業ルール",
+      "date": "授業日",
+      "sessionId": "既存のセッションID",
+      "note": "備考"
+    },
+    "placeholders": {
+      "selectRule": "授業ルールを選択",
+      "sessionId": "セッションUUIDを入力"
+    },
+    "actions": {
+      "openSession": "セッション開始",
+      "loadSession": "名簿を読み込む",
+      "saveRecords": "出席を保存"
+    },
+    "roster": {
+      "title": "学生名簿"
+    },
+    "statuses": {
+      "P": "出席",
+      "A": "欠席",
+      "E": "公欠",
+      "L": "遅刻",
+      "unmarked": "未記録"
+    },
+    "messages": {
+      "sessionOpened": "出席セッションの準備が完了しました。",
+      "loadingRoster": "学生名簿を読み込み中...",
+      "emptyRoster": "このセッションに登録されている学生はいません。",
+      "saved": "{{count}} 件の出席記録を保存しました。"
+    },
+    "errors": {
+      "noRecordsSelected": "保存する前に少なくとも1人の出席ステータスを選択してください。",
+      "unexpected": "出席リクエストの処理に失敗しました。"
+    }
+  },
+  "grading": {
+    "title": "成績と成績簿",
+    "subtitle": "評価項目を作成し、スコアと最終成績を記録します。",
+    "selectCourse": {
+      "title": "科目選択",
+      "subtitle": "担当の開講科目を選択してください。"
+    },
+    "form": {
+      "subtitle": "選択した科目の新しい評価項目を作成します。"
+    },
+    "fields": {
+      "assessment": "評価項目",
+      "type": "種類",
+      "maxScore": "満点",
+      "assessmentScore": "評価スコア",
+      "finalNumeric": "最終スコア",
+      "finalLetter": "評価ランク"
+    },
+    "actions": {
+      "createAssessment": "評価項目を作成",
+      "saveAssessmentGrades": "評価スコアを保存",
+      "saveFinalGrades": "最終成績を保存"
+    },
+    "gradebook": {
+      "title": "科目成績簿",
+      "studentsLabel": "名"
+    },
+    "confirm": {
+      "finalTitle": "最終成績の確認",
+      "finalDesc": "{{count}} 名の学生の最終成績を送信してもよろしいですか？公式の成績結果が更新されます。"
+    },
+    "messages": {
+      "loading": "成績簿を読み込み中...",
+      "emptyStudents": "この科目に登録されている学生はいません。",
+      "assessmentCreated": "評価項目を作成しました。",
+      "gradesSaved": "{{count}} 件の評価スコアを保存しました。",
+      "finalGradesSaved": "{{count}} 件の最終成績を保存しました。"
+    },
+    "errors": {
+      "forbidden": "この科目の成績を管理する権限がありません。",
+      "noGradesEntered": "保存する前に有効な成績を少なくとも1件入力してください。",
+      "unexpected": "成績リクエストの処理に失敗しました。"
     }
   }
 }
