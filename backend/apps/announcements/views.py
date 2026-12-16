@@ -2,13 +2,20 @@ from django.core.exceptions import (
     PermissionDenied as DjangoPermissionDenied,
     ValidationError as DjangoValidationError,
 )
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from apps.announcements.models import Announcement
+from apps.access_control.models import RoleAssignment, SystemPermissions
+from apps.access_control.services import user_has_permission
+from apps.announcements.models import (
+    Announcement,
+    AnnouncementGroupTarget,
+    AnnouncementStudentTarget,
+)
 from apps.announcements.permissions import CanPublishAnnouncementPermission
 from apps.announcements.serializers import (
     AnnouncementManagementResponseSerializer,
@@ -21,6 +28,7 @@ from apps.announcements.services import (
     get_unified_student_feed,
     publish_announcement,
 )
+from apps.organization.models import DepartmentMembership
 from apps.timetable.permissions import IsAuthenticatedStudent
 
 
@@ -49,6 +57,9 @@ class StandardAnnouncementPagination(PageNumberPagination):
 
 class AnnouncementCreateView(APIView):
     """
+    GET /api/v1/announcements/
+    List announcements scoped to the staff member's authorized departments.
+
     POST /api/v1/announcements/
     Authorized department staff create a draft announcement with optional
     targeting (`target_all_students`, `academic_groups`, `students`).
@@ -56,7 +67,56 @@ class AnnouncementCreateView(APIView):
     """
 
     permission_classes = [IsAuthenticated, CanPublishAnnouncementPermission]
-    http_method_names = ["post", "options"]
+    http_method_names = ["get", "post", "head", "options"]
+    pagination_class = StandardAnnouncementPagination
+
+    def get(self, request, *args, **kwargs):
+        qs = (
+            Announcement.objects.select_related("department", "author")
+            .prefetch_related(
+                "group_targets__academic_group",
+                "student_targets__student",
+            )
+            .order_by("-created_at")
+        )
+
+        user = request.user
+        if not user.is_superuser:
+            member_dept_ids = list(
+                DepartmentMembership.objects.filter(
+                    user=user,
+                    is_active=True,
+                    department__is_active=True,
+                ).values_list("department_id", flat=True)
+            )
+            if user_has_permission(user, SystemPermissions.ANNOUNCEMENTS_PUBLISH):
+                qs = qs.filter(department_id__in=member_dept_ids)
+            else:
+                scoped_dept_ids = RoleAssignment.objects.filter(
+                    user=user,
+                    is_active=True,
+                    department_id__in=member_dept_ids,
+                    role__is_active=True,
+                    role__role_permissions__permission__code=(
+                        SystemPermissions.ANNOUNCEMENTS_PUBLISH
+                    ),
+                    role__role_permissions__permission__is_active=True,
+                ).values_list("department_id", flat=True)
+                qs = qs.filter(department_id__in=scoped_dept_ids)
+
+        status_param = request.query_params.get("status")
+        if status_param:
+            qs = qs.filter(status=status_param.strip().lower())
+
+        dept_param = request.query_params.get("department")
+        if dept_param:
+            qs = qs.filter(department_id=dept_param.strip())
+
+        paginator = self.pagination_class()
+        page = paginator.paginate_queryset(qs, request, view=self)
+        return paginator.get_paginated_response(
+            AnnouncementManagementResponseSerializer(page, many=True).data
+        )
 
     def post(self, request, *args, **kwargs):
         serializer = CreateAnnouncementSerializer(data=request.data)
@@ -222,3 +282,76 @@ class StudentAnnouncementDetailView(APIView):
             StudentAnnouncementFeedSerializer(announcement).data,
             status=status.HTTP_200_OK,
         )
+
+
+class AnnouncementDetailView(APIView):
+    """
+    GET / PATCH / DELETE /api/v1/announcements/<uuid:announcement_id>/
+    Department-scoped staff management detail view. Only DRAFT announcements
+    may be edited or deleted.
+    """
+
+    permission_classes = [IsAuthenticated, CanPublishAnnouncementPermission]
+
+    def get(self, request, announcement_id):
+        announcement = get_object_or_404(Announcement, pk=announcement_id)
+        self.check_object_permissions(request, announcement)
+        reloaded = _reload_announcement_for_management(announcement.id)
+        return Response(
+            AnnouncementManagementResponseSerializer(reloaded).data,
+            status=status.HTTP_200_OK,
+        )
+
+    def patch(self, request, announcement_id):
+        announcement = get_object_or_404(Announcement, pk=announcement_id)
+        self.check_object_permissions(request, announcement)
+        if announcement.status != Announcement.Status.DRAFT:
+            return Response(
+                {"detail": "Only draft announcements can be edited."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        payload = dict(request.data)
+        payload.setdefault("department", str(announcement.department_id))
+        payload.setdefault("title", announcement.title)
+        payload.setdefault("content", announcement.content)
+        payload.setdefault("target_all_students", announcement.target_all_students)
+
+        serializer = CreateAnnouncementSerializer(data=payload)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        with transaction.atomic():
+            announcement.title = data["title"]
+            announcement.content = data["content"]
+            announcement.target_all_students = data["target_all_students"]
+            announcement.save(
+                update_fields=["title", "content", "target_all_students", "updated_at"]
+            )
+            AnnouncementGroupTarget.objects.filter(announcement=announcement).delete()
+            AnnouncementStudentTarget.objects.filter(announcement=announcement).delete()
+            for grp in data["academic_groups"]:
+                AnnouncementGroupTarget.objects.create(
+                    announcement=announcement, academic_group=grp
+                )
+            for stu in data["students"]:
+                AnnouncementStudentTarget.objects.create(
+                    announcement=announcement, student=stu
+                )
+
+        reloaded = _reload_announcement_for_management(announcement.id)
+        return Response(
+            AnnouncementManagementResponseSerializer(reloaded).data,
+            status=status.HTTP_200_OK,
+        )
+
+    def delete(self, request, announcement_id):
+        announcement = get_object_or_404(Announcement, pk=announcement_id)
+        self.check_object_permissions(request, announcement)
+        if announcement.status != Announcement.Status.DRAFT:
+            return Response(
+                {"detail": "Only draft announcements can be deleted."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        announcement.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

@@ -1,10 +1,18 @@
+import uuid
+from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.db.models import Q
+from django.shortcuts import get_object_or_404
 from rest_framework import status
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from apps.accounts.permissions import IsITStaffGroupMember
 from apps.accounts.serializers import (
+    AdminUserCreateSerializer,
+    AdminUserUpdateSerializer,
     AuthenticatedUserSerializer,
     LoginSerializer,
     LogoutSerializer,
@@ -12,6 +20,9 @@ from apps.accounts.serializers import (
     StudentProvisionSerializer,
     StudentReissueActivationSerializer,
 )
+from apps.core.pagination import StandardAdminPagination
+from apps.core.permissions import IsAdminDepartmentOrSuperuser
+from apps.organization.models import DepartmentMembership
 from apps.accounts.services import (
     ActivationError,
     activate_student_account,
@@ -191,3 +202,152 @@ class StudentReissueActivationView(APIView):
             "expires_at": activation_code.expires_at,
         }
         return Response(payload, status=status.HTTP_200_OK)
+
+
+User = get_user_model()
+
+
+class UserListCreateView(APIView):
+    """
+    Admin endpoint to list/search/filter users (staff, teachers, students)
+    and create new staff or teacher accounts.
+    """
+
+    permission_classes = [IsAuthenticated, IsAdminDepartmentOrSuperuser]
+    pagination_class = StandardAdminPagination
+
+    def get(self, request):
+        qs = User.objects.all().order_by("login_id")
+
+        user_type = request.query_params.get("user_type")
+        if user_type:
+            qs = qs.filter(user_type=user_type.strip().lower())
+
+        is_active_param = request.query_params.get("is_active")
+        if is_active_param is not None and is_active_param != "":
+            lowered = is_active_param.strip().lower()
+            if lowered in ("true", "1"):
+                qs = qs.filter(is_active=True)
+            elif lowered in ("false", "0"):
+                qs = qs.filter(is_active=False)
+
+        dept_param = request.query_params.get("department")
+        if dept_param:
+            clean_dept = dept_param.strip()
+            try:
+                dept_uuid = uuid.UUID(clean_dept)
+                qs = qs.filter(
+                    department_memberships__department_id=dept_uuid,
+                    department_memberships__is_active=True,
+                ).distinct()
+            except ValueError:
+                qs = qs.filter(
+                    department_memberships__department__code__iexact=clean_dept,
+                    department_memberships__is_active=True,
+                ).distinct()
+
+        search = request.query_params.get("search")
+        if search:
+            term = search.strip()
+            qs = qs.filter(
+                Q(login_id__icontains=term)
+                | Q(first_name__icontains=term)
+                | Q(last_name__icontains=term)
+                | Q(email__icontains=term)
+            )
+
+        paginator = self.pagination_class()
+        page = paginator.paginate_queryset(qs, request, view=self)
+        serializer = AuthenticatedUserSerializer(page, many=True)
+        return paginator.get_paginated_response(serializer.data)
+
+    def post(self, request):
+        serializer = AdminUserCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        with transaction.atomic():
+            user = User.objects.create_user(
+                login_id=data["login_id"],
+                password=data["password"],
+                user_type=data["user_type"],
+                first_name=data.get("first_name", "").strip(),
+                last_name=data.get("last_name", "").strip(),
+                email=(data.get("email") or None),
+                is_active=data.get("is_active", True),
+            )
+            for dept in data.get("department_ids", []):
+                DepartmentMembership.objects.create(
+                    user=user,
+                    department=dept,
+                    is_active=True,
+                )
+
+        return Response(
+            AuthenticatedUserSerializer(user).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class UserDetailUpdateView(APIView):
+    """
+    Admin endpoint to retrieve or update an individual user's profile/status.
+    """
+
+    permission_classes = [IsAuthenticated, IsAdminDepartmentOrSuperuser]
+
+    def get(self, request, user_id):
+        user = get_object_or_404(User, pk=user_id)
+        return Response(AuthenticatedUserSerializer(user).data, status=status.HTTP_200_OK)
+
+    def patch(self, request, user_id):
+        target = get_object_or_404(User, pk=user_id)
+        if not request.user.is_superuser and (
+            "is_superuser" in request.data or "is_staff" in request.data
+        ):
+            raise PermissionDenied(
+                "Only superusers may modify is_superuser or is_staff flags."
+            )
+
+        serializer = AdminUserUpdateSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        if "is_active" in data and data["is_active"] is False and target.pk == request.user.pk:
+            raise ValidationError({"is_active": "You cannot deactivate your own account."})
+
+        if "user_type" in data and target.user_type == User.UserType.STUDENT:
+            raise ValidationError(
+                {"user_type": "Cannot convert a student account via this endpoint."}
+            )
+
+        update_fields = []
+        for field in ("first_name", "last_name", "user_type", "is_active"):
+            if field in data:
+                val = data[field].strip() if isinstance(data[field], str) else data[field]
+                setattr(target, field, val)
+                update_fields.append(field)
+        if "email" in data:
+            target.email = data["email"] or None
+            update_fields.append("email")
+
+        if update_fields:
+            update_fields.append("updated_at")
+            target.save(update_fields=update_fields)
+
+        return Response(AuthenticatedUserSerializer(target).data, status=status.HTTP_200_OK)
+
+
+class UserStatusActionView(APIView):
+    """Explicit admin endpoint to activate or deactivate a user account."""
+
+    permission_classes = [IsAuthenticated, IsAdminDepartmentOrSuperuser]
+    target_active = True
+
+    def post(self, request, user_id):
+        target = get_object_or_404(User, pk=user_id)
+        if not self.target_active and target.pk == request.user.pk:
+            raise ValidationError({"detail": "You cannot deactivate your own account."})
+        target.is_active = self.target_active
+        target.save(update_fields=["is_active", "updated_at"])
+        return Response(AuthenticatedUserSerializer(target).data, status=status.HTTP_200_OK)

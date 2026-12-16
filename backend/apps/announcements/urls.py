@@ -2,6 +2,7 @@ from django.urls import path
 from apps.announcements.views import (
     AnnouncementArchiveView,
     AnnouncementCreateView,
+    AnnouncementDetailView,
     AnnouncementPublishView,
 )
 
@@ -12,6 +13,11 @@ urlpatterns = [
         "",
         AnnouncementCreateView.as_view(),
         name="announcement-create",
+    ),
+    path(
+        "<uuid:announcement_id>/",
+        AnnouncementDetailView.as_view(),
+        name="announcement-detail",
     ),
     path(
         "<uuid:announcement_id>/publish/",
