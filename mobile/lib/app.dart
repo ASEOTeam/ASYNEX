@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'core/di/services_scope.dart';
+import 'core/theme/app_theme.dart';
 import 'features/attendance/data/attendance_repository.dart';
 import 'features/auth/application/auth_controller.dart';
 import 'features/auth/presentation/login_screen.dart';
@@ -174,26 +175,10 @@ class _AsynexAppState extends State<AsynexApp> with WidgetsBindingObserver {
           scaffoldMessengerKey: _messengerKey,
           title: 'ASYNEX',
           debugShowCheckedModeBanner: false,
-          theme: _AppTheme.build(Brightness.light),
-          darkTheme: _AppTheme.build(Brightness.dark),
+          theme: AppTheme.build(Brightness.light),
+          darkTheme: AppTheme.build(Brightness.dark),
           home: const _AuthGate(),
         ),
-      ),
-    );
-  }
-}
-
-class _AppTheme {
-  static ThemeData build(Brightness brightness) {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF2F5BEA),
-      brightness: brightness,
-    );
-    return ThemeData(
-      colorScheme: scheme,
-      useMaterial3: true,
-      inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -230,10 +215,14 @@ class _SplashScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const AsynexLogo(),
-              const SizedBox(height: 32),
+              const AsynexLogo(large: true),
+              const SizedBox(height: 40),
               if (error == null)
-                const CircularProgressIndicator()
+                const SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(strokeWidth: 3),
+                )
               else ...[
                 Text(error, textAlign: TextAlign.center),
                 const SizedBox(height: 16),

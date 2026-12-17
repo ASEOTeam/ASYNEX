@@ -1133,6 +1133,29 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 
 ---
 
+### [MOBILE 07] — FCM APK build (Render staging bilan push sinovi uchun)
+- **Sana:** 2026-12-02
+- **Mas'ul:** Ozodbek (Mobile)
+- **Holat:** APK tayyor, qurilmada sinov kutilmoqda
+
+#### 1. Bajarilgan ishlar
+- Lokal `develop` GitHub'dagi eng so'nggi holatga yangilandi (PR #19 va #20 merge'dan keyin, `14c8a29`).
+- `flutter pub get` bajarildi; `mobile/android/app/google-services.json` mavjud (Firebase loyiha `asynex-8c69a`, package `uz.asynex.asynex_mobile` `applicationId` bilan mos) va `.gitignore` da.
+- Release APK Render staging URL bilan build qilindi:
+  `flutter build apk --release --dart-define=API_BASE_URL=https://asynex-backend-staging.onrender.com/api/v1`
+- APK ichida Firebase resurslari va staging URL borligi tekshirildi. Nusxa: `dist/asynex-mobile-fcm-staging.apk` (53.2 MB, Git'ga qo'shilmaydi).
+
+#### 2. Test va tekshiruv natijalari
+- `flutter analyze`: `No issues found!`
+- `flutter test`: `All tests passed!` (130 ta o'tdi, 2 ta skip)
+
+#### 3. To'siqlar va keyingi qadamlar
+- Build paytida `adb` qurilmani ko'rmadi — APK hali haqiqiy qurilmada o'rnatilib tekshirilmagan.
+- Release APK hozircha debug kaliti bilan imzolangan (faqat sinov uchun, Play Store uchun emas).
+- Backend jamoasi bilan Render orqali haqiqiy push yuborish/qabul qilishni birga sinash.
+
+---
+
 ## Keyingi Qadamlar (Next Steps)
 1. **TASK 19B:** Tizim auditi (`apps.audit`) va qo'shimcha staff/teacher lookup endpointlari.
 
@@ -1186,3 +1209,30 @@ Ushbu hujjat loyihadagi har bir topshiriq (task), o'zgartirilgan fayllar, test n
 - **Ma'lumotlar bazasi:** Yangi migratsiya talab qilinmadi (`makemigrations --check --dry-run`: `No changes detected`).
 - **Tekshiruvlar:** `flake8 --config .flake8 apps config` (0 xato), `manage.py check` (0 xato), `manage.py test` izolyatsiyalangan `sqlite:///:memory:` bazada **143/143 test o'tdi** (avvalgi 133 tadan 143 taga ko'paydi).
 - **Hujjatlar:** `docs/API_COMPLETE_INVENTORY.md` va `docs/PROGRESS.md` yangilandi.
+
+---
+
+### [UI Polish] — Mobil va Web UI ni yaxshilash (biznes mantiqqa tegmasdan)
+- **Sana:** 2026-12-17
+- **Mas'ul:** Ozodbek (Mobile/Web)
+- **Holat:** Yakunlangan (commit/PR tasdiqini kutmoqda)
+
+#### 1. Bajarilgan ishlar
+- Lokal `develop` `origin/develop` ga yangilandi (26 ta yangi commit, PR #21–#33); `docs/PROGRESS.md` dagi konflikt ikkala tomon saqlangan holda hal qilindi.
+- **Mobil:** yangi umumiy `AppTheme` (ranglar, karta, input, tugma, snackbar, dialog, sahifa o'tishlari); bosh sahifa gradientli profil kartasi va rangli bo'lim kartalari bilan qayta bezatildi; login/aktivatsiya ekranlari brend foni, karta ichidagi forma va maydon ikonkalari bilan yangilandi; splash va bo'sh holat (`StateMessage`) ko'rinishi yaxshilandi. Barcha `Key`, matn va navigatsiya mantiqi o'zgarmadi.
+- **Web:** dizayn tokenlari (`index.css`) yangilandi (mobil bilan bir xil brend rangi, soya, animatsiyalar, `prefers-reduced-motion`); `Button`, `Card`, `Input`, `Badge`, `Table`, `Dialog` primitivlari yangilandi; `DashboardLayout` (logotip, faol menyu indikatori, sticky header, avatar) va `LoginPage` (katta ekranda ikki ustunli brend paneli) qayta bezatildi. API, auth va forma mantiqi o'zgarmadi.
+
+#### 2. O'zgartirilgan/yaratilgan fayllar
+- `mobile/lib/core/theme/app_theme.dart` (yangi), `mobile/lib/app.dart`, `mobile/lib/core/widgets/state_views.dart`, `mobile/lib/features/dashboard/dashboard_screen.dart`, `mobile/lib/features/auth/presentation/{login_screen,activation_screen}.dart`, `mobile/lib/features/auth/presentation/widgets/auth_widgets.dart`
+- `web/src/index.css`, `web/src/components/BrandMark.tsx` (yangi), `web/src/components/ui/{button,card,input,badge,table,dialog}.tsx`, `web/src/features/dashboard/components/DashboardLayout.tsx`, `web/src/features/auth/pages/LoginPage.tsx`
+- `.claude/launch.json` (faqat lokal web preview uchun, PR ga kiritilmagan)
+
+#### 3. Test va tekshiruv natijalari
+- `flutter analyze`: `No issues found!`; `flutter test`: `All tests passed!` (130 o'tdi, 2 skip)
+- Web (Node 20): `npm run typecheck` 0 xato; `npm run lint` 0 xato, 1 ta eski ogohlantirish (`AnnouncementFormDialog` `watch()`); `npm test` 42/42; `npm run build` muvaffaqiyatli
+- Login sahifasi brauzerda yorug'/qorong'i va mobil (375px) o'lchamda ko'zdan kechirildi.
+- Backend o'zgartirilmadi; lokal muhitda Django o'rnatilmaganligi sababli `python manage.py check` ishga tushmadi.
+
+#### 4. To'siqlar va keyingi qadamlar
+- Node 26 da web testlar jsdom bilan mos kelmaydi (`localStorage`/`AbortSignal` xatolari) — testlarni Node 20/22 da ishga tushirish kerak.
+- Mobil UI iOS simulyatorda ko'rilmadi (Xcode birinchi sozlashni tugatmagan); real qurilmada ko'rib chiqish tavsiya etiladi.

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
+
 /// Auth ekranlari uchun umumiy karkas: logotip, sarlavha va forma.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
@@ -18,32 +20,94 @@ class AuthScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Scaffold(
-      appBar: showBack ? AppBar() : null,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const AsynexLogo(),
-                  const SizedBox(height: 32),
-                  Text(title, style: theme.textTheme.headlineSmall),
-                  const SizedBox(height: 8),
-                  Text(
-                    subtitle,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+      appBar: showBack ? AppBar(backgroundColor: Colors.transparent) : null,
+      extendBodyBehindAppBar: showBack,
+      body: Stack(
+        children: [
+          // Yuqori qismdagi yumshoq brend foni (faqat bezak).
+          Positioned(
+            top: -120,
+            right: -80,
+            child: _GlowBlob(color: scheme.primary, size: 280),
+          ),
+          Positioned(
+            top: 60,
+            left: -100,
+            child: _GlowBlob(color: const Color(0xFF6A3DE8), size: 220),
+          ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 32,
+                ),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const AsynexLogo(),
+                      const SizedBox(height: 28),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(title, style: theme.textTheme.headlineSmall),
+                              const SizedBox(height: 6),
+                              Text(
+                                subtitle,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                  height: 1.4,
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                              child,
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'ASYNEX · Talabalar portali',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 28),
-                  child,
-                ],
+                ),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GlowBlob extends StatelessWidget {
+  const _GlowBlob({required this.color, required this.size});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [color.withValues(alpha: 0.18), color.withValues(alpha: 0)],
           ),
         ),
       ),
@@ -52,35 +116,49 @@ class AuthScaffold extends StatelessWidget {
 }
 
 class AsynexLogo extends StatelessWidget {
-  const AsynexLogo({super.key});
+  const AsynexLogo({super.key, this.large = false});
+
+  /// Splash ekranida kattaroq, markazlashgan ko'rinish.
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final box = large ? 64.0 : 48.0;
     return Row(
+      mainAxisSize: large ? MainAxisSize.min : MainAxisSize.max,
       children: [
         Container(
-          width: 44,
-          height: 44,
+          width: box,
+          height: box,
           decoration: BoxDecoration(
-            color: scheme.primary,
-            borderRadius: BorderRadius.circular(12),
+            gradient: AppTheme.brandGradient,
+            borderRadius: BorderRadius.circular(box * 0.3),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.brand.withValues(alpha: 0.35),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
           alignment: Alignment.center,
           child: Text(
             'A',
             style: TextStyle(
-              color: scheme.onPrimary,
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
+              color: Colors.white,
+              fontSize: box * 0.5,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 14),
         Text(
           'ASYNEX',
-          style: Theme.of(context).textTheme.titleLarge
-              ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.2),
+          style:
+              (large
+                      ? Theme.of(context).textTheme.headlineSmall
+                      : Theme.of(context).textTheme.titleLarge)
+                  ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.5),
         ),
       ],
     );
@@ -102,7 +180,8 @@ class ErrorBanner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: scheme.error.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,6 +269,7 @@ class _PasswordFieldState extends State<PasswordField> {
       decoration: InputDecoration(
         labelText: widget.label,
         errorText: widget.errorText,
+        prefixIcon: const Icon(Icons.lock_outline),
         suffixIcon: IconButton(
           tooltip: _obscure ? "Parolni ko'rsatish" : 'Parolni yashirish',
           icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
