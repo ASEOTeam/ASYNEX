@@ -7,7 +7,7 @@ export function Table({
   ...props
 }: TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full overflow-x-auto rounded-xl">
       <table className={cn('w-full caption-bottom text-sm', className)} {...props} />
     </div>
   )
@@ -17,7 +17,7 @@ export function TableHeader({
   className,
   ...props
 }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn('border-b border-[var(--border)]', className)} {...props} />
+  return <thead className={cn('border-b border-[var(--border)] bg-[var(--muted)]/60', className)} {...props} />
 }
 
 export function TableBody({
@@ -49,7 +49,7 @@ export function TableHead({
   return (
     <th
       className={cn(
-        'h-10 px-4 text-left align-middle font-medium text-[var(--muted-foreground)]',
+        'h-10 px-4 text-left align-middle text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]',
         className,
       )}
       {...props}
@@ -61,5 +61,5 @@ export function TableCell({
   className,
   ...props
 }: TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn('p-4 align-middle', className)} {...props} />
+  return <td className={cn('px-4 py-3.5 align-middle', className)} {...props} />
 }

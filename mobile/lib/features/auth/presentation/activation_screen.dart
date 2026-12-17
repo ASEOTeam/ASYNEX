@@ -97,6 +97,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
               decoration: InputDecoration(
                 labelText: 'Login ID',
                 hintText: 'STU2026101',
+                prefixIcon: const Icon(Icons.badge_outlined),
                 errorText: _fieldErrors['login_id']?.first,
               ),
               validator: (v) =>
@@ -110,6 +111,7 @@ class _ActivationScreenState extends State<ActivationScreen> {
               textCapitalization: TextCapitalization.characters,
               decoration: InputDecoration(
                 labelText: 'Aktivatsiya kodi',
+                prefixIcon: const Icon(Icons.key_outlined),
                 errorText: _fieldErrors['activation_code']?.first,
               ),
               validator: (v) => (v == null || v.trim().isEmpty)

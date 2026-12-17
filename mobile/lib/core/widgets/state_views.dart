@@ -44,8 +44,17 @@ class StateMessage extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 48, color: theme.colorScheme.onSurfaceVariant),
-        const SizedBox(height: 12),
+        Container(
+          width: 80,
+          height: 80,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primaryContainer.withValues(alpha: 0.6),
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Icon(icon, size: 38, color: theme.colorScheme.primary),
+        ),
+        const SizedBox(height: 16),
         Text(
           title,
           style: theme.textTheme.titleMedium,

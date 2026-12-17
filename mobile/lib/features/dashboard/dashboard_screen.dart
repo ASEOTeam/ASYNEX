@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/di/services_scope.dart';
+import '../../core/theme/app_theme.dart';
 import '../attendance/presentation/attendance_screen.dart';
 import '../auth/application/auth_controller.dart';
 import '../grades/presentation/grades_screen.dart';
@@ -75,113 +76,267 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          Text(
-            'Salom, ${user?.firstName.isNotEmpty == true ? user!.firstName : user?.loginId ?? ''}!',
-            key: const Key('dashboard-greeting'),
-            style: theme.textTheme.headlineSmall,
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.person)),
-              title: Text(user?.fullName ?? ''),
-              subtitle: Text(
-                [user?.loginId, user?.email].whereType<String>().join(' · '),
-              ),
-            ),
+          _ProfileHeader(
+            greeting:
+                'Salom, ${user?.firstName.isNotEmpty == true ? user!.firstName : user?.loginId ?? ''}!',
+            fullName: user?.fullName ?? '',
+            details: [
+              user?.loginId,
+              user?.email,
+            ].whereType<String>().join(' · '),
           ),
           const SizedBox(height: 24),
-          Card(
-            child: ListTile(
-              key: const Key('open-timetable'),
-              leading: const Icon(Icons.calendar_today),
-              title: const Text('Dars jadvali'),
-              subtitle: const Text('Bugungi va boshqa kunlar darslari'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const TimetableScreen(),
-                ),
-              ),
+          _SectionLabel("Bo'limlar", theme: theme),
+          const SizedBox(height: 10),
+          _FeatureTile(
+            tileKey: const Key('open-timetable'),
+            icon: Icons.calendar_month_rounded,
+            color: const Color(0xFF2F5BEA),
+            title: 'Dars jadvali',
+            subtitle: 'Bugungi va boshqa kunlar darslari',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const TimetableScreen()),
             ),
           ),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              key: const Key('open-attendance'),
-              leading: const Icon(Icons.fact_check),
-              title: const Text('Davomat'),
-              subtitle: const Text(
-                'Darslarga qatnashish tarixi va statistikasi',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const AttendanceScreen(),
-                ),
-              ),
+          const SizedBox(height: 10),
+          _FeatureTile(
+            tileKey: const Key('open-attendance'),
+            icon: Icons.fact_check_rounded,
+            color: const Color(0xFF16A34A),
+            title: 'Davomat',
+            subtitle: 'Darslarga qatnashish tarixi va statistikasi',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const AttendanceScreen()),
             ),
           ),
-          const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              key: const Key('open-grades'),
-              leading: const Icon(Icons.grade),
-              title: const Text('Baholar'),
-              subtitle: const Text(
-                'Kurslar, oraliq va yakuniy baholar, kreditlar',
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const GradesScreen()),
-              ),
+          const SizedBox(height: 10),
+          _FeatureTile(
+            tileKey: const Key('open-grades'),
+            icon: Icons.workspace_premium_rounded,
+            color: const Color(0xFFF59E0B),
+            title: 'Baholar',
+            subtitle: 'Kurslar, oraliq va yakuniy baholar, kreditlar',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const GradesScreen()),
             ),
           ),
-          const SizedBox(height: 8),
-          Card(
-            child: ListenableBuilder(
-              listenable: unreadCount,
-              builder: (context, _) {
-                final count = unreadCount.count ?? 0;
-                return ListTile(
-                  key: const Key('open-notifications'),
-                  leading: const Icon(Icons.notifications),
-                  title: const Text('Bildirishnomalar'),
-                  subtitle: Text(
-                    count > 0
-                        ? "$count ta o'qilmagan bildirishnoma"
-                        : "E'lonlar va xabarlar",
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (count > 0)
-                        Badge(
-                          key: const Key('dashboard-unread-count'),
-                          label: Text(count > 99 ? '99+' : '$count'),
-                        ),
-                      const Icon(Icons.chevron_right),
-                    ],
-                  ),
-                  onTap: _openNotifications,
-                );
-              },
-            ),
+          const SizedBox(height: 10),
+          ListenableBuilder(
+            listenable: unreadCount,
+            builder: (context, _) {
+              final count = unreadCount.count ?? 0;
+              return _FeatureTile(
+                tileKey: const Key('open-notifications'),
+                icon: Icons.notifications_rounded,
+                color: const Color(0xFF8B5CF6),
+                title: 'Bildirishnomalar',
+                subtitle: count > 0
+                    ? "$count ta o'qilmagan bildirishnoma"
+                    : "E'lonlar va xabarlar",
+                badge: count > 0
+                    ? Badge(
+                        key: const Key('dashboard-unread-count'),
+                        label: Text(count > 99 ? '99+' : '$count'),
+                      )
+                    : null,
+                onTap: _openNotifications,
+              );
+            },
           ),
-          const SizedBox(height: 24),
-          Text('Tez orada', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          for (final item in const [(Icons.campaign, "E'lonlar")])
-            Card(
-              child: ListTile(
-                enabled: false,
-                leading: Icon(item.$1),
-                title: Text(item.$2),
-              ),
+          const SizedBox(height: 28),
+          _SectionLabel('Tez orada', theme: theme),
+          const SizedBox(height: 10),
+          for (final item in const [(Icons.campaign_rounded, "E'lonlar")])
+            _FeatureTile(
+              icon: item.$1,
+              color: theme.colorScheme.outline,
+              title: item.$2,
+              enabled: false,
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Bosh sahifa tepasidagi gradientli profil kartasi.
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({
+    required this.greeting,
+    required this.fullName,
+    required this.details,
+  });
+
+  final String greeting;
+  final String fullName;
+  final String details;
+
+  String get _initials {
+    final parts = fullName.trim().split(RegExp(r'\s+'))
+      ..removeWhere((p) => p.isEmpty);
+    if (parts.isEmpty) return '?';
+    return parts.take(2).map((p) => p[0].toUpperCase()).join();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: AppTheme.brandGradient,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.brand.withValues(alpha: 0.28),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            greeting,
+            key: const Key('dashboard-greeting'),
+            style: text.headlineSmall?.copyWith(color: Colors.white),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Bugun ham samarali kun bo\'lsin',
+            style: text.bodyMedium?.copyWith(
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppTheme.brand,
+                  child: Text(
+                    _initials,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        fullName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleMedium?.copyWith(color: Colors.white),
+                      ),
+                      if (details.isNotEmpty)
+                        Text(
+                          details,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.8),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.label, {required this.theme});
+
+  final String label;
+  final ThemeData theme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        label,
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// Rangli ikonkali bo'lim kartasi.
+class _FeatureTile extends StatelessWidget {
+  const _FeatureTile({
+    this.tileKey,
+    required this.icon,
+    required this.color,
+    required this.title,
+    this.subtitle,
+    this.badge,
+    this.onTap,
+    this.enabled = true,
+  });
+
+  final Key? tileKey;
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String? subtitle;
+  final Widget? badge;
+  final VoidCallback? onTap;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: ListTile(
+        key: tileKey,
+        enabled: enabled,
+        minVerticalPadding: 14,
+        leading: Container(
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: enabled ? 0.12 : 0.08),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          alignment: Alignment.center,
+          child: Icon(icon, color: color),
+        ),
+        title: Text(title, style: theme.textTheme.titleMedium),
+        subtitle: subtitle == null ? null : Text(subtitle!),
+        trailing: enabled
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (badge != null) ...[badge!, const SizedBox(width: 6)],
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              )
+            : null,
+        onTap: onTap,
       ),
     );
   }

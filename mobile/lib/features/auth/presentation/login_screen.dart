@@ -111,6 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 decoration: InputDecoration(
                   labelText: 'Login ID',
                   hintText: 'STU2026500',
+                  prefixIcon: const Icon(Icons.badge_outlined),
                   errorText: _fieldErrors['login_id']?.first,
                 ),
                 validator: (v) => (v == null || v.trim().isEmpty)
